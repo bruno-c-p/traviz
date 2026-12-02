@@ -7,6 +7,7 @@ import {
   globeFragmentPath,
   homePath,
   listPath,
+  sharePath,
   signInPath,
   statsPath,
   welcomePath,
@@ -37,6 +38,7 @@ const routesWithModuleScript: string[] = [
   statsPath(),
   welcomePath(),
   signInPath(),
+  sharePath(),
   accountMenuFragmentPath(),
 ];
 

@@ -7,6 +7,7 @@ import {
 } from "@/features/auth/account-section";
 import type { AccountSectionView } from "@/features/auth/account-section";
 import { mountDangerZone, mountMarkStatusLine } from "@/features/marks/core";
+import { mountShareSection } from "@/features/sharing";
 import { chooseTheme, subscribeTheme, themeChoice } from "@/features/theme";
 import { mountThemePicker } from "@/features/theme/core";
 import { signInPath } from "@/paths";
@@ -45,8 +46,12 @@ function mountAccountMenu(dialog: HTMLDialogElement, host: AccountMenuHost) {
   const snapshotStatus = dialog.querySelector<HTMLElement>("[data-snapshot-status]");
   const themePicker = dialog.querySelector<HTMLElement>("[data-theme-picker]");
   const dangerZone = dialog.querySelector<HTMLElement>("[data-danger-zone]");
+  const shareSection = dialog.querySelector<HTMLElement>("[data-share-section]");
   const forgetSignOutFailure = mountAccountSection(dialog, host);
   const forgetReset = dangerZone === null ? () => {} : mountDangerZone(dangerZone, host.marks);
+
+  const forgetShareProblem =
+    shareSection === null ? () => {} : mountShareSection(shareSection, host.marks);
 
   if (snapshotStatus !== null) {
     mountMarkStatusLine(snapshotStatus, host.marks, "snapshot", "text-sm");
@@ -70,6 +75,7 @@ function mountAccountMenu(dialog: HTMLDialogElement, host: AccountMenuHost) {
 
   dialog.addEventListener("close", () => {
     forgetSignOutFailure();
+    forgetShareProblem();
     forgetReset();
   });
 }

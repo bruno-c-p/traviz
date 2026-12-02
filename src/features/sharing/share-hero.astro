@@ -1,0 +1,64 @@
+---
+import ActionLink from "@/features/landing/action-link.astro";
+import { STATE_CHIP_CLASS, STATE_FILLS } from "@/features/landing";
+import { COUNTRY_STATES, STATE_LABELS } from "@/features/marks/core";
+import { encodeShareMarks } from "@/features/sharing/share-wire";
+import { shareCenter, shareCounts, shareDateText } from "@/features/sharing/share-model";
+import type { Share } from "@/features/sharing/server";
+import { shareImageLinkPath, welcomePath } from "@/paths";
+
+type Props = { share: Share };
+
+const { share } = Astro.props;
+const counts = shareCounts(share.marks);
+const dateText = shareDateText(share.createdAt);
+---
+
+<section
+  aria-labelledby="share-title"
+  class="grid gap-10 pt-24 pb-12 md:grid-cols-2 md:items-center md:gap-8 lg:min-h-[min(48rem,100svh)] lg:pt-28"
+>
+  <div class="flex flex-col items-start gap-6">
+    <p class="font-mono text-xs tracking-[0.08em] text-mute uppercase">
+      Shared map{dateText !== "" && <> · {dateText}</>}
+    </p>
+    <h1
+      id="share-title"
+      class="-ml-[0.04em] flex flex-col text-[clamp(2.75rem,1.2rem+3.3vw,4.25rem)] leading-[0.95] font-bold tracking-[-0.045em] text-balance text-ink"
+    >
+      <span class="font-mono text-[1.6em] font-medium tracking-[-0.06em] tabular-nums"
+        >{counts.visited}</span
+      >
+      <span>{counts.visited === 1 ? "country visited." : "countries visited."}</span>
+    </h1>
+    <ul class="flex flex-wrap gap-2 text-[15px]" aria-label="Marks on this map">
+      {
+        COUNTRY_STATES.map((state) => (
+          <li class:list={[STATE_CHIP_CLASS, STATE_FILLS[state], "py-1"]}>
+            {STATE_LABELS[state]} <span class="font-mono tabular-nums">{counts[state]}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="flex flex-wrap items-center gap-3">
+      <ActionLink href={welcomePath()} label="Make your own map" tone="primary" />
+      <ActionLink href={shareImageLinkPath(share.id, true)} label="Download image" tone="quiet" />
+    </div>
+  </div>
+  <div class="mx-auto aspect-square w-full max-w-[26rem] md:max-w-none">
+    <div class="relative size-full">
+      <div
+        class="absolute top-1/2 left-1/2 aspect-square h-[88%] max-w-full -translate-1/2 rounded-full bg-land"
+      >
+      </div>
+      <div
+        data-globe
+        data-center={shareCenter(share.marks).join(",")}
+        data-marks={encodeShareMarks(share.marks)}
+        aria-hidden="true"
+        class="absolute inset-0"
+      >
+      </div>
+    </div>
+  </div>
+</section>

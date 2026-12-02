@@ -12,10 +12,21 @@ export const statsFragmentPath = (): Route => "/fragments/stats";
 export const accountMenuFragmentPath = (): Route => "/fragments/account-menu";
 export const applyMarkChangePath = (): Route => "/api/marks/apply";
 export const readMarksPath = (): Route => "/api/marks/read";
+export const sharePath = (): Route => "/share";
+const shareImagePath = (): Route => "/share/image";
+export const createSharePath = (): Route => "/api/shares/create";
+
+export const shareLinkPath = (shareId: string): Route =>
+  `${sharePath()}?id=${encodeURIComponent(shareId)}` as Route;
+
+export const shareImageLinkPath = (shareId: string, isDownload = false): Route =>
+  `${shareImagePath()}?id=${encodeURIComponent(shareId)}${isDownload ? "&download=1" : ""}` as Route;
 
 export type RouteAccess = "signedIn" | "signedOut" | "anyone";
 
-export const ROUTES: readonly { path: Route; access: RouteAccess }[] = [
+export type RouteContent = "html" | "image";
+
+export const ROUTES: readonly { path: Route; access: RouteAccess; content?: RouteContent }[] = [
   { path: homePath(), access: "signedIn" },
   { path: listPath(), access: "signedIn" },
   { path: statsPath(), access: "signedIn" },
@@ -27,5 +38,8 @@ export const ROUTES: readonly { path: Route; access: RouteAccess }[] = [
   { path: signInPath(), access: "signedOut" },
   { path: applyMarkChangePath(), access: "anyone" },
   { path: readMarksPath(), access: "anyone" },
+  { path: sharePath(), access: "anyone" },
+  { path: shareImagePath(), access: "anyone", content: "image" },
+  { path: createSharePath(), access: "anyone" },
   { path: notFoundPath(), access: "anyone" },
 ];

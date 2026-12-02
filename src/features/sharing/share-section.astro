@@ -1,0 +1,49 @@
+---
+import { CREATE_LINK_LABEL } from "@/features/sharing/share-section";
+
+type Props = { class?: string };
+
+const { class: className } = Astro.props;
+
+const SECONDARY_CLASS =
+  "pressable flex min-h-11 items-center justify-center gap-2 rounded-full bg-canvas-soft px-4 text-sm font-semibold text-ink hover:bg-land focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
+---
+
+<section
+  data-share-section
+  aria-labelledby="share-section-heading"
+  class:list={["flex flex-col gap-3", className]}
+>
+  <h3 id="share-section-heading" class="font-mono text-xs uppercase tracking-wider text-mute">
+    Share
+  </h3>
+  <p class="text-sm leading-relaxed text-body">
+    Anyone with the link sees your globe and country list as they are now. Later marks don't change
+    it.
+  </p>
+  <div data-share-result hidden class="flex flex-col gap-2">
+    <label for="share-url" class="sr-only">Share link</label>
+    <input
+      id="share-url"
+      data-share-url
+      type="url"
+      readonly
+      class="min-h-11 w-full min-w-0 truncate rounded-xl border border-line bg-canvas px-3.5 font-mono text-[13px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+    />
+    <div class="grid grid-cols-3 gap-2">
+      <button type="button" data-share-copy class={SECONDARY_CLASS}>
+        <span data-share-copy-label aria-live="polite">Copy</span>
+      </button>
+      <a data-share-open href="#" target="_blank" rel="noopener" class={SECONDARY_CLASS}>Open</a>
+      <a data-share-download href="#" download class={SECONDARY_CLASS}>Image</a>
+    </div>
+  </div>
+  <button
+    type="button"
+    data-share-create
+    class="pressable flex min-h-11 items-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-primary-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+  >
+    <span data-share-create-label>{CREATE_LINK_LABEL}</span>
+  </button>
+  <p data-share-problem role="alert" hidden class="text-sm text-negative-text"></p>
+</section>

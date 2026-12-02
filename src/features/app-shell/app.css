@@ -9,7 +9,10 @@
 @source not "../auth/account-menu";
 @source not "../marks/danger-zone.astro";
 @source not "../theme/theme-picker.astro";
+@source not "../sharing";
 @source "../../shared";
 @source "../../pages";
 @source not "../../pages/welcome.astro";
 @source not "../../pages/404.astro";
+@source not "../../pages/share.astro";
+@source not "../../pages/share";

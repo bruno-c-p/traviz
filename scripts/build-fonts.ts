@@ -24,9 +24,15 @@ function hex(codePoint: number): string {
   return codePoint.toString(16).toUpperCase().padStart(4, "0");
 }
 
-const subsetText = CODE_POINT_RANGES.flatMap(({ first, last }) =>
-  Array.from({ length: last - first + 1 }, (_, offset) => String.fromCodePoint(first + offset)),
-).join("");
+function charactersIn(ranges: readonly { first: number; last: number }[]): string {
+  return ranges
+    .flatMap(({ first, last }) =>
+      Array.from({ length: last - first + 1 }, (_, offset) => String.fromCodePoint(first + offset)),
+    )
+    .join("");
+}
+
+const subsetText = charactersIn(CODE_POINT_RANGES);
 
 const unicodeRange = CODE_POINT_RANGES.map(({ first, last }) =>
   first === last ? `U+${hex(first)}` : `U+${hex(first)}-${hex(last)}`,
@@ -47,6 +53,35 @@ const css = `@font-face {
 }
 `;
 
+const shareSourcePath = fileURLToPath(
+  import.meta
+    .resolve("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"),
+);
+
+const shareFontsRelativePath = "src/features/sharing/share-fonts.generated.ts";
+const SHARE_FONT_WEIGHTS = [400, 700];
+const RIGHT_SINGLE_QUOTE = { first: 0x2019, last: 0x2019 };
+
+const shareFontText = charactersIn([PRINTABLE_ASCII, MIDDLE_DOT, RIGHT_SINGLE_QUOTE]);
+
+const shareFonts = await Promise.all(
+  SHARE_FONT_WEIGHTS.map(async (weight) => {
+    const instance = await subsetFont(fs.readFileSync(shareSourcePath), shareFontText, {
+      targetFormat: "truetype",
+      variationAxes: { wght: weight },
+    });
+
+    return `  {\n    weight: ${weight},\n    base64:\n      "${instance.toString("base64")}",\n  },`;
+  }),
+);
+
+const shareFontsModule = `export const SHARE_FONT_FAMILY = "Instrument Sans";
+
+export const SHARE_FONTS: readonly { weight: number; base64: string }[] = [
+${shareFonts.join("\n")}
+];
+`;
+
 const outputs = [
   {
     relativePath: fontRelativePath,
@@ -54,6 +89,11 @@ const outputs = [
     summary: `${font.length} bytes, ${subsetText.length} characters, weights ${MIN_WEIGHT} to ${MAX_WEIGHT}`,
   },
   { relativePath: cssRelativePath, content: Buffer.from(css), summary: unicodeRange },
+  {
+    relativePath: shareFontsRelativePath,
+    content: Buffer.from(shareFontsModule),
+    summary: `weights ${SHARE_FONT_WEIGHTS.join(" and ")}, ${shareFontText.length} characters`,
+  },
 ];
 
 const isCheck = process.argv.includes("--check");

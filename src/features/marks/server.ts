@@ -8,6 +8,8 @@ import { env } from "@/shared/server/env";
 
 export { encodeMarksSnapshot } from "@/features/marks/marks-wire";
 
+export { isSameOrigin } from "@/features/marks/marks-api";
+
 export { MARKS_SNAPSHOT_ID } from "@/features/marks/start-marks-session";
 
 function logWriteError(cause: unknown): void {

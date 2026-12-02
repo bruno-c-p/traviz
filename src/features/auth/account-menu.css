@@ -8,5 +8,6 @@
 @source "../marks/danger-zone.astro";
 @source "../marks/mount-danger-zone.ts";
 @source "../marks/mark-status-line.ts";
+@source "../sharing/share-section.astro";
 @source "../theme/theme-picker.astro";
 @source "../../shared/icons/inline-icon.astro";
