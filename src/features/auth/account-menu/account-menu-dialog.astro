@@ -1,6 +1,7 @@
 ---
 import { SIGN_OUT_LABEL } from "@/features/auth/account-section";
 import DangerZone from "@/features/marks/danger-zone.astro";
+import ShareSection from "@/features/sharing/share-section.astro";
 import ThemePicker from "@/features/theme/theme-picker.astro";
 import Icon from "@/shared/icons/icon.astro";
 import InlineIcon from "@/shared/icons/inline-icon.astro";
@@ -49,6 +50,8 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
       </p>
     </section>
     <div data-snapshot-status class="-mt-3 empty:hidden"></div>
+
+    <ShareSection />
 
     <section class="flex flex-col gap-3">
       <h3 class="font-mono text-xs uppercase tracking-wider text-mute">Theme</h3>

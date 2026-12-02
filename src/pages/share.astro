@@ -1,0 +1,69 @@
+---
+import sansFontUrl from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
+import LandingHeader from "@/features/landing/landing-header.astro";
+import ShareHero from "@/features/sharing/share-hero.astro";
+import ShareList from "@/features/sharing/share-list.astro";
+import ShareMissing from "@/features/sharing/share-missing.astro";
+import "@fontsource-variable/instrument-sans/wght.css";
+import "@/features/sharing/share.css";
+import { loadShare, shareCacheControl, sharePageMeta } from "@/features/sharing/server";
+import { THEME_SCRIPT } from "@/features/theme/core";
+import PageHead from "@/shared/page-head.astro";
+
+const share = await loadShare(Astro.url.searchParams.get("id"));
+
+Astro.response.headers.set("cache-control", shareCacheControl(share));
+
+if (share === null) Astro.response.status = 404;
+
+const { title, description, pageUrl, imageUrl } = sharePageMeta(share, Astro.request);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <PageHead title={title} isInstallable={false} />
+    <link rel="preload" href={sansFontUrl} as="font" type="font/woff2" crossorigin />
+    <meta name="description" content={description} />
+    {share === null && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Traviz" />
+    <meta property="og:type" content="website" />
+    {pageUrl !== null && <meta property="og:url" content={pageUrl} />}
+    {
+      imageUrl !== null && (
+        <>
+          <meta property="og:image" content={imageUrl} />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={description} />
+          <meta name="twitter:image" content={imageUrl} />
+        </>
+      )
+    }
+    <meta name="twitter:card" content={imageUrl === null ? "summary" : "summary_large_image"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <script is:inline set:html={THEME_SCRIPT} />
+  </head>
+  <body class="bg-canvas-soft font-sans text-ink">
+    <div class="relative [--gutter:clamp(1rem,0.4rem+2.2vw,2.5rem)]">
+      <LandingHeader />
+      <main class="px-(--gutter)">
+        {
+          share === null ? (
+            <ShareMissing />
+          ) : (
+            <>
+              <ShareHero share={share} />
+              <ShareList marks={share.marks} />
+            </>
+          )
+        }
+      </main>
+    </div>
+    {share !== null && <script src="@/features/sharing/share-entry.ts"></script>}
+  </body>
+</html>

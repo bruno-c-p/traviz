@@ -299,9 +299,9 @@
         "htmlGzipBytes": 2320
       },
       "/fragments/account-menu": {
-        "firstLoadGzipBytes": 2156,
+        "firstLoadGzipBytes": 3121,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 8470
+        "htmlGzipBytes": 9899
       },
       "/welcome": {
         "firstLoadGzipBytes": 4161,
@@ -312,6 +312,11 @@
         "firstLoadGzipBytes": 3614,
         "lazyGzipBytes": 0,
         "htmlGzipBytes": 9277
+      },
+      "/share": {
+        "firstLoadGzipBytes": 1953,
+        "lazyGzipBytes": 55381,
+        "htmlGzipBytes": 7388
       },
       "/404": {
         "firstLoadGzipBytes": 199,

@@ -37,3 +37,4 @@ Each feature file starts with an H1 title and one paragraph on what the user see
 - [Stats](stats.md) covers `/stats`: the visited headline, the three totals and the continent cards.
 - [Sign-in and sign-out](auth.md) covers the email and password form, its code and new-password steps, sign-out and the redirects in the route table.
 - [Marks](marks.md) covers setting, changing, clearing and resetting marks, the saving and failure notices and how marks persist.
+- [Sharing](sharing.md) covers the `Share` section of the account menu, the public `/share?id=` page and its `/share/image?id=` PNG.

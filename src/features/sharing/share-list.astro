@@ -1,0 +1,48 @@
+---
+import { STATE_CHIP_CLASS, STATE_FILLS } from "@/features/landing";
+import { STATE_LABELS } from "@/features/marks/core";
+import type { Marks } from "@/features/marks/core";
+import { shareGroups } from "@/features/sharing/share-model";
+
+type Props = { marks: Marks };
+
+const groups = shareGroups(Astro.props.marks);
+---
+
+<section
+  id="countries"
+  aria-labelledby="share-list-title"
+  class="flex flex-col gap-12 border-t border-line pt-10 pb-20"
+>
+  <h2 id="share-list-title" class="text-2xl font-bold tracking-tight text-ink">Countries</h2>
+  {groups.length === 0 && <p class="text-[17px] text-body">No countries are marked on this map yet.</p>}
+  {
+    groups.map((group) => (
+      <section aria-labelledby={`share-${group.state}`} class="flex flex-col gap-5">
+        <h3 id={`share-${group.state}`} class="flex items-center gap-3 text-lg">
+          <span class:list={[STATE_CHIP_CLASS, STATE_FILLS[group.state], "py-0.5"]}>
+            {STATE_LABELS[group.state]}
+          </span>
+          <span class="font-mono text-sm text-mute tabular-nums">{group.count}</span>
+        </h3>
+        <div class="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {group.continents.map((continent) => (
+            <div class="flex flex-col gap-2">
+              <h4 class="font-mono text-xs tracking-[0.08em] text-mute uppercase">
+                {continent.continent}
+              </h4>
+              <ul class="flex flex-col gap-1 text-[15px] text-ink">
+                {continent.countries.map((country) => (
+                  <li class="flex items-center gap-2">
+                    <span aria-hidden="true">{country.flag}</span>
+                    {country.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</section>
