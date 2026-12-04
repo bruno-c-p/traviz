@@ -245,70 +245,83 @@ function shorterTurn(from: number, to: number): number {
   return turn < -Math.PI ? turn + 2 * Math.PI : turn;
 }
 
-function horizonTracer(axes: ViewAxes) {
+function limbWalker(sink: HorizonSink, axes: ViewAxes) {
   const { distance, reach, centerX, centerY, radius, minAlong } = axes;
+  let limbAngle = 0;
+  let previousAlong = 0;
+  let previousAcross = 0;
+  let previousUp = 0;
+
+  const moveOrLine = (x: number, y: number, isFirst: boolean) => {
+    if (isFirst) sink.moveTo(x, y);
+    else sink.lineTo(x, y);
+  };
+
+  const turnTo = (across: number, up: number) => {
+    const angle = limbAngle + shorterTurn(limbAngle, Math.atan2(-up, across));
+
+    sink.arc(centerX, centerY, radius, limbAngle, angle, angle < limbAngle);
+    limbAngle = angle;
+  };
+
+  const startOnLimb = (across: number, up: number, isFirst: boolean) => {
+    limbAngle = Math.atan2(-up, across);
+    moveOrLine(
+      centerX + radius * Math.cos(limbAngle),
+      centerY + radius * Math.sin(limbAngle),
+      isFirst,
+    );
+  };
+
+  const crossHorizon = (along: number, across: number, up: number, isFront: boolean) => {
+    const share = (previousAlong - minAlong) / (previousAlong - along);
+    const crossingAcross = previousAcross + share * (across - previousAcross);
+    const crossingUp = previousUp + share * (up - previousUp);
+
+    if (isFront) turnTo(crossingAcross, crossingUp);
+    else startOnLimb(crossingAcross, crossingUp, false);
+  };
+
+  return (along: number, across: number, up: number, isFirst: boolean) => {
+    const isFront = along > minAlong;
+
+    if (!isFirst && isFront !== previousAlong > minAlong) crossHorizon(along, across, up, isFront);
+
+    if (isFront) {
+      const perspective = reach / (distance - along);
+
+      moveOrLine(centerX + perspective * across, centerY - perspective * up, isFirst);
+    } else {
+      if (isFirst) startOnLimb(across, up, true);
+
+      turnTo(across, up);
+    }
+
+    previousAlong = along;
+    previousAcross = across;
+    previousUp = up;
+  };
+}
+
+function horizonTracer(axes: ViewAxes) {
   const { sinLambda, cosLambda, sinPhi, cosPhi } = axes;
 
   return (sink: HorizonSink, rings: Float64Array[]) => {
-    let limbAngle = 0;
-
-    const turnTo = (across: number, up: number) => {
-      const angle = limbAngle + shorterTurn(limbAngle, Math.atan2(-up, across));
-
-      sink.arc(centerX, centerY, radius, limbAngle, angle, angle < limbAngle);
-      limbAngle = angle;
-    };
-
-    const startOnLimb = (across: number, up: number, isFirst: boolean) => {
-      limbAngle = Math.atan2(-up, across);
-
-      const x = centerX + radius * Math.cos(limbAngle);
-      const y = centerY + radius * Math.sin(limbAngle);
-
-      if (isFirst) sink.moveTo(x, y);
-      else sink.lineTo(x, y);
-    };
+    const walk = limbWalker(sink, axes);
 
     for (const ring of rings) {
-      let previousAlong = 0;
-      let previousAcross = 0;
-      let previousUp = 0;
-
       for (let index = 0; index < ring.length; index += 3) {
         const x = ring[index];
         const y = ring[index + 1];
         const z = ring[index + 2];
         const forward = x * cosLambda + y * sinLambda;
-        const along = cosPhi * forward + z * sinPhi;
-        const across = y * cosLambda - x * sinLambda;
-        const up = z * cosPhi - sinPhi * forward;
-        const isFirst = index === 0;
-        const isFront = along > minAlong;
-        const crosses = !isFirst && isFront !== previousAlong > minAlong;
-        const share = crosses ? (previousAlong - minAlong) / (previousAlong - along) : 0;
-        const crossingAcross = previousAcross + share * (across - previousAcross);
-        const crossingUp = previousUp + share * (up - previousUp);
 
-        if (isFront) {
-          if (crosses) turnTo(crossingAcross, crossingUp);
-
-          const perspective = reach / (distance - along);
-          const screenX = centerX + perspective * across;
-          const screenY = centerY - perspective * up;
-
-          if (isFirst) sink.moveTo(screenX, screenY);
-          else sink.lineTo(screenX, screenY);
-        } else {
-          if (isFirst || crosses) {
-            startOnLimb(isFirst ? across : crossingAcross, isFirst ? up : crossingUp, isFirst);
-          }
-
-          turnTo(across, up);
-        }
-
-        previousAlong = along;
-        previousAcross = across;
-        previousUp = up;
+        walk(
+          cosPhi * forward + z * sinPhi,
+          y * cosLambda - x * sinLambda,
+          z * cosPhi - sinPhi * forward,
+          index === 0,
+        );
       }
     }
   };

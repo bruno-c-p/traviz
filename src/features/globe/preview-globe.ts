@@ -3,29 +3,30 @@ import type { Marks } from "@/features/marks";
 
 type PreviewOptions = { initialCenter: LngLat; marks: () => Marks };
 
-type PreviewModule = typeof import("@/features/globe/mount-preview-globe");
+type MountPreviewGlobe = typeof import("@/features/globe/mount-preview-globe").mountPreviewGlobe;
 
-let previewModulePromise: Promise<PreviewModule | null> | null = null;
+let mountPromise: Promise<MountPreviewGlobe | null> | null = null;
 
-function loadPreviewModule() {
-  previewModulePromise ??= import("@/features/globe/mount-preview-globe").catch(
+function loadMountPreviewGlobe() {
+  mountPromise ??= import("@/features/globe/mount-preview-globe").then(
+    ({ mountPreviewGlobe }) => mountPreviewGlobe,
     (cause: unknown) => {
       console.error("The globe could not load.", cause);
-      previewModulePromise = null;
+      mountPromise = null;
 
       return null;
     },
   );
 
-  return previewModulePromise;
+  return mountPromise;
 }
 
 export async function loadPreviewGlobe(container: HTMLElement, options: PreviewOptions) {
-  const preview = await loadPreviewModule();
+  const mountPreviewGlobe = await loadMountPreviewGlobe();
 
-  if (!preview) return null;
+  if (!mountPreviewGlobe) return null;
 
-  return preview.mountPreviewGlobe(container, {
+  return mountPreviewGlobe(container, {
     initialCenter: options.initialCenter,
     marks: options.marks(),
   });
