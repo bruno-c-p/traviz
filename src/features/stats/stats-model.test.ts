@@ -28,7 +28,7 @@ test("the seeded marks read 30 of 243 · 12.3%, with 7 left out", () => {
   expect(model.totalText).toBe("of 243 · 12.3%");
   expect(model.excludedText).toBe("7 not interested left out");
   expect(model.want).toBe(12);
-  expect(model.notInterested).toBe(7);
+  expect(model.excluded).toBe(7);
   expect(model.reachableWidth).toBeCloseTo(97.2);
   expect(model.visitedOffset).toBeCloseTo((30 / 243) * 100 - 100);
 });
@@ -69,7 +69,6 @@ test("not interested places, territories included, leave the total", () => {
 
   expect(model.visited).toBe(1);
   expect(model.excluded).toBe(19);
-  expect(model.notInterested).toBe(19);
   expect(model.excludedText).toBe("19 not interested left out");
   expect(model.totalText).toBe(`of 231 · ${((1 / 231) * 100).toFixed(1)}%`);
   expect(model.reachableWidth).toBeCloseTo((231 / 250) * 100);

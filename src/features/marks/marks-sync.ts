@@ -44,7 +44,7 @@ export type MarksSyncEvent =
   | {
       readonly type: "snapshot-received";
       readonly snapshot: MarksSnapshot;
-      readonly savedBeforeRead?: readonly number[];
+      readonly savedThrough?: number;
     }
   | { readonly type: "change-requested"; readonly change: MarkChange }
   | { readonly type: "change-sent"; readonly id: number }
@@ -140,10 +140,17 @@ function endSession(state: MarksSyncState): MarksSyncState {
   };
 }
 
+export function lastSavedChangeId(state: MarksSyncState): number {
+  return state.pending.reduce(
+    (last, entry) => (entry.phase === "saved" ? Math.max(last, entry.id) : last),
+    0,
+  );
+}
+
 function receiveSnapshot(
   state: MarksSyncState,
   snapshot: MarksSnapshot,
-  savedBeforeRead: readonly number[] | undefined,
+  savedThrough: number,
 ): MarksSyncState {
   if (snapshot.ownerId !== state.ownerId) return state;
 
@@ -154,17 +161,16 @@ function receiveSnapshot(
     };
   }
 
-  const isInSnapshot = (entry: PendingChange) =>
-    entry.phase === "saved" && (savedBeforeRead?.includes(entry.id) ?? true);
-
-  const saved = state.pending.filter(
-    (entry) => entry.phase === "saved" && (savedBeforeRead === undefined || !isInSnapshot(entry)),
+  const pending = state.pending.filter(
+    (entry) => entry.phase !== "saved" || entry.id > savedThrough,
   );
+
+  const saved = pending.filter((entry) => entry.phase === "saved");
 
   return {
     ...state,
     base: { source: "server", marks: foldChanges(snapshot.marks, saved) },
-    pending: state.pending.filter((entry) => !isInSnapshot(entry)),
+    pending,
     problems: withoutProblem(state.problems, "snapshot"),
   };
 }
@@ -245,7 +251,7 @@ export function reduceMarksSync(state: MarksSyncState, event: MarksSyncEvent): M
     case "session-ended":
       return endSession(state);
     case "snapshot-received":
-      return receiveSnapshot(state, event.snapshot, event.savedBeforeRead);
+      return receiveSnapshot(state, event.snapshot, event.savedThrough ?? 0);
     case "change-requested":
       return requestChange(state, event.change);
     case "change-sent":

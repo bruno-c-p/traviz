@@ -23,6 +23,7 @@ import {
 import type { ListRow, ListSelection } from "@/features/country-list/list-model";
 import { COUNTRY_STATES, markStatusText } from "@/features/marks";
 import type { CountryState, MarksStore, MarksStoreState } from "@/features/marks";
+import { setText } from "@/shared/set-text";
 
 const MATERIALIZE_CHUNK = 40;
 
@@ -48,10 +49,6 @@ function find<T extends Element>(root: ParentNode, selector: string): T {
   if (element === null) throw new Error(`The list view has no ${selector}.`);
 
   return element;
-}
-
-function setText(element: Element | null, text: string) {
-  if (element !== null && element.textContent !== text) element.textContent = text;
 }
 
 function setPressed(element: Element, isPressed: boolean) {
