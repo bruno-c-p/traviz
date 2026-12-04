@@ -31,6 +31,7 @@
     "start": "node scripts/serve-node.ts",
     "lint": "astro sync && oxlint --type-aware --deny-warnings",
     "format": "oxfmt .",
+    "fix": "astro sync && oxlint --type-aware --fix && oxfmt .",
     "fallow": "astro sync && fallow",
     "typecheck": "astro sync && astro check --minimumFailingSeverity warning && tsc --noEmit && tsc --noEmit -p tsconfig.pure.json",
     "check:docs": "bun scripts/check-docs.ts",

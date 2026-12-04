@@ -13,6 +13,7 @@ import {
   welcomePath,
 } from "@/paths";
 import { pageRoutes, renderRoutes } from "@/shared/testing/bundle/render-routes";
+import { renderBlockingProblems } from "@/shared/testing/bundle/render-blocking";
 import { measureRoute, type RouteBundle } from "@/shared/testing/bundle/route-bundle";
 
 const { values: options } = parseArgs({
@@ -174,6 +175,9 @@ const failures: string[] = [];
 for (const [route, bundle] of bundles) {
   for (const problem of bundle.problems) failures.push(`${route} ${problem}`);
 
+  for (const problem of renderBlockingProblems(route, pages.get(route) ?? ""))
+    failures.push(`${route} ${problem}`);
+
   if (routesWithModuleScript.includes(route) && !bundle.hasModuleScript)
     failures.push(
       `${route} runs no module script. A script that only imports for side effects is dropped unless package.json lists its entry in sideEffects.`,
@@ -285,7 +289,12 @@ for (const [route, bundle] of bundles) {
   }
 }
 
-if (failures.length > 0) fail(`\n${failures.length} bundle problems:\n${failures.join("\n")}`);
+const growthHint = failures.some((failure) => failure.includes("over its limit"))
+  ? "\nIf the growth is intended: run bun run check, which builds both adapters, then bun run check:bundle --write, and copy the new bundle-budget.json into bundleBudget in gates.json in the same commit, so the growth shows in the diff."
+  : "";
+
+if (failures.length > 0)
+  fail(`\n${failures.length} bundle problems:\n${failures.join("\n")}${growthHint}`);
 
 console.log(
   `\n${bundles.size} routes within budget, no extra preloaded JS${options["production-static"] === undefined ? "" : ", and the production build serves the same JS and prerendered HTML"}`,

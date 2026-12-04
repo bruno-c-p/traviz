@@ -63,7 +63,8 @@ describe("6a6a63a: a missing database URL is named, and only it", () => {
 
           expect(result).toEqual({
             ok: false,
-            message: "Invalid environment: TURSO_DATABASE_URL is required",
+            message:
+              "Invalid environment: TURSO_DATABASE_URL is required. For local work, run bun run setup, which writes .env.local. To build without a database, set TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io and TURSO_AUTH_TOKEN=ci.",
           });
         },
       ),

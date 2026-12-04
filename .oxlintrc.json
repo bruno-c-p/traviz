@@ -37,6 +37,7 @@
     "anti-slop/no-unsafe-dictionary-type": "error",
     "anti-slop/no-widen-then-assert": "error",
     "anti-slop/require-readable-spacing": "error",
+    "boundaries/alias-import": "error",
     "boundaries/api-route": "error",
     "boundaries/feature-entry": "error",
     "boundaries/no-comments": "error",

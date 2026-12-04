@@ -140,6 +140,7 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run gen:fonts`     | Regenerate the Geist Mono subset in `src/shared/styles`. `--check` fails when it is out of date                                                            |
 | `bun run lint`          | Lint with Oxlint                                                                                                                                           |
 | `bun run format`        | Format with Oxfmt                                                                                                                                          |
+| `bun run fix`           | Apply every lint autofix, then format                                                                                                                      |
 | `bun run typecheck`     | Type-check with `astro check` and `tsc --noEmit`                                                                                                           |
 | `bun run check:docs`    | Check that the docs name only paths and scripts that exist                                                                                                 |
 | `bun run test`          | Run the bun tests under `src`                                                                                                                              |
@@ -148,7 +149,7 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run fallow`        | Report dead code, duplication and complexity                                                                                                               |
 | `bun run check`         | Run CI's checks, except fallow, with both builds                                                                                                           |
 
-`bun run perf` refuses a dirty tree, a `bun.lock` that differs from the baseline (unless `--allow-lockfile-diff`, for a change that adds or removes dependencies), a bun other than the `devEngines` pin, a database outside `.data/`, fewer than 5 runs, and a second run anywhere on the machine (`~/.local/state/traviz/perf.lock`). AGENTS.md describes the method and how to read the report.
+`bun run perf` refuses a dirty tree, a `bun.lock` that differs from the baseline (unless `--allow-lockfile-diff`, for a change that adds or removes dependencies), a bun other than the `devEngines` pin, a database outside `.data/`, fewer than 5 runs, and a second run anywhere on the machine (`~/.local/state/traviz/perf.lock`).
 
 ## Country data
 
@@ -196,7 +197,7 @@ Any host that runs Node works too: `bun run build:node`, then `bun run start` wi
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before contributing. It explains how the app works, lists the project's rules, and names the check that enforces each one.
+Read [AGENTS.md](AGENTS.md) before contributing. The lints, tests and gates that `bun run check` and `bun run fallow` run enforce the mechanical rules, and AGENTS.md lists only the judgment calls they cannot catch.
 
 ## License
 

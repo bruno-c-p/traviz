@@ -2,16 +2,16 @@
   {
     "files": ["./paths.ts"],
     "rule": "typescript/consistent-type-assertions",
-    "reason": "paths.ts is the one module allowed a type assertion, and only as Route at the end of a path function that builds its result at runtime, per the AGENTS.md rule on as."
+    "reason": "paths.ts is the one module allowed a type assertion, and only as Route at the end of a path function that builds its result at runtime."
   },
   {
     "files": ["src/**/*.test.ts", "src/shared/testing/**", "scripts/**"],
     "rule": "no-restricted-globals",
-    "reason": "Tests, src/shared/testing and scripts run on bun and may use Bun APIs, per AGENTS.md."
+    "reason": "Tests, src/shared/testing and scripts run on bun and may use Bun APIs. The app itself runs on Node."
   },
   {
     "files": ["src/**/*.test.ts", "src/shared/testing/**", "scripts/**"],
     "rule": "no-restricted-properties",
-    "reason": "Tests, src/shared/testing and scripts run on bun and may use globalThis.Bun, per AGENTS.md."
+    "reason": "Tests, src/shared/testing and scripts run on bun and may use globalThis.Bun. The app itself runs on Node."
   }
 ]

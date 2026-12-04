@@ -52,8 +52,8 @@ afterEach(() => {
 test("a missing database URL fails at import", async () => {
   useDatabase(undefined, undefined);
 
-  expect(await importFailure("missing")).toBe(
-    "Invalid environment: TURSO_DATABASE_URL is required",
+  expect(await importFailure("missing")).toStartWith(
+    "Invalid environment: TURSO_DATABASE_URL is required. For local work, run bun run setup",
   );
 });
 
@@ -66,8 +66,8 @@ test("a file: database needs no auth token", async () => {
 test("a remote database without an auth token fails at import", async () => {
   useDatabase("libsql://x.turso.io", undefined);
 
-  expect(await importFailure("remote-without-token")).toBe(
-    "Invalid environment: TURSO_AUTH_TOKEN is required unless TURSO_DATABASE_URL starts with file:",
+  expect(await importFailure("remote-without-token")).toStartWith(
+    "Invalid environment: TURSO_AUTH_TOKEN is required unless TURSO_DATABASE_URL starts with file:. For local work, run bun run setup",
   );
 });
 
@@ -91,8 +91,8 @@ test("a fixed user with a remote database fails at import", async () => {
   useDatabase("libsql://x.turso.io", "token");
   setVariable("TRAVIZ_FIXED_USER_ID", "user_fixed");
 
-  expect(await importFailure("fixed-user-remote")).toBe(
-    "Invalid environment: TRAVIZ_FIXED_USER_ID is allowed only when TURSO_DATABASE_URL starts with file:",
+  expect(await importFailure("fixed-user-remote")).toStartWith(
+    "Invalid environment: TRAVIZ_FIXED_USER_ID is allowed only when TURSO_DATABASE_URL starts with file:. For local work, run bun run setup",
   );
 });
 
@@ -107,8 +107,8 @@ test("a database delay is refused with a remote database", async () => {
   useDatabase("libsql://x.turso.io", "token");
   setVariable("TRAVIZ_DB_DELAY_MS", "250");
 
-  expect(await importFailure("delay-remote")).toBe(
-    "Invalid environment: TRAVIZ_DB_DELAY_MS is allowed only when TURSO_DATABASE_URL starts with file:",
+  expect(await importFailure("delay-remote")).toStartWith(
+    "Invalid environment: TRAVIZ_DB_DELAY_MS is allowed only when TURSO_DATABASE_URL starts with file:. For local work, run bun run setup",
   );
 });
 
