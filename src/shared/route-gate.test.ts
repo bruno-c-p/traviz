@@ -6,6 +6,7 @@ import {
   listPath,
   notFoundPath,
   readMarksPath,
+  ROUTES,
   signInPath,
   statsPath,
   welcomePath,
@@ -226,5 +227,40 @@ describe("gateRequest", () => {
     expect(rendered.headers.getSetCookie()).toEqual(["__session=fresh; Path=/"]);
     expect(await rendered.text()).toBe("page for user_a");
     expect(redirected.headers.getSetCookie()).toEqual(["__session=fresh; Path=/"]);
+  });
+});
+
+describe("the gate over every route and both sign-in states", () => {
+  const unknownPath = "/no-such-page";
+  const pathnames = [...ROUTES.map((route) => route.path), unknownPath];
+
+  test("a redirect lands on a route the same visitor is let into, so no redirect chain or loop exists", () => {
+    for (const isAuthenticated of [false, true]) {
+      for (const pathname of pathnames) {
+        const target = redirectFor(pathname, isAuthenticated);
+
+        if (target === undefined) continue;
+
+        expect({ pathname, isAuthenticated, next: redirectFor(target, isAuthenticated) }).toEqual({
+          pathname,
+          isAuthenticated,
+          next: undefined,
+        });
+        expect(ROUTES.map((route) => route.path)).toContain(target);
+      }
+    }
+  });
+
+  test("a route that lets a visitor through lets them through whatever else is gated", () => {
+    for (const pathname of pathnames) {
+      const letsBoth = [false, true].every(
+        (signedIn) => redirectFor(pathname, signedIn) === undefined,
+      );
+
+      expect({ pathname, letsBoth }).toEqual({
+        pathname,
+        letsBoth: routeAccess(pathname) === "anyone",
+      });
+    }
   });
 });

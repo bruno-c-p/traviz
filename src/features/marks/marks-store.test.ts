@@ -435,7 +435,7 @@ describe("a late reply after the deadline", () => {
   });
 
   for (const readThrows of [false, true]) {
-    test(`a saved late reply brings the colour back even when the fresh read ${readThrows ? "throws" : "fails"}`, async () => {
+    test(`a saved late reply brings the colour back and flags the snapshot when the fresh read ${readThrows ? "throws" : "fails"}`, async () => {
       const { store, signIn, answer, expire, failRead } = setup({ readThrows });
       signIn(OWNER);
       store.getState().mark("DEU", "visited");
@@ -447,7 +447,7 @@ describe("a late reply after the deadline", () => {
       await flush();
 
       expect(store.getState().marks).toEqual({ DEU: "visited", FRA: "want" });
-      expect(store.getState().problems).toEqual([]);
+      expect(store.getState().problems).toEqual([{ scope: "snapshot", reason: "unavailable" }]);
     });
   }
 
@@ -466,6 +466,26 @@ describe("a late reply after the deadline", () => {
   });
 });
 
+describe("a late reply found by marks-owner.property.test.ts", () => {
+  test("a late reply wins over an older saved change to the same country", async () => {
+    const { store, signIn, answer, expire, answerRead } = setup();
+    signIn(OWNER);
+    store.getState().clear("DEU");
+    await flush();
+    await answer(0);
+    store.getState().mark("DEU", "visited");
+    await flush();
+    await expire(1);
+    await answer(1);
+
+    expect(store.getState().marks).toEqual({ DEU: "visited" });
+
+    await answerRead(0, { DEU: "visited" });
+
+    expect(store.getState().marks).toEqual({ DEU: "visited" });
+  });
+});
+
 describe("snapshot order", () => {
   test("the session's first snapshot arriving after a fresh read is dropped", async () => {
     const { store, answer, expire, answerRead } = setup();
@@ -481,8 +501,8 @@ describe("snapshot order", () => {
     expect(store.getState().marks).toEqual({ DEU: "visited" });
   });
 
-  test("an older fresh read arriving after a newer one is dropped", async () => {
-    const { store, signIn, answer, expire, answerRead } = setup();
+  test("a second fresh read waits for the first, so an older read never lands after a newer one", async () => {
+    const { store, signIn, answer, expire, answerRead, readsFor } = setup();
     signIn(OWNER);
     store.getState().mark("DEU", "visited");
     await flush();
@@ -491,8 +511,14 @@ describe("snapshot order", () => {
     await answer(0);
     await expire(1);
     await answer(1);
-    await answerRead(1, { DEU: "visited", FRA: "want" });
+
+    expect(readsFor()).toEqual([OWNER]);
+
     await answerRead(0, { DEU: "visited" });
+
+    expect(readsFor()).toEqual([OWNER, OWNER]);
+
+    await answerRead(1, { DEU: "visited", FRA: "want" });
 
     expect(store.getState().marks).toEqual({ DEU: "visited", FRA: "want" });
   });
@@ -510,7 +536,7 @@ describe("snapshot order", () => {
 
     store.getState().receiveSnapshot({ ok: true, ownerId: OWNER, marks: { FRA: "want" } });
 
-    expect(store.getState().marks).toEqual({ FRA: "want" });
+    expect(store.getState().marks).toEqual({ DEU: "visited", FRA: "want" });
   });
 
   test("a new session counts its snapshots from the start", async () => {
@@ -620,5 +646,49 @@ describe("the browser store", () => {
 
     expect(store.getState().marks).toEqual({});
     expect(store.getState().problems).toEqual([{ scope: "DEU", reason: "unavailable" }]);
+  });
+});
+
+describe("counterexamples the marks model found", () => {
+  test("a saved change is not replayed over a fresh read that holds a later change", async () => {
+    const { store, signIn, answer, expire, answerRead } = setup();
+    signIn(OWNER);
+    store.getState().mark("DEU", "visited");
+    await flush();
+    await answer(0);
+    store.getState().clear("DEU");
+    await flush();
+    await expire(1);
+    await answer(1);
+    await answerRead(0, {});
+
+    expect(store.getState().marks).toEqual({});
+  });
+
+  test("a reply lost after the server saved reads the marks again", async () => {
+    const { store, signIn, fail, answerRead, readsFor } = setup();
+    signIn(OWNER);
+    store.getState().mark("DEU", "visited");
+    await flush();
+    await fail(0);
+
+    expect(readsFor()).toEqual([OWNER]);
+
+    await answerRead(0, { DEU: "visited" });
+
+    expect(store.getState().marks).toEqual({ DEU: "visited" });
+  });
+
+  test("the page snapshot landing after a failed fresh read keeps the warning", async () => {
+    const { store, answer, expire, refuseRead } = setup();
+    store.getState().startSession(OWNER);
+    store.getState().mark("DEU", "visited");
+    await flush();
+    await expire(0);
+    await answer(0);
+    await refuseRead(0);
+    store.getState().receiveSnapshot({ ok: true, ownerId: OWNER, marks: {} });
+
+    expect(store.getState().problems).toContainEqual({ scope: "snapshot", reason: "unavailable" });
   });
 });

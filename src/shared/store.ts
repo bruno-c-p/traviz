@@ -18,6 +18,20 @@ function isUnchanged<T extends object>(state: T, changes: Partial<T>): boolean {
 
 export function createStore<T extends object>(setup: StoreSetup<T>): Store<T> {
   const listeners = new Set<StoreListener<T>>();
+  const unsent: { readonly next: T; readonly previous: T }[] = [];
+  let isNotifying = false;
+
+  const notify = () => {
+    isNotifying = true;
+
+    try {
+      for (let update = unsent.shift(); update !== undefined; update = unsent.shift()) {
+        for (const listener of listeners) listener(update.next, update.previous);
+      }
+    } finally {
+      isNotifying = false;
+    }
+  };
 
   const setState = (update: StoreUpdate<T>) => {
     const previousState = state;
@@ -26,8 +40,9 @@ export function createStore<T extends object>(setup: StoreSetup<T>): Store<T> {
     if (isUnchanged(previousState, changes)) return;
 
     state = { ...previousState, ...changes };
+    unsent.push({ next: state, previous: previousState });
 
-    for (const listener of listeners) listener(state, previousState);
+    if (!isNotifying) notify();
   };
 
   const getState = () => state;

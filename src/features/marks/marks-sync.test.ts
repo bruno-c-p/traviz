@@ -5,6 +5,7 @@ import {
   INITIAL_MARKS_SYNC_STATE,
   reduceMarksSync,
   visibleMarks,
+  type MarkChange,
   type MarkChangeFailure,
   type MarksSyncEvent,
   type MarksSyncState,
@@ -294,18 +295,54 @@ describe("marks sync", () => {
     expect(state.problems).toEqual([]);
   });
 
-  test("a snapshot folds saved changes out of the queue", () => {
+  test("a snapshot read after a change was saved folds that change out of the queue", () => {
     const state = play([
       started(OWNER),
       snapshot({}),
       setMark("BRA", "visited"),
       sent(1),
       saved(1),
-      snapshot({ BRA: "visited" }),
+      {
+        type: "snapshot-received",
+        snapshot: { ok: true, ownerId: OWNER, marks: { BRA: "visited" } },
+        savedThrough: 1,
+      },
     ]);
 
     expect(state.pending).toEqual([]);
     expect(state.base).toEqual({ source: "server", marks: { BRA: "visited" } });
+  });
+
+  test("a snapshot that may predate a saved change applies it and keeps it for the next snapshot", () => {
+    const state = play([
+      started(OWNER),
+      snapshot({}),
+      setMark("BRA", "visited"),
+      sent(1),
+      saved(1),
+      snapshot({}),
+      snapshot({}),
+    ]);
+
+    expect(state.pending.map((entry) => entry.phase)).toEqual(["saved"]);
+    expect(visibleMarks(state)).toEqual({ BRA: "visited" });
+  });
+
+  test("a saved change is not replayed over a snapshot read after it, which may hold later server changes", () => {
+    const state = play([
+      started(OWNER),
+      snapshot({}),
+      setMark("BRA", "visited"),
+      sent(1),
+      saved(1),
+      {
+        type: "snapshot-received",
+        snapshot: { ok: true, ownerId: OWNER, marks: {} },
+        savedThrough: 1,
+      },
+    ]);
+
+    expect(visibleMarks(state)).toEqual({});
   });
 
   test("change-sent moves only the change it names", () => {
@@ -526,6 +563,7 @@ describe("a late confirmation", () => {
 
     return {
       type: "late-change-confirmed",
+      id: 1,
       change: { kind: "set", code: "DEU", state: "visited" },
       problem,
     };
@@ -547,5 +585,57 @@ describe("a late confirmation", () => {
 
     expect(visibleMarks(confirmed)).toEqual({ DEU: "visited" });
     expect(confirmed.problems).toEqual([{ scope: "DEU", reason: "rejected" }]);
+  });
+});
+
+describe("replaying changes, checked over every sequence of up to three changes on two countries", () => {
+  const alphabet: MarkChange[] = [
+    { kind: "set", code: "DEU", state: "visited" },
+    { kind: "set", code: "DEU", state: "want" },
+    { kind: "clear", code: "DEU" },
+    { kind: "set", code: "FRA", state: "visited" },
+    { kind: "reset" },
+  ];
+
+  const starts: Marks[] = [{}, { DEU: "not_interested" }, { DEU: "want", FRA: "want" }];
+
+  const sequences = (length: number): MarkChange[][] =>
+    length === 0
+      ? [[]]
+      : sequences(length - 1).flatMap((sequence) =>
+          alphabet.map((change) => [...sequence, change]),
+        );
+
+  const replay = (marks: Marks, changes: readonly MarkChange[]) =>
+    changes.reduce((folded, change) => applyChange(folded, change), marks);
+
+  const upToThree = [0, 1, 2, 3].flatMap(sequences);
+
+  test("replaying saved changes over marks that already hold them changes nothing", () => {
+    for (const start of starts) {
+      for (const saved of upToThree) {
+        expect(replay(replay(start, saved), saved)).toEqual(replay(start, saved));
+      }
+    }
+  });
+
+  test("replaying them over marks that also hold a later change can undo that change", () => {
+    const counterexamples = upToThree.flatMap((saved) =>
+      alphabet.flatMap((later) =>
+        starts.flatMap((start) => {
+          const server = replay(start, [...saved, later]);
+
+          return JSON.stringify(replay(server, saved)) === JSON.stringify(server)
+            ? []
+            : [{ start, saved, later }];
+        }),
+      ),
+    );
+
+    expect(counterexamples).toContainEqual({
+      start: {},
+      saved: [{ kind: "set", code: "DEU", state: "visited" }],
+      later: { kind: "clear", code: "DEU" },
+    });
   });
 });
