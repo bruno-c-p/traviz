@@ -23,6 +23,15 @@ function polygonPoints({ geometry }: Feature): LngLat[] {
 
 const ARC_STEP = 0.01;
 
+function canvasSweep(from: number, to: number, counterclockwise: boolean): number {
+  const turn = 2 * Math.PI;
+  const sweep = to - from;
+
+  if (counterclockwise) return sweep > 0 ? (sweep % turn) - turn : Math.max(sweep, -turn);
+
+  return sweep < 0 ? (sweep % turn) + turn : Math.min(sweep, turn);
+}
+
 function tracedArea(view: ReturnType<typeof globeView>, rings: Float64Array[]): number {
   const points: [number, number][][] = [];
   const current = () => points.at(-1) ?? [];
@@ -31,11 +40,12 @@ function tracedArea(view: ReturnType<typeof globeView>, rings: Float64Array[]): 
     {
       moveTo: (x, y) => points.push([[x, y]]),
       lineTo: (x, y) => current().push([x, y]),
-      arc: (centerX, centerY, radius, from, to) => {
-        const steps = Math.max(1, Math.ceil(Math.abs(to - from) / ARC_STEP));
+      arc: (centerX, centerY, radius, from, to, counterclockwise = false) => {
+        const sweep = canvasSweep(from, to, counterclockwise);
+        const steps = Math.max(1, Math.ceil(Math.abs(sweep) / ARC_STEP));
 
         for (let step = 0; step <= steps; step += 1) {
-          const angle = from + ((to - from) * step) / steps;
+          const angle = from + (sweep * step) / steps;
 
           current().push([centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle)]);
         }
