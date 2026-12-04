@@ -11,7 +11,7 @@ export const PAGE_ORIGIN = "http://localhost";
 
 const EXECUTABLE_TYPES = new Set(["", "module", "text/javascript", "application/javascript"]);
 
-function attributeOf(tag: string, name: string): string | undefined {
+export function attributeOf(tag: string, name: string): string | undefined {
   const match = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i").exec(
     tag,
   );
@@ -19,11 +19,11 @@ function attributeOf(tag: string, name: string): string | undefined {
   return match?.[1] ?? match?.[2] ?? match?.[3];
 }
 
-function hasAttribute(tag: string, name: string): boolean {
+export function hasAttribute(tag: string, name: string): boolean {
   return new RegExp(`\\s${name}(?=[\\s=>/])`, "i").test(tag);
 }
 
-function tagsIn(html: string, element: string): string[] {
+export function tagsIn(html: string, element: string): string[] {
   return [...html.matchAll(new RegExp(`<${element}(?=[\\s>])[^>]*>`, "gi"))].map(([tag]) => tag);
 }
 

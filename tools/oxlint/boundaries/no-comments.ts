@@ -6,7 +6,7 @@ export const noCommentsRule = defineRule({
     docs: { description: "Disallow comments. Name things so the code explains itself." },
     messages: {
       comment:
-        "Delete this comment. Name things so the code explains itself, and move a constraint into a type, a test or AGENTS.md.",
+        "Delete this comment. Name things so the code explains itself, and move a constraint into a type, a test or a lint rule.",
     },
   },
   create(context) {

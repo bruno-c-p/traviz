@@ -42,7 +42,7 @@ export const apiRouteRule = defineRule({
     },
     messages: {
       misplaced:
-        "{{path}} is an endpoint outside src/pages/api. Put each data change in src/pages/api/<feature>/<verb>.ts.",
+        "{{path}} is an endpoint outside src/pages/api. Put each data change in src/pages/api/<feature>/<verb>.ts. A GET that answers something other than a page is an .astro page whose frontmatter returns a Response, as src/pages/share/image.astro does.",
       notPost:
         "An API route exports only POST. A data change behind another method, or another export, is a second way in. Remove {{name}}.",
       foreignImport:

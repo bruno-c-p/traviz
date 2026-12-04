@@ -54,7 +54,9 @@ if (!parsedEnv.success) {
     (issue) => `${issue.path.join(".")} ${issue.message}`,
   );
 
-  throw new Error(`Invalid environment: ${problems.join("; ")}`);
+  throw new Error(
+    `Invalid environment: ${problems.join("; ")}. For local work, run bun run setup, which writes .env.local. To build without a database, set TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io and TURSO_AUTH_TOKEN=ci.`,
+  );
 }
 
 export const env = {
