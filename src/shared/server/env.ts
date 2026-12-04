@@ -18,6 +18,7 @@ const envSchema = z
     PUBLIC_CLERK_PUBLISHABLE_KEY: optionalText,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: optionalText,
     CLERK_AUTHORIZED_PARTIES: optionalText,
+    CLERK_JWT_KEY: optionalText,
   })
   .refine(
     (variables) =>

@@ -108,7 +108,7 @@ function startFakeGlobe({
 function isTurning({ map, frames }: ReturnType<typeof startFakeGlobe>) {
   const before = map.longitude();
 
-  frames.runFrames(3);
+  frames.runFrames(5);
 
   return map.longitude() < before;
 }
@@ -125,7 +125,7 @@ describe("globe lifecycle", () => {
   test("spins once started and runs no frame while paused", () => {
     const started = startFakeGlobe();
 
-    started.frames.runFrames(3);
+    started.frames.runFrames(5);
 
     expect(started.frames.scheduledCount()).toBe(1);
     expect(started.map.longitude()).toBeLessThan(0);

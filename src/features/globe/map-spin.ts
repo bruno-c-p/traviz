@@ -1,5 +1,6 @@
 const SPIN_DEGREES_PER_SECOND = 1.5;
 const MAX_SPIN_FRAME_SECONDS = 0.1;
+const SPIN_STEP_MS = 50;
 
 export type SpinnableMap = {
   getCenter: () => { lng: number; lat: number };
@@ -20,17 +21,21 @@ export function createGlobeSpin(map: SpinnableMap, { startsStopped, frames }: Gl
   let stopped = startsStopped;
 
   function spinFrame(now: number) {
-    const elapsedSeconds =
-      lastFrameTime === null ? 0 : Math.min((now - lastFrameTime) / 1000, MAX_SPIN_FRAME_SECONDS);
-
-    lastFrameTime = now;
     spinFrameId = frames.requestAnimationFrame(spinFrame);
 
-    if (elapsedSeconds > 0) {
-      const { lng, lat } = map.getCenter();
+    if (lastFrameTime === null) {
+      lastFrameTime = now;
 
-      map.jumpTo({ center: [lng - SPIN_DEGREES_PER_SECOND * elapsedSeconds, lat] });
+      return;
     }
+
+    if (now - lastFrameTime < SPIN_STEP_MS) return;
+
+    const elapsedSeconds = Math.min((now - lastFrameTime) / 1000, MAX_SPIN_FRAME_SECONDS);
+    const { lng, lat } = map.getCenter();
+
+    lastFrameTime = now;
+    map.jumpTo({ center: [lng - SPIN_DEGREES_PER_SECOND * elapsedSeconds, lat] });
   }
 
   function start() {

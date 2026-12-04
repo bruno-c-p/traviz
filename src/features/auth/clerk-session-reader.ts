@@ -5,6 +5,7 @@ import type { SessionReader } from "@/features/auth/authenticate";
 type ClerkKeys = {
   readonly secretKey: string | undefined;
   readonly publishableKey: string | undefined;
+  readonly jwtKey?: string | undefined;
 };
 
 export function missingClerkKeys({ secretKey, publishableKey }: ClerkKeys): string[] {
