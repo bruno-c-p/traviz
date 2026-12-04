@@ -62,4 +62,12 @@ describe("project rules", () => {
       astroFiles().filter((file) => templateCommentPattern.test(templateOf(readRepoFile(file)))),
     ).toEqual([]);
   });
+
+  test("allow in paths.ts only an as Route that ends a path function", () => {
+    const assertions = [...readRepoFile("paths.ts").matchAll(/\bas\s+(?!const\b)[^\n]*/g)].map(
+      ([assertion]) => assertion,
+    );
+
+    expect(assertions.filter((assertion) => assertion !== "as Route;")).toEqual([]);
+  });
 });
