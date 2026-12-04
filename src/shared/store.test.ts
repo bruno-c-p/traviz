@@ -98,3 +98,23 @@ test("every listener hears each state once, in order, even when a listener updat
   expect(store.getState().count).toBe(4);
   expect(heard).toEqual([expected, expected, expected]);
 });
+
+test("a listener that throws does not lose an update another listener queued", () => {
+  const store = createStore<{ count: number }>(() => ({ count: 0 }));
+  const heard: number[] = [];
+
+  store.subscribe((state) => {
+    if (state.count === 1) store.setState({ count: 2 });
+  });
+  store.subscribe((state) => {
+    if (state.count === 1) throw new Error("listener failed");
+
+    heard.push(state.count);
+  });
+
+  expect(() => store.setState({ count: 1 })).toThrow("listener failed");
+
+  store.setState({ count: 3 });
+
+  expect(heard).toEqual([2, 3]);
+});

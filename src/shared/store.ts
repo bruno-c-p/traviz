@@ -29,7 +29,6 @@ export function createStore<T extends object>(setup: StoreSetup<T>): Store<T> {
         for (const listener of listeners) listener(update.next, update.previous);
       }
     } finally {
-      unsent.length = 0;
       isNotifying = false;
     }
   };
