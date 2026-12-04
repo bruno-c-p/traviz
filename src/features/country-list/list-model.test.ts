@@ -8,6 +8,7 @@ import {
 } from "@/features/countries";
 import {
   continentOptions,
+  LIST_FILTERS,
   listLayout,
   listRowsOf,
   parseListFilter,
@@ -16,7 +17,8 @@ import {
   toggledFilters,
 } from "@/features/country-list/list-model";
 import type { ListSelection } from "@/features/country-list/list-model";
-import type { Marks } from "@/features/marks";
+import { COUNTRY_STATES, type Marks } from "@/features/marks";
+import { seededRandom } from "@/shared/testing/seeded-random";
 
 const rows = listRowsOf(CONTINENT_ORDER, countries);
 const everything: ListSelection = { continent: null, filters: new Set(), query: "" };
@@ -178,4 +180,49 @@ test("a filter attribute parses to a state key or nothing", () => {
   expect(parseListFilter("unmarked")).toBe("unmarked");
   expect(parseListFilter("everything")).toBeNull();
   expect(parseListFilter(undefined)).toBeNull();
+});
+
+describe("the list layout over random marks, every filter set and every continent", () => {
+  const filterSets = Array.from({ length: 2 ** LIST_FILTERS.length }, (_, subset) =>
+    LIST_FILTERS.filter((_filter, index) => (subset >> index) % 2 === 1).map(
+      (filter) => filter.value,
+    ),
+  );
+
+  test("the sections hold each row that passes the filters exactly once, and every country is a row", () => {
+    const random = seededRandom(16);
+
+    expect(rows.map((row) => row.code).toSorted()).toEqual(
+      countries.map((country) => country.code).toSorted(),
+    );
+
+    for (let run = 0; run < 20; run += 1) {
+      const marks: Marks = {};
+
+      for (const row of rows)
+        if (random.below(2) === 0) marks[row.code] = random.pick(COUNTRY_STATES);
+
+      for (const filters of filterSets) {
+        for (const continent of [null, ...CONTINENT_ORDER]) {
+          const layout = listLayout(rows, marks, {
+            continent,
+            filters: new Set(filters),
+            query: "",
+          });
+
+          const shown = layout.sections.flatMap((section) => section.rows.map((row) => row.code));
+
+          const expected = rows
+            .filter((row) => continent === null || row.continent === continent)
+            .filter(
+              (row) => filters.length === 0 || filters.includes(marks[row.code] ?? "unmarked"),
+            )
+            .map((row) => row.code);
+
+          expect(shown).toEqual(expected);
+          expect(layout.emptyMessage === null).toBe(expected.length > 0);
+        }
+      }
+    }
+  });
 });

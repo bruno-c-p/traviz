@@ -189,8 +189,13 @@
     },
     ".fallowrc.json": {
       "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-      "entry": ["src/features/*/*-entry.ts", "src/shared/testing/clerk-api-call.ts"],
-      "ignorePatterns": ["tools/**"],
+      "entry": [
+        "src/features/*/*-entry.ts",
+        "src/shared/testing/clerk-api-call.ts",
+        "tools/oxlint/boundaries/index.ts",
+        "tools/oxlint/node-test-setup.ts"
+      ],
+      "ignorePatterns": ["tools/oxlint/anti-slop/**"],
       "ignoreDependencies": ["@oxlint/plugins"],
       "health": {
         "maxCrap": 73

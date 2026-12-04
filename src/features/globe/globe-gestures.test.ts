@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { createGestureTracker } from "@/features/globe/globe-gestures";
 import type { Point } from "@/features/globe/globe-gestures";
+import { clampCamera, panCamera, type Camera } from "@/features/globe/globe-camera";
+import { seededRandom } from "@/shared/testing/seeded-random";
 
 function recordGestures() {
   const events: string[] = [];
@@ -139,5 +141,58 @@ describe("globe gestures", () => {
     const gestures = recordGestures();
 
     expect(gestures.tracker.move(1, { x: 1, y: 1 }, 0)).toBe(false);
+  });
+});
+
+describe("globe gestures over random pointer sequences", () => {
+  test("two fingers on the same spot never send the camera to a zoom that is not a number", () => {
+    const random = seededRandom(7);
+
+    for (let run = 0; run < 2000; run += 1) {
+      let camera: Camera = { center: [0, 20], zoom: 2 };
+
+      const tracker = createGestureTracker({
+        begin: () => {},
+        pan: (dx, dy) => {
+          camera = panCamera(camera, dx, dy);
+        },
+        zoomAround: (_point, zoomDelta) => {
+          camera = clampCamera({ center: camera.center, zoom: camera.zoom + zoomDelta });
+        },
+        release: () => {},
+        tap: () => {},
+        doubleTap: () => {},
+      });
+
+      const trace: string[] = [];
+
+      for (let move = 0; move < 12; move += 1) {
+        const pointerId = random.below(2);
+        const point = { x: random.below(3), y: random.below(3) };
+        const action = random.pick(["down", "move", "move", "up"] as const);
+        trace.push(`${action} ${pointerId} ${point.x},${point.y}`);
+
+        if (action === "down") tracker.down(pointerId, point, move * 16);
+        else if (action === "move") tracker.move(pointerId, point, move * 16);
+        else tracker.up(pointerId, point, move * 16, false);
+      }
+
+      const [longitude, latitude] = camera.center;
+
+      expect({ trace, finite: [longitude, latitude, camera.zoom].every(Number.isFinite) }).toEqual({
+        trace,
+        finite: true,
+      });
+    }
+  });
+
+  test("a pinch that starts with both fingers on one spot moves the globe but does not zoom", () => {
+    const gestures = recordGestures();
+    gestures.tracker.down(1, { x: 10, y: 10 }, 0);
+    gestures.tracker.down(2, { x: 10, y: 10 }, 0);
+    gestures.tracker.move(1, { x: 10, y: 10 }, 16);
+    gestures.tracker.move(1, { x: 40, y: 10 }, 32);
+
+    expect(gestures.zooms).toEqual([]);
   });
 });

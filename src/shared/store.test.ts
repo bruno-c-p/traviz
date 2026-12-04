@@ -72,3 +72,49 @@ test("the setup can read the state through its getter", () => {
 
   expect(store.getState().double()).toBe(42);
 });
+
+test("every listener hears each state once, in order, even when a listener updates the store", () => {
+  const store = createStore<{ count: number }>(() => ({ count: 0 }));
+  const heard: [number, number][][] = [[], [], []];
+
+  heard.forEach((log, index) => {
+    store.subscribe((state, previousState) => {
+      log.push([previousState.count, state.count]);
+
+      if (index === 0 && state.count % 2 === 1) store.setState({ count: state.count + 1 });
+    });
+  });
+
+  store.setState({ count: 1 });
+  store.setState({ count: 3 });
+
+  const expected: [number, number][] = [
+    [0, 1],
+    [1, 2],
+    [2, 3],
+    [3, 4],
+  ];
+
+  expect(store.getState().count).toBe(4);
+  expect(heard).toEqual([expected, expected, expected]);
+});
+
+test("a listener that throws does not lose an update another listener queued", () => {
+  const store = createStore<{ count: number }>(() => ({ count: 0 }));
+  const heard: number[] = [];
+
+  store.subscribe((state) => {
+    if (state.count === 1) store.setState({ count: 2 });
+  });
+  store.subscribe((state) => {
+    if (state.count === 1) throw new Error("listener failed");
+
+    heard.push(state.count);
+  });
+
+  expect(() => store.setState({ count: 1 })).toThrow("listener failed");
+
+  store.setState({ count: 3 });
+
+  expect(heard).toEqual([2, 3]);
+});

@@ -1,9 +1,6 @@
 import type { Marks } from "@/features/marks";
 import { progressModel, progressTotalText } from "@/features/stats/progress-model";
-
-function setText(element: Element | null, text: string) {
-  if (element !== null && element.textContent !== text) element.textContent = text;
-}
+import { setText } from "@/shared/set-text";
 
 function part(card: HTMLElement, name: string): HTMLElement | null {
   return card.querySelector<HTMLElement>(`[data-progress="${name}"]`);
