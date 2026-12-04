@@ -648,3 +648,16 @@ test("check:bundle fails when the production build serves other JS than the meas
     join(fixtureRoot, "nowhere"),
   );
 });
+
+test("check:bundle fails when a page links a stylesheet", () => {
+  const fixtureRoot = createBuildFixture();
+
+  runCheckBundle(fixtureRoot, "--write");
+  writePage(
+    fixtureRoot,
+    "list.html",
+    page('<link rel="stylesheet" href="/_astro/list.css">', moduleTag("list")),
+  );
+
+  expectFailure(fixtureRoot, "/list loads the stylesheet /_astro/list.css");
+});
