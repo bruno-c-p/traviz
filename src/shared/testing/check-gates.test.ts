@@ -239,13 +239,13 @@ test("check:gates fails when fallow or astro check is loosened", () => {
     ".fallowrc.json.ignorePatterns differs from gates.json",
     edit(
       ".fallowrc.json",
-      '"ignorePatterns": ["tools/**"]',
-      '"ignorePatterns": ["tools/**", "src/**"]',
+      '"ignorePatterns": ["tools/oxlint/anti-slop/**"]',
+      '"ignorePatterns": ["tools/oxlint/anti-slop/**", "src/**"]',
     ),
   );
   expectFailure(
     ".fallowrc.json.entry differs from gates.json",
-    edit(".fallowrc.json", '"entry": ["src/features/*/*-entry.ts",', '"entry": ["src/**",'),
+    edit(".fallowrc.json", '"src/features/*/*-entry.ts",', '"src/**",'),
   );
   expectFailure(
     "package.json script typecheck differs from gates.json",
