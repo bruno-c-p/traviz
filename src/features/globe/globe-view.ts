@@ -12,6 +12,7 @@ import { mountMarkControls } from "@/features/marks";
 import type { Marks, MarksStore } from "@/features/marks";
 import { renderProgressCards } from "@/features/stats";
 import type { MountedView } from "@/shared/view";
+import { setText } from "@/shared/set-text";
 
 const ENGINE_SCRIPT_NAME = "globe-engine";
 
@@ -21,10 +22,6 @@ type CountryPanel = {
   readonly closeButton: HTMLElement | null;
   readonly controls: ReturnType<typeof mountMarkControls>;
 };
-
-function setText(element: Element | null, text: string) {
-  if (element !== null && element.textContent !== text) element.textContent = text;
-}
 
 function setHidden(element: HTMLElement | null, isHidden: boolean) {
   if (element !== null) element.hidden = isHidden;
