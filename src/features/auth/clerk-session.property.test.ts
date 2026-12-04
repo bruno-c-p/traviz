@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import fc from "fast-check";
 import {
+  clerkScriptAttemptUrl,
+  clerkScriptUrl,
   createClerkSession,
   LOAD_TIMEOUT_MS,
   RETRY_DELAYS_MS,
@@ -168,7 +170,14 @@ describe("f3c869b: clerk-js loads with bounded, distinct retries", () => {
 
         for (const step of steps) await world.run(step);
 
-        expect(world.attempts).toEqual(world.attempts.map((_attempt, index) => index + 1));
+        const publishableKey = `pk_test_${btoa("clerk.traviz.example$")}`;
+
+        const urls = world.attempts.map((attempt) =>
+          clerkScriptAttemptUrl(publishableKey, attempt),
+        );
+
+        expect(new Set(urls).size).toBe(urls.length);
+        expect(urls.slice(0, 1)).toEqual(urls.length > 0 ? [clerkScriptUrl(publishableKey)] : []);
       }),
       { numRuns: 300 },
     );

@@ -186,11 +186,16 @@ export function clerkScriptUrl(publishableKey: string) {
   return `https://${frontendApi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`;
 }
 
+export function clerkScriptAttemptUrl(publishableKey: string, attempt: number) {
+  const url = clerkScriptUrl(publishableKey);
+
+  return attempt === 1 ? url : `${url}?attempt=${attempt}`;
+}
+
 function loadClerkScript(publishableKey: string, attempt: number, abort: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
-    const url = clerkScriptUrl(publishableKey);
-    script.src = attempt === 1 ? url : `${url}?attempt=${attempt}`;
+    script.src = clerkScriptAttemptUrl(publishableKey, attempt);
     script.async = true;
     script.crossOrigin = "anonymous";
     script.dataset.clerkJsScript = "";
