@@ -563,6 +563,7 @@ describe("a late confirmation", () => {
 
     return {
       type: "late-change-confirmed",
+      id: 1,
       change: { kind: "set", code: "DEU", state: "visited" },
       problem,
     };

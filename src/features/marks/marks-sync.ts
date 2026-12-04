@@ -52,6 +52,7 @@ export type MarksSyncEvent =
   | { readonly type: "problem-dismissed"; readonly scope: string }
   | {
       readonly type: "late-change-confirmed";
+      readonly id: number;
       readonly change: MarkChange;
       readonly problem: SyncProblem;
     };
@@ -220,6 +221,23 @@ function settleChange(state: MarksSyncState, id: number, result: MarkChangeResul
   };
 }
 
+function confirmLateChange(
+  state: MarksSyncState,
+  id: number,
+  change: MarkChange,
+  deadlineProblem: SyncProblem,
+): MarksSyncState {
+  const firstUnsaved = state.pending.findIndex((entry) => entry.phase !== "saved");
+  const position = firstUnsaved === -1 ? state.pending.length : firstUnsaved;
+
+  return {
+    ...state,
+    base: withConfirmedChange(state.base, change),
+    pending: state.pending.toSpliced(position, 0, { id, change, phase: "saved" }),
+    problems: state.problems.filter((problem) => problem !== deadlineProblem),
+  };
+}
+
 function dismissProblem(state: MarksSyncState, scope: string): MarksSyncState {
   if (!state.problems.some((problem) => problem.scope === scope)) return state;
 
@@ -243,10 +261,6 @@ export function reduceMarksSync(state: MarksSyncState, event: MarksSyncEvent): M
     case "problem-dismissed":
       return dismissProblem(state, event.scope);
     case "late-change-confirmed":
-      return {
-        ...state,
-        base: withConfirmedChange(state.base, event.change),
-        problems: state.problems.filter((problem) => problem !== event.problem),
-      };
+      return confirmLateChange(state, event.id, event.change, event.problem);
   }
 }

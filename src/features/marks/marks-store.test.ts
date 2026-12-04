@@ -466,6 +466,26 @@ describe("a late reply after the deadline", () => {
   });
 });
 
+describe("a late reply found by marks-owner.property.test.ts", () => {
+  test("a late reply wins over an older saved change to the same country", async () => {
+    const { store, signIn, answer, expire, answerRead } = setup();
+    signIn(OWNER);
+    store.getState().clear("DEU");
+    await flush();
+    await answer(0);
+    store.getState().mark("DEU", "visited");
+    await flush();
+    await expire(1);
+    await answer(1);
+
+    expect(store.getState().marks).toEqual({ DEU: "visited" });
+
+    await answerRead(0, { DEU: "visited" });
+
+    expect(store.getState().marks).toEqual({ DEU: "visited" });
+  });
+});
+
 describe("snapshot order", () => {
   test("the session's first snapshot arriving after a fresh read is dropped", async () => {
     const { store, answer, expire, answerRead } = setup();
@@ -516,7 +536,7 @@ describe("snapshot order", () => {
 
     store.getState().receiveSnapshot({ ok: true, ownerId: OWNER, marks: { FRA: "want" } });
 
-    expect(store.getState().marks).toEqual({ FRA: "want" });
+    expect(store.getState().marks).toEqual({ DEU: "visited", FRA: "want" });
   });
 
   test("a new session counts its snapshots from the start", async () => {
