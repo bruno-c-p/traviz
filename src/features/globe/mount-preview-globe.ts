@@ -1,5 +1,6 @@
 import type { LngLat } from "@/features/globe/globe-camera";
-import type { GlobeModules } from "@/features/globe/load-globe";
+import { COUNTRY_TOPOLOGY } from "@/features/globe/country-topology.generated";
+import { createGlobe } from "@/features/globe/create-globe";
 import { startPreviewGlobe } from "@/features/globe/preview-globe-driver";
 import { placeCenter } from "@/features/globe/globe-places";
 import type { Marks } from "@/features/marks";
@@ -8,12 +9,11 @@ type PreviewOptions = { initialCenter: LngLat; marks: Marks };
 
 export function mountPreviewGlobe(
   container: HTMLElement,
-  { createGlobe, topology }: GlobeModules,
   { initialCenter, marks }: PreviewOptions,
 ) {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const globe = createGlobe(container, topology, {
+  const globe = createGlobe(container, COUNTRY_TOPOLOGY, {
     camera: { center: initialCenter, zoom: 1 },
     prefersReducedMotion,
     isInteractive: false,

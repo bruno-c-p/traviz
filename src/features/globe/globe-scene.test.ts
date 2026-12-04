@@ -3,7 +3,15 @@ import type { Feature } from "geojson";
 import { countries } from "@/features/countries";
 import type { LngLat } from "@/features/globe/globe-camera";
 import { COUNTRY_TOPOLOGY } from "@/features/globe/country-topology.generated";
-import { buildScene, countryAt, countryOutline, globeView } from "@/features/globe/globe-scene";
+import { geoPath } from "d3-geo";
+import {
+  buildScene,
+  countryAt,
+  countryOutline,
+  globeView,
+  partVisibility,
+  tracesHorizon,
+} from "@/features/globe/globe-scene";
 
 const scene = buildScene(COUNTRY_TOPOLOGY);
 
@@ -11,6 +19,53 @@ function polygonPoints({ geometry }: Feature): LngLat[] {
   const rings = geometry.type === "MultiPolygon" ? geometry.coordinates.flat() : [];
 
   return rings.flat().map(([longitude, latitude]) => [longitude, latitude]);
+}
+
+const ARC_STEP = 0.01;
+
+function canvasSweep(from: number, to: number, counterclockwise: boolean): number {
+  const turn = 2 * Math.PI;
+  const sweep = to - from;
+
+  if (counterclockwise) return sweep > 0 ? (sweep % turn) - turn : Math.max(sweep, -turn);
+
+  return sweep < 0 ? (sweep % turn) + turn : Math.min(sweep, turn);
+}
+
+function tracedArea(view: ReturnType<typeof globeView>, rings: Float64Array[]): number {
+  const points: [number, number][][] = [];
+  const current = () => points.at(-1) ?? [];
+
+  view.traceHorizon(
+    {
+      moveTo: (x, y) => points.push([[x, y]]),
+      lineTo: (x, y) => current().push([x, y]),
+      arc: (centerX, centerY, radius, from, to, counterclockwise = false) => {
+        const sweep = canvasSweep(from, to, counterclockwise);
+        const steps = Math.max(1, Math.ceil(Math.abs(sweep) / ARC_STEP));
+
+        for (let step = 0; step <= steps; step += 1) {
+          const angle = from + (sweep * step) / steps;
+
+          current().push([centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle)]);
+        }
+      },
+    },
+    rings,
+  );
+
+  return Math.abs(
+    points.reduce(
+      (sum, ring) =>
+        sum +
+        ring.reduce((ringSum, [x, y], index) => {
+          const [nextX, nextY] = ring[(index + 1) % ring.length] ?? [x, y];
+
+          return ringSum + (x * nextY - nextX * y) / 2;
+        }, 0),
+      0,
+    ),
+  );
 }
 
 const DEFAULT_CAMERA = { center: [0, 20], zoom: 1.4 } satisfies { center: LngLat; zoom: number };
@@ -63,6 +118,39 @@ describe("the globe view", () => {
       expect(x).toBeCloseTo(expected[index]?.[0] ?? Number.NaN, 6);
       expect(y).toBeCloseTo(expected[index]?.[1] ?? Number.NaN, 6);
     });
+  });
+
+  test("fills each part across the horizon as much as the clipped projection does", () => {
+    const cameras = [
+      { center: [12, 38], zoom: 1 },
+      { center: [-100, 50], zoom: 1.4 },
+      { center: [100, 60], zoom: 2 },
+      { center: [-60, -50], zoom: 3 },
+      { center: [170, 65], zoom: 1.2 },
+    ] satisfies { center: LngLat; zoom: number }[];
+
+    let compared = 0;
+
+    for (const camera of cameras) {
+      const view = globeView(camera, 800, 800);
+      const clippedArea = geoPath(view.projection);
+
+      for (const { parts } of scene.countries) {
+        for (const part of parts) {
+          if (part.cap.radius < 0.02 || partVisibility(part, view) !== "horizon") continue;
+
+          const expected = clippedArea.area(part.area);
+
+          expect(tracesHorizon(part)).toBe(true);
+          expect(Math.abs(tracedArea(view, part.rings) - expected)).toBeLessThan(
+            Math.max(expected * 0.01, 20),
+          );
+          compared += 1;
+        }
+      }
+    }
+
+    expect(compared).toBeGreaterThan(20);
   });
 
   test("never reaches past the horizon", () => {

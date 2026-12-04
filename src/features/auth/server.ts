@@ -13,6 +13,7 @@ export function authenticateRequest(request: Request) {
           {
             secretKey: env.CLERK_SECRET_KEY,
             publishableKey: env.PUBLIC_CLERK_PUBLISHABLE_KEY,
+            jwtKey: env.CLERK_JWT_KEY,
           },
           parseAuthorizedParties(env.CLERK_AUTHORIZED_PARTIES),
         )

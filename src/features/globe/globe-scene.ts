@@ -34,7 +34,21 @@ export function unitVector([longitude, latitude]: Position): Vector {
 }
 
 function unitVectors(rings: Position[][]): Float64Array[] {
-  return rings.map((ring) => Float64Array.from(ring.flatMap(unitVector)));
+  return rings.map((ring) => {
+    const vectors = new Float64Array(ring.length * 3);
+
+    ring.forEach(([longitude = 0, latitude = 0], index) => {
+      const lambda = longitude / DEGREES;
+      const phi = latitude / DEGREES;
+      const cosPhi = Math.cos(phi);
+
+      vectors[index * 3] = cosPhi * Math.cos(lambda);
+      vectors[index * 3 + 1] = cosPhi * Math.sin(lambda);
+      vectors[index * 3 + 2] = Math.sin(phi);
+    });
+
+    return vectors;
+  });
 }
 
 function boundingCap(ring: Float64Array): Cap {
@@ -95,9 +109,15 @@ const CAMERA_DISTANCE_PER_HEIGHT = 1.5;
 
 type PathSink = Pick<Path2D, "moveTo" | "lineTo">;
 
+type HorizonSink = PathSink & Pick<Path2D, "arc">;
+
+type ScreenPoint = [x: number, y: number];
+
 export type GlobeView = {
   projection: GeoProjection;
   traceFront: (sink: PathSink, rings: Float64Array[]) => void;
+  traceHorizon: (sink: HorizonSink, rings: Float64Array[]) => void;
+  projectVector: (vector: Vector) => ScreenPoint | null;
   direction: Vector;
   scale: number;
   radius: number;
@@ -129,18 +149,49 @@ function perspectiveRaw(distance: number): GeoRawProjection {
   return forward;
 }
 
-function frontTracer(
+type ViewAxes = {
+  distance: number;
+  reach: number;
+  centerX: number;
+  centerY: number;
+  radius: number;
+  minAlong: number;
+  sinLambda: number;
+  cosLambda: number;
+  sinPhi: number;
+  cosPhi: number;
+};
+
+function viewAxes(
   distance: number,
   scale: number,
   [centerX, centerY]: [number, number],
   [longitude, latitude]: LngLat,
-) {
-  const sinLambda = Math.sin(longitude / DEGREES);
-  const cosLambda = Math.cos(longitude / DEGREES);
-  const sinPhi = Math.sin(latitude / DEGREES);
-  const cosPhi = Math.cos(latitude / DEGREES);
-  const reach = scale * (distance - 1);
+): ViewAxes {
+  return {
+    distance,
+    reach: scale * (distance - 1),
+    centerX,
+    centerY,
+    radius: scale * Math.sqrt((distance - 1) / (distance + 1)),
+    minAlong: 1 / distance,
+    sinLambda: Math.sin(longitude / DEGREES),
+    cosLambda: Math.cos(longitude / DEGREES),
+    sinPhi: Math.sin(latitude / DEGREES),
+    cosPhi: Math.cos(latitude / DEGREES),
+  };
+}
 
+function frontTracer({
+  distance,
+  reach,
+  centerX,
+  centerY,
+  sinLambda,
+  cosLambda,
+  sinPhi,
+  cosPhi,
+}: ViewAxes) {
   return (sink: PathSink, rings: Float64Array[]) => {
     for (const ring of rings) {
       for (let index = 0; index < ring.length; index += 3) {
@@ -161,6 +212,121 @@ function frontTracer(
   };
 }
 
+function vectorProjector({
+  distance,
+  reach,
+  centerX,
+  centerY,
+  minAlong,
+  sinLambda,
+  cosLambda,
+  sinPhi,
+  cosPhi,
+}: ViewAxes) {
+  return ([x, y, z]: Vector): ScreenPoint | null => {
+    const along = cosPhi * (x * cosLambda + y * sinLambda) + z * sinPhi;
+
+    if (along <= minAlong) return null;
+
+    const perspective = reach / (distance - along);
+
+    return [
+      centerX + perspective * (y * cosLambda - x * sinLambda),
+      centerY - perspective * (z * cosPhi - sinPhi * (x * cosLambda + y * sinLambda)),
+    ];
+  };
+}
+
+function shorterTurn(from: number, to: number): number {
+  const turn = (to - from) % (2 * Math.PI);
+
+  if (turn > Math.PI) return turn - 2 * Math.PI;
+
+  return turn < -Math.PI ? turn + 2 * Math.PI : turn;
+}
+
+function limbWalker(sink: HorizonSink, axes: ViewAxes) {
+  const { distance, reach, centerX, centerY, radius, minAlong } = axes;
+  let limbAngle = 0;
+  let previousAlong = 0;
+  let previousAcross = 0;
+  let previousUp = 0;
+
+  const moveOrLine = (x: number, y: number, isFirst: boolean) => {
+    if (isFirst) sink.moveTo(x, y);
+    else sink.lineTo(x, y);
+  };
+
+  const turnTo = (across: number, up: number) => {
+    const angle = limbAngle + shorterTurn(limbAngle, Math.atan2(-up, across));
+
+    sink.arc(centerX, centerY, radius, limbAngle, angle, angle < limbAngle);
+    limbAngle = angle;
+  };
+
+  const startOnLimb = (across: number, up: number, isFirst: boolean) => {
+    limbAngle = Math.atan2(-up, across);
+    moveOrLine(
+      centerX + radius * Math.cos(limbAngle),
+      centerY + radius * Math.sin(limbAngle),
+      isFirst,
+    );
+  };
+
+  const crossHorizon = (along: number, across: number, up: number, isFront: boolean) => {
+    const share = (previousAlong - minAlong) / (previousAlong - along);
+    const crossingAcross = previousAcross + share * (across - previousAcross);
+    const crossingUp = previousUp + share * (up - previousUp);
+
+    if (isFront) turnTo(crossingAcross, crossingUp);
+    else startOnLimb(crossingAcross, crossingUp, false);
+  };
+
+  return (along: number, across: number, up: number, isFirst: boolean) => {
+    const isFront = along > minAlong;
+
+    if (!isFirst && isFront !== previousAlong > minAlong) crossHorizon(along, across, up, isFront);
+
+    if (isFront) {
+      const perspective = reach / (distance - along);
+
+      moveOrLine(centerX + perspective * across, centerY - perspective * up, isFirst);
+    } else {
+      if (isFirst) startOnLimb(across, up, true);
+
+      turnTo(across, up);
+    }
+
+    previousAlong = along;
+    previousAcross = across;
+    previousUp = up;
+  };
+}
+
+function horizonTracer(axes: ViewAxes) {
+  const { sinLambda, cosLambda, sinPhi, cosPhi } = axes;
+
+  return (sink: HorizonSink, rings: Float64Array[]) => {
+    const walk = limbWalker(sink, axes);
+
+    for (const ring of rings) {
+      for (let index = 0; index < ring.length; index += 3) {
+        const x = ring[index];
+        const y = ring[index + 1];
+        const z = ring[index + 2];
+        const forward = x * cosLambda + y * sinLambda;
+
+        walk(
+          cosPhi * forward + z * sinPhi,
+          y * cosLambda - x * sinLambda,
+          z * cosPhi - sinPhi * forward,
+          index === 0,
+        );
+      }
+    }
+  };
+}
+
 export function globeView(
   { center: [longitude, latitude], zoom }: Camera,
   width: number,
@@ -169,6 +335,7 @@ export function globeView(
   const scale = globeScale(zoom);
   const distance = 1 + (CAMERA_DISTANCE_PER_HEIGHT * height) / scale;
   const horizon = Math.acos(1 / distance);
+  const axes = viewAxes(distance, scale, [width / 2, height / 2], [longitude, latitude]);
 
   return {
     projection: geoProjection(perspectiveRaw(distance))
@@ -177,10 +344,12 @@ export function globeView(
       .translate([width / 2, height / 2])
       .clipAngle(horizon * DEGREES)
       .precision(0),
-    traceFront: frontTracer(distance, scale, [width / 2, height / 2], [longitude, latitude]),
+    traceFront: frontTracer(axes),
+    traceHorizon: horizonTracer(axes),
+    projectVector: vectorProjector(axes),
     direction: unitVector([longitude, latitude]),
     scale,
-    radius: scale * Math.sqrt((distance - 1) / (distance + 1)),
+    radius: axes.radius,
     horizon,
   };
 }
@@ -197,6 +366,12 @@ export function partVisibility({ cap }: CountryPart, { direction, horizon }: Glo
   if (angle - cap.radius >= horizon) return "hidden";
 
   return angle + cap.radius < horizon ? "front" : "horizon";
+}
+
+const MAX_TRACED_HORIZON_RADIUS = Math.PI / 4;
+
+export function tracesHorizon({ cap }: CountryPart): boolean {
+  return cap.radius < MAX_TRACED_HORIZON_RADIUS;
 }
 
 const CAP_MARGIN = 1e-9;

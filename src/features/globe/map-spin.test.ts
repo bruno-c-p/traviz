@@ -79,17 +79,32 @@ function startSpin({ startsStopped = false }: SpinSetup = {}) {
 
 function isSpinning({ globe, frames }: ReturnType<typeof startSpin>) {
   const before = globe.longitude();
-  frames.runFrames(3);
+  frames.runFrames(4);
 
   return globe.longitude() < before;
 }
 
 describe("globe spin", () => {
-  test("turns the globe westward on each frame and keeps its latitude", () => {
+  test("turns the globe westward by the time that passed and keeps its latitude", () => {
     const spinning = startSpin();
 
-    expect(spinning.globe.longitude()).toBeCloseTo(-1.5 * (FRAME_MS / 1000));
+    spinning.frames.runFrames(3);
+
+    expect(spinning.globe.longitude()).toBeCloseTo(-1.5 * ((4 * FRAME_MS) / 1000));
     expect(spinning.globe.latitude()).toBe(20);
+  });
+
+  test("moves the camera at most once every 50 ms, so a slow spin redraws less often", () => {
+    const spinning = startSpin();
+    let moves = 0;
+
+    spinning.globe.onMove(() => {
+      moves += 1;
+    });
+    spinning.frames.runFrames(60);
+
+    expect(moves).toBeGreaterThanOrEqual(15);
+    expect(moves).toBeLessThanOrEqual(20);
   });
 
   test("keeps spinning through its own camera moves", () => {
@@ -131,7 +146,7 @@ describe("globe spin", () => {
     const spinning = startSpin();
 
     spinning.globe.onMove(spinning.spin.stop);
-    spinning.frames.runFrames(1);
+    spinning.frames.runFrames(4);
 
     expect(isSpinning(spinning)).toBe(false);
   });
