@@ -8,7 +8,9 @@ const publishableKey = `pk_live_${Buffer.from(`${FRONTEND_API}$`).toString("base
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwtKey = publicKey.export({ type: "spki", format: "pem" }).toString();
 
-function encode(value: object): string {
+type TokenPart = Readonly<Record<string, string | number>>;
+
+function encode(value: TokenPart): string {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
 }
 
