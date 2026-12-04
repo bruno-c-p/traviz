@@ -1,10 +1,8 @@
 import type { Marks, MarksStore } from "@/features/marks";
 import { decodeContinentCodes, statsModel } from "@/features/stats/stats-model";
 import type { ContinentStats, StatsModel } from "@/features/stats/stats-model";
-
-function setText(element: Element | null, text: string) {
-  if (element !== null && element.textContent !== text) element.textContent = text;
-}
+import { renderVisitedBar } from "@/features/stats/visited-bar";
+import { setText } from "@/shared/set-text";
 
 function stat(root: ParentNode, name: string): HTMLElement | null {
   return root.querySelector<HTMLElement>(`[data-stat="${name}"]`);
@@ -25,9 +23,7 @@ function renderStats(host: HTMLElement, model: StatsModel) {
   setText(stat(host, "want"), String(model.want));
   setText(stat(host, "not-interested"), String(model.notInterested));
   setText(stat(host, "excluded-text"), model.excludedText);
-  stat(host, "reachable")?.style.setProperty("width", `${model.reachableWidth}%`);
-  stat(host, "bar")?.style.setProperty("transform", `translateX(${model.visitedOffset}%)`);
-  stat(host, "excluded-bar")?.toggleAttribute("hidden", model.excluded === 0);
+  renderVisitedBar(host, model);
   stat(host, "excluded-text")?.toggleAttribute("hidden", model.excluded === 0);
 
   const cards = host.querySelectorAll<HTMLElement>("[data-stat-continent]");

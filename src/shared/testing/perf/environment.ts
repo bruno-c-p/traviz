@@ -63,7 +63,6 @@ export function readPerfEnvironment(root: string, inherited: Environment): PerfE
   const environment: Environment = {
     ...withoutServerSwitches,
     TURSO_DATABASE_URL: absoluteDatabaseUrl,
-    NEXT_TELEMETRY_DISABLED: "1",
     ASTRO_TELEMETRY_DISABLED: "1",
   };
 

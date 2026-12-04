@@ -1,12 +1,10 @@
-import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, rmSync } from "node:fs";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { closeSync, mkdirSync, openSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 
 export type Environment = NodeJS.ProcessEnv;
-
-export type TreeKind = "astro" | "next";
 
 export const nodeServerScript = resolve(
   import.meta.dirname,
@@ -24,33 +22,11 @@ export type ServerCommand = {
   readonly environment: Environment;
 };
 
-export function treeKind(treeDirectory: string): TreeKind {
-  return existsSync(join(treeDirectory, "next.config.ts")) ? "next" : "astro";
+export function buildEnvironment(environment: Environment): Environment {
+  return { ...environment, TRAVIZ_ADAPTER: "node" };
 }
 
-export function commitKind(root: string, sha: string): TreeKind {
-  const lookup = spawnSync("git", ["-C", root, "cat-file", "-e", `${sha}:next.config.ts`]);
-
-  return lookup.status === 0 ? "next" : "astro";
-}
-
-export function buildEnvironment(kind: TreeKind, environment: Environment): Environment {
-  return kind === "astro" ? { ...environment, TRAVIZ_ADAPTER: "node" } : environment;
-}
-
-export function serverCommand(
-  kind: TreeKind,
-  treeDirectory: string,
-  port: number,
-  environment: Environment,
-): ServerCommand {
-  if (kind === "next")
-    return {
-      command: join(treeDirectory, "node_modules", ".bin", "next"),
-      args: ["start", "--port", String(port)],
-      environment,
-    };
-
+export function serverCommand(port: number, environment: Environment): ServerCommand {
   return {
     command: "node",
     args: [nodeServerScript],
@@ -90,7 +66,7 @@ export function buildTree(
     ])
       execFileSync(process.execPath, args, {
         cwd: treeDirectory,
-        env: buildEnvironment(treeKind(treeDirectory), environment),
+        env: buildEnvironment(environment),
         stdio: ["ignore", log, log],
       });
   } catch (cause: unknown) {
@@ -120,7 +96,7 @@ export function startServer(
   logPath: string,
 ): ChildProcess {
   const log = openSync(logPath, "w");
-  const start = serverCommand(treeKind(treeDirectory), treeDirectory, port, environment);
+  const start = serverCommand(port, environment);
 
   const server: ChildProcess = spawn(start.command, start.args, {
     cwd: treeDirectory,

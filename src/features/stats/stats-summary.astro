@@ -3,6 +3,7 @@ import { COUNTRY_STATES, STATE_COLORS } from "@/features/marks/core";
 import type { MarksSnapshot } from "@/features/marks";
 import { CONTINENT_POOLS } from "@/features/stats/continent-pools";
 import { encodeContinentCodes, statsModel } from "@/features/stats/stats-model";
+import VisitedBar from "@/features/stats/visited-bar.astro";
 
 type Props = { marks: Promise<MarksSnapshot | null> };
 
@@ -39,24 +40,7 @@ const tiles = [
         >
       </span>
     </span>
-    <span class="flex h-2.5 gap-1">
-      <span
-        data-stat="reachable"
-        class="block overflow-hidden rounded-full bg-ink-deep-soft transition-[width] duration-300 ease-out"
-        style={`width:${model.reachableWidth}%`}
-      >
-        <span
-          data-stat="bar"
-          class="block h-full rounded-full transition-transform duration-300 ease-out"
-          style={`transform:translateX(${model.visitedOffset}%);background-color:${STATE_COLORS.visited}`}
-        ></span>
-      </span>
-      <span
-        data-stat="excluded-bar"
-        hidden={model.excluded === 0}
-        class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
-        aria-hidden="true"></span>
-    </span>
+    <VisitedBar model={model} class="h-2.5" />
     <span
       data-stat="excluded-text"
       hidden={model.excluded === 0}

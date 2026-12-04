@@ -15,13 +15,11 @@ import {
 } from "@/shared/testing/perf/browser";
 import {
   buildTree,
-  commitKind,
   findFreePort,
   startServer,
   stopServer,
   waitForServer,
   type Environment,
-  type TreeKind,
 } from "@/shared/testing/perf/builds";
 import {
   FIXED_USER_ID,
@@ -262,13 +260,11 @@ const SIGN_IN_NOTES: Record<SignInMode, string> = {
 
 async function printHeader(
   shas: Record<Side, string>,
-  kinds: Record<Side, TreeKind>,
   baselineLabel: string,
   page: BrowserPage,
 ): Promise<void> {
   const cpu = cpus();
   const chromeVersion = await page.browserVersion();
-  const webGlRenderer = await page.webGlRenderer();
 
   console.log(
     `machine: ${type()} ${release()}, ${cpu[0]?.model ?? "unknown CPU"} x${cpu.length}, ${Math.round(totalmem() / 1024 ** 3)} GB, load ${formatLoad()}`,
@@ -278,12 +274,12 @@ async function printHeader(
     console.log(
       `warning: the 1-minute load (${loadavg()[0].toFixed(1)}) is above ${cpu.length} cores, so other work on this machine adds noise. Alternating sides spreads it evenly, but a quieter machine gives tighter spreads.`,
     );
-  console.log(`browser: ${chromeVersion}, headless, WebGL ${webGlRenderer}`);
+  console.log(`browser: ${chromeVersion}, headless`);
   console.log(
-    `bun ${Bun.version}, baseline ${baselineLabel} ${shas.baseline} (${kinds.baseline}), candidate HEAD ${shas.candidate} (${kinds.candidate})`,
+    `bun ${Bun.version}, baseline ${baselineLabel} ${shas.baseline}, candidate HEAD ${shas.candidate}`,
   );
   console.log(
-    "servers: an astro side is built with TRAVIZ_ADAPTER=node and served by this checkout's scripts/serve-node.ts, which gzips the static files as a CDN would, a next side by next build and next start.",
+    "servers: each side is built with TRAVIZ_ADAPTER=node and served by this checkout's scripts/serve-node.ts, which gzips the static files as a CDN would.",
   );
   console.log(SIGN_IN_NOTES[signInMode]);
   console.log(
@@ -337,23 +333,13 @@ function resolveSides() {
 
   const shas: Record<Side, string> = { baseline: baseline.sha, candidate: revParse("HEAD") };
 
-  const kinds: Record<Side, TreeKind> = {
-    baseline: commitKind(root, shas.baseline),
-    candidate: commitKind(root, shas.candidate),
-  };
-
-  return { shas, kinds, baselineLabel: baseline.label };
+  return { shas, baselineLabel: baseline.label };
 }
 
-function checkSignInMode(hasClerkKeys: boolean, kinds: Record<Side, TreeKind>): void {
+function checkSignInMode(hasClerkKeys: boolean): void {
   if (signInMode === "clerk" && !hasClerkKeys)
     fail(
       ".env.local has no Clerk development keys, so no real session can be measured. Run bun run setup, or pass --fixed-user to compare two Astro commits without Clerk.",
-    );
-
-  if (signInMode === "fixed-user" && sides.some((side) => kinds[side] === "next"))
-    fail(
-      "--fixed-user needs TRAVIZ_FIXED_USER_ID, which a Next commit does not read. Measure a Next baseline with Clerk development keys.",
     );
 }
 
@@ -369,12 +355,12 @@ async function measuredUserId(): Promise<string> {
 async function prepare() {
   checkArguments();
 
-  const { shas, kinds, baselineLabel } = resolveSides();
+  const { shas, baselineLabel } = resolveSides();
   const localEnvironment = readPerfEnvironment(root, process.env);
 
   if (localEnvironment.kind === "refused") fail(localEnvironment.reason);
 
-  checkSignInMode(localEnvironment.hasClerkKeys, kinds);
+  checkSignInMode(localEnvironment.hasClerkKeys);
 
   const environment = withSignInMode(localEnvironment.environment, signInMode);
   const userId = await measuredUserId();
@@ -382,7 +368,7 @@ async function prepare() {
   await seedMarks(localEnvironment.databaseUrl, userId, marks);
   console.log(`Seeded ${marks.length} marks for ${userId} in the local database.`);
 
-  return { environment, userId, shas, kinds, baselineLabel };
+  return { environment, userId, shas, baselineLabel };
 }
 
 function treeDirectory(sha: string): string {
@@ -502,7 +488,7 @@ function acquireMachineLock(): void {
 async function main(): Promise<void> {
   acquireMachineLock();
 
-  const { environment, userId, shas, kinds, baselineLabel } = await prepare();
+  const { environment, userId, shas, baselineLabel } = await prepare();
 
   buildTrees(shas, environment);
 
@@ -582,7 +568,7 @@ async function main(): Promise<void> {
 
     await preflight(pages, origins, shas);
 
-    await printHeader(shas, kinds, baselineLabel, signedInPage);
+    await printHeader(shas, baselineLabel, signedInPage);
 
     const resultsFile = `${new Date().toISOString().replaceAll(":", "-")}.json`;
     const resultsPath = join(workDirectory, "results", resultsFile);

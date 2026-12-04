@@ -1,0 +1,27 @@
+---
+import { STATE_COLORS } from "@/features/marks/core";
+import type { VisitedBarModel } from "@/features/stats/visited-bar";
+
+type Props = { model: VisitedBarModel; class: string };
+
+const { model, class: className } = Astro.props;
+---
+
+<span class:list={["flex gap-1", className]}>
+  <span
+    data-visited-bar="reachable"
+    class="block overflow-hidden rounded-full bg-ink-deep-soft transition-[width] duration-300 ease-out"
+    style={`width:${model.reachableWidth}%`}
+  >
+    <span
+      data-visited-bar="bar"
+      class="block h-full rounded-full transition-transform duration-300 ease-out"
+      style={`transform:translateX(${model.visitedOffset}%);background-color:${STATE_COLORS.visited}`}
+    ></span>
+  </span>
+  <span
+    data-visited-bar="excluded"
+    hidden={model.excluded === 0}
+    class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
+    aria-hidden="true"></span>
+</span>

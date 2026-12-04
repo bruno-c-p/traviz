@@ -72,13 +72,8 @@ function probeSource(readyProbes: ReadyProbe[]): string {
     const marks = {};
     Object.defineProperty(window, "__perfMarks", { value: marks });
     const drawWatchers = new Set();
-    const drawMethods = [
-      [WebGLRenderingContext, ["drawArrays", "drawElements"]],
-      [WebGL2RenderingContext, ["drawArrays", "drawElements"]],
-      [CanvasRenderingContext2D, ["fill", "stroke"]],
-    ].flatMap(([context, names]) =>
-      names.map((name) => ({ prototype: context.prototype, name, original: context.prototype[name] })),
-    );
+    const prototype = CanvasRenderingContext2D.prototype;
+    const drawMethods = ["fill", "stroke"].map((name) => ({ prototype, name, original: prototype[name] }));
     const onDraw = (canvas) => {
       if (!canvas.isConnected) return;
       const now = performance.now();
@@ -156,12 +151,6 @@ const whereItEndedSource = `(() => {
   const snapshot = document.getElementById("marks-snapshot")?.textContent ?? "";
   const status = new URLSearchParams(snapshot).get("status");
   return location.href + " (" + document.readyState + (status ? ", marks snapshot " + status : "") + ")";
-})()`;
-
-const webGlRendererSource = `(() => {
-  const context = document.createElement("canvas").getContext("webgl2");
-  const info = context?.getExtension("WEBGL_debug_renderer_info");
-  return info ? context.getParameter(info.UNMASKED_RENDERER_WEBGL) : "no WebGL";
 })()`;
 
 export class BrowserPage {
@@ -279,10 +268,6 @@ export class BrowserPage {
 
   async browserVersion(): Promise<string> {
     return (await this.connection.send("Browser.getVersion", versionSchema)).product;
-  }
-
-  webGlRenderer(): Promise<string> {
-    return this.evaluate(webGlRendererSource, z.string());
   }
 
   async setThrottled(isThrottled: boolean): Promise<void> {
