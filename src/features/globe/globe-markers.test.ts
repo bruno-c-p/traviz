@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { countries, countryCenter } from "@/features/countries";
 import type { LngLat } from "@/features/globe/globe-camera";
 import { COUNTRY_TOPOLOGY } from "@/features/globe/country-topology.generated";
-import { buildMarkers, pickCountry, placeMarkers } from "@/features/globe/globe-markers";
+import { geoArea } from "d3-geo";
+import { buildMarkers, partArea, pickCountry, placeMarkers } from "@/features/globe/globe-markers";
 import { buildScene, countryAt, globeView } from "@/features/globe/globe-scene";
 
 const scene = buildScene(COUNTRY_TOPOLOGY);
@@ -101,5 +102,17 @@ describe("country markers", () => {
 
     expect(pickCountry(dots, { x: 3, y: 0 }, null, null)).toBe("AIA");
     expect(pickCountry(dots, { x: 3, y: 0 }, null, "SXM")).toBe("SXM");
+  });
+});
+
+describe("marker sizes", () => {
+  test("every outline part has the spherical area d3 gives it", () => {
+    for (const { parts } of scene.countries) {
+      for (const part of parts) {
+        const expected = geoArea(part.area);
+
+        expect(Math.abs(partArea(part.rings) - expected)).toBeLessThanOrEqual(expected * 1e-9);
+      }
+    }
   });
 });

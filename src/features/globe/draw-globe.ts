@@ -1,4 +1,4 @@
-import { geoDistance, geoStream } from "d3-geo";
+import { geoStream } from "d3-geo";
 import type { GeoStream } from "d3-geo";
 import type { MultiLineString } from "geojson";
 import type { Camera, LngLat } from "@/features/globe/globe-camera";
@@ -13,8 +13,8 @@ import type { Box } from "@/features/globe/globe-labels";
 import { placeMarkers } from "@/features/globe/globe-markers";
 import type { GlobeMarker, PlacedMarker } from "@/features/globe/globe-markers";
 import { GLOBE_PLACES } from "@/features/globe/globe-places";
-import { partVisibility } from "@/features/globe/globe-scene";
-import type { GlobeScene, GlobeView } from "@/features/globe/globe-scene";
+import { partVisibility, tracesHorizon, unitVector } from "@/features/globe/globe-scene";
+import type { GlobeScene, GlobeView, Vector } from "@/features/globe/globe-scene";
 import type { GlobePalette } from "@/features/globe/globe-palette";
 import type { Marks } from "@/features/marks";
 
@@ -36,17 +36,19 @@ const LABEL_HORIZON_SHARE = 0.85;
 const LABEL_SIZE_STEPS_PER_PIXEL = 4;
 const CONTINENT_LETTER_SPACING = 0.05;
 
-const CONTINENTS: { name: string; center: LngLat }[] = [
-  { name: "North America", center: [-100, 47] },
-  { name: "South America", center: [-58, -15] },
-  { name: "Europe", center: [15, 50] },
-  { name: "Africa", center: [20, 5] },
-  { name: "Asia", center: [90, 45] },
-  { name: "Oceania", center: [135, -25] },
-];
+const CONTINENTS = (
+  [
+    { name: "North America", center: [-100, 47] },
+    { name: "South America", center: [-58, -15] },
+    { name: "Europe", center: [15, 50] },
+    { name: "Africa", center: [20, 5] },
+    { name: "Asia", center: [90, 45] },
+    { name: "Oceania", center: [135, -25] },
+  ] satisfies { name: string; center: LngLat }[]
+).map(({ name, center }) => ({ text: name.toUpperCase(), vector: unitVector(center) }));
 
 const COUNTRY_LABELS = GLOBE_PLACES.flatMap(({ code, center, label }) =>
-  label ? [{ code, center, ...label }] : [],
+  label ? [{ code, vector: unitVector(center), ...label }] : [],
 ).toSorted((first, second) => second.area - first.area);
 
 export type GlobeFrame = {
@@ -71,7 +73,7 @@ type LabelLayout = { size: number; lines: string[]; halfWidth: number; halfHeigh
 
 export type LabelLayouts = Map<string, LabelLayout>;
 
-type LabelCandidate = { text: string; center: LngLat; style: LabelStyle; isBelowMarker: boolean };
+type LabelCandidate = { text: string; vector: Vector; style: LabelStyle; isBelowMarker: boolean };
 
 type Label = LabelStyle & { lines: string[]; x: number; y: number; box: Box };
 
@@ -183,7 +185,10 @@ function drawCountries(frame: GlobeFrame) {
 
     for (const part of front) view.traceFront(colorPath, part.rings);
 
-    for (const part of horizon) geoStream(part.area, clipped);
+    for (const part of horizon) {
+      if (tracesHorizon(part)) view.traceHorizon(colorPath, part.rings);
+      else geoStream(part.area, clipped);
+    }
 
     context.fillStyle = color;
     context.fill(colorPath);
@@ -301,16 +306,16 @@ function labelCandidates(frame: GlobeFrame, markerCodes: Set<string>): LabelCand
 
   return [
     ...(continentOpacity > 0
-      ? CONTINENTS.map(({ name, center }) => ({
-          text: name.toUpperCase(),
-          center,
+      ? CONTINENTS.map(({ text, vector }) => ({
+          text,
+          vector,
           style: continentStyle,
           isBelowMarker: false,
         }))
       : []),
-    ...COUNTRY_LABELS.map(({ code, name, center, area }) => ({
+    ...COUNTRY_LABELS.map(({ code, name, vector, area }) => ({
       text: name,
-      center,
+      vector,
       style: {
         size: roundLabelSize(countryLabelSize(area, zoom)),
         opacity: 1,
@@ -354,12 +359,13 @@ function measureLabel(
 }
 
 function layoutLabel(frame: GlobeFrame, candidate: LabelCandidate): Label | null {
-  const { view, camera, width, height } = frame;
-  const { style } = candidate;
-  const point = view.projection(candidate.center);
-  const angle = geoDistance(candidate.center, camera.center);
+  const { view, width, height } = frame;
+  const { style, vector } = candidate;
+  const [directionX, directionY, directionZ] = view.direction;
+  const along = vector[0] * directionX + vector[1] * directionY + vector[2] * directionZ;
+  const point = view.projectVector(vector);
 
-  if (!point || angle > view.horizon * LABEL_HORIZON_SHARE) return null;
+  if (!point || along < Math.cos(view.horizon * LABEL_HORIZON_SHARE)) return null;
 
   const { lines, halfWidth, halfHeight } = measureLabel(frame, candidate.text, style);
   const [x, pointY] = point;
