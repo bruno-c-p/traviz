@@ -1,6 +1,7 @@
 import {
   changeScope,
   INITIAL_MARKS_SYNC_STATE,
+  lastSavedChangeId,
   reduceMarksSync,
   type MarkChange,
   type MarkChangeResult,
@@ -41,7 +42,10 @@ export function createMarksOwner(
   let session = 0;
   let nextSnapshotRead = 1;
   let newestSnapshotRead = 0;
+  let newestFailedRead = 0;
   let serverSnapshotRead = 0;
+  let readInFlight = false;
+  let queuedSnapshotRead: string | null = null;
   const listeners = new Set<() => void>();
 
   const dispatch = (event: MarksSyncEvent) => {
@@ -57,6 +61,9 @@ export function createMarksOwner(
     session += 1;
     nextSnapshotRead = 1;
     newestSnapshotRead = 0;
+    newestFailedRead = 0;
+    readInFlight = false;
+    queuedSnapshotRead = null;
   };
 
   const takeSnapshotRead = () => {
@@ -66,26 +73,54 @@ export function createMarksOwner(
     return read;
   };
 
-  const acceptSnapshot = (snapshot: MarksSnapshot, read: number) => {
+  const acceptSnapshot = (snapshot: MarksSnapshot, read: number, savedThrough: number) => {
     if (read < newestSnapshotRead) return;
 
     if (snapshot.ok) newestSnapshotRead = read;
+    else newestFailedRead = Math.max(newestFailedRead, read);
 
-    handle({ type: "snapshot-received", snapshot });
+    handle({ type: "snapshot-received", snapshot, savedThrough });
+
+    if (snapshot.ok && read < newestFailedRead) {
+      handle({ type: "snapshot-received", snapshot: { ok: false, ownerId: snapshot.ownerId } });
+    }
+  };
+
+  const startSnapshotRead = (ownerId: string) => {
+    const readSession = session;
+    const read = takeSnapshotRead();
+    const savedThrough = lastSavedChangeId(state);
+
+    const finish = (snapshot: MarksSnapshot) => {
+      if (readSession !== session) return;
+
+      acceptSnapshot(snapshot, read, savedThrough);
+
+      const next = queuedSnapshotRead;
+      queuedSnapshotRead = null;
+      readInFlight = false;
+
+      if (next !== null) readFreshSnapshot(next);
+    };
+
+    readInFlight = true;
+
+    try {
+      transport.readMarks(ownerId).then(finish, () => finish({ ok: false, ownerId }));
+    } catch {
+      readInFlight = false;
+      acceptSnapshot({ ok: false, ownerId }, read, savedThrough);
+    }
   };
 
   const readFreshSnapshot = (ownerId: string) => {
-    const readSession = session;
-    const read = takeSnapshotRead();
+    if (readInFlight) {
+      queuedSnapshotRead = ownerId;
 
-    try {
-      transport.readMarks(ownerId).then(
-        (snapshot) => {
-          if (readSession === session) acceptSnapshot(snapshot, read);
-        },
-        () => {},
-      );
-    } catch {}
+      return;
+    }
+
+    startSnapshotRead(ownerId);
   };
 
   const settleLateReply = (
@@ -138,6 +173,8 @@ export function createMarksOwner(
 
       if (deadlineProblem !== undefined) {
         settleLateReply(ownerId, sentSession, entry.change, result, deadlineProblem);
+      } else if (!result.ok && result.reason === "unavailable" && sentSession === session) {
+        readFreshSnapshot(ownerId);
       }
     });
   };
@@ -160,7 +197,7 @@ export function createMarksOwner(
       handle({ type: "session-ended" });
     },
     receiveSnapshot: (snapshot) => {
-      acceptSnapshot(snapshot, serverSnapshotRead);
+      acceptSnapshot(snapshot, serverSnapshotRead, 0);
     },
     requestChange: (change) => handle({ type: "change-requested", change }),
     dismissProblem: (scope) => handle({ type: "problem-dismissed", scope }),

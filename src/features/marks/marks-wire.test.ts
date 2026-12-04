@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { countries } from "@/features/countries";
+import { COUNTRY_STATES, type Marks } from "@/features/marks/colors";
 import type { MarkChange, MarkChangeResult, MarksSnapshot } from "@/features/marks/marks-sync";
 import {
   decodeMarkChangeRequest,
@@ -10,6 +12,7 @@ import {
   encodeMarksSnapshot,
   encodeOwner,
 } from "@/features/marks/marks-wire";
+import { seededRandom } from "@/shared/testing/seeded-random";
 
 describe("a mark change request", () => {
   const changes: MarkChange[] = [
@@ -94,4 +97,45 @@ test("an owner survives the wire, and an empty one is none", () => {
   expect(decodeOwner(encodeOwner("user_a"))).toBe("user_a");
   expect(decodeOwner("")).toBeNull();
   expect(decodeOwner("owner=")).toBeNull();
+});
+
+describe("the snapshot wire over the real dataset", () => {
+  const codes = countries.map((country) => country.code);
+
+  test("no country code is one of the wire's own field names, so no mark can overwrite the owner or status", () => {
+    const wireFields = new URLSearchParams(
+      encodeMarksSnapshot({ ok: true, ownerId: "user_a", marks: {} }),
+    );
+
+    expect(codes.filter((code) => wireFields.has(code))).toEqual([]);
+  });
+
+  test("every country in every state survives the wire, alone and in random maps", () => {
+    const random = seededRandom(195);
+
+    for (const code of codes) {
+      for (const state of COUNTRY_STATES) {
+        const snapshot: MarksSnapshot = { ok: true, ownerId: "user_a", marks: { [code]: state } };
+
+        expect(decodeMarksSnapshot(encodeMarksSnapshot(snapshot))).toEqual(snapshot);
+      }
+    }
+
+    for (let run = 0; run < 200; run += 1) {
+      const marks: Marks = {};
+
+      for (const code of codes)
+        if (random.below(3) === 0) marks[code] = random.pick(COUNTRY_STATES);
+
+      const snapshot: MarksSnapshot = { ok: true, ownerId: `user_${run}`, marks };
+
+      expect(decodeMarksSnapshot(encodeMarksSnapshot(snapshot))).toEqual(snapshot);
+    }
+  });
+
+  test("a code that names a wire field does not survive, which is why the codes above must not", () => {
+    const snapshot: MarksSnapshot = { ok: true, ownerId: "user_a", marks: { owner: "visited" } };
+
+    expect(decodeMarksSnapshot(encodeMarksSnapshot(snapshot))).not.toEqual(snapshot);
+  });
 });

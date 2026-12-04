@@ -41,7 +41,11 @@ export type MarksSyncState = {
 export type MarksSyncEvent =
   | { readonly type: "session-started"; readonly ownerId: string }
   | { readonly type: "session-ended" }
-  | { readonly type: "snapshot-received"; readonly snapshot: MarksSnapshot }
+  | {
+      readonly type: "snapshot-received";
+      readonly snapshot: MarksSnapshot;
+      readonly savedThrough?: number;
+    }
   | { readonly type: "change-requested"; readonly change: MarkChange }
   | { readonly type: "change-sent"; readonly id: number }
   | { readonly type: "change-settled"; readonly id: number; readonly result: MarkChangeResult }
@@ -135,7 +139,18 @@ function endSession(state: MarksSyncState): MarksSyncState {
   };
 }
 
-function receiveSnapshot(state: MarksSyncState, snapshot: MarksSnapshot): MarksSyncState {
+export function lastSavedChangeId(state: MarksSyncState): number {
+  return state.pending.reduce(
+    (last, entry) => (entry.phase === "saved" ? Math.max(last, entry.id) : last),
+    0,
+  );
+}
+
+function receiveSnapshot(
+  state: MarksSyncState,
+  snapshot: MarksSnapshot,
+  savedThrough: number,
+): MarksSyncState {
   if (snapshot.ownerId !== state.ownerId) return state;
 
   if (!snapshot.ok) {
@@ -145,12 +160,16 @@ function receiveSnapshot(state: MarksSyncState, snapshot: MarksSnapshot): MarksS
     };
   }
 
-  const saved = state.pending.filter((entry) => entry.phase === "saved");
+  const pending = state.pending.filter(
+    (entry) => entry.phase !== "saved" || entry.id > savedThrough,
+  );
+
+  const saved = pending.filter((entry) => entry.phase === "saved");
 
   return {
     ...state,
     base: { source: "server", marks: foldChanges(snapshot.marks, saved) },
-    pending: state.pending.filter((entry) => entry.phase !== "saved"),
+    pending,
     problems: withoutProblem(state.problems, "snapshot"),
   };
 }
@@ -214,7 +233,7 @@ export function reduceMarksSync(state: MarksSyncState, event: MarksSyncEvent): M
     case "session-ended":
       return endSession(state);
     case "snapshot-received":
-      return receiveSnapshot(state, event.snapshot);
+      return receiveSnapshot(state, event.snapshot, event.savedThrough ?? 0);
     case "change-requested":
       return requestChange(state, event.change);
     case "change-sent":

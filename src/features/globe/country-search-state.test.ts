@@ -79,3 +79,35 @@ describe("country search state", () => {
     expect(pressSearchKey(state, "a", 3)).toEqual({ state, chosenIndex: null, isHandled: false });
   });
 });
+
+describe("country search state over every key sequence of up to six keys", () => {
+  const keys = ["ArrowDown", "ArrowUp", "Enter", "Escape", "a"];
+
+  const sequences = (length: number): string[][] =>
+    length === 0
+      ? [[]]
+      : sequences(length - 1).flatMap((sequence) => keys.map((key) => [...sequence, key]));
+
+  test("the active result stays on a result, and Enter only ever picks one that exists", () => {
+    const allSequences = [0, 1, 2, 3, 4, 5, 6].flatMap(sequences);
+
+    for (const resultCount of [0, 1, 2, 5]) {
+      for (const start of [CLOSED_SEARCH, typeQuery("uni")]) {
+        for (const sequence of allSequences) {
+          let state = start;
+
+          for (const key of sequence) {
+            const outcome = pressSearchKey(state, key, resultCount);
+            const chosen = outcome.chosenIndex;
+
+            expect(chosen === null || (chosen >= 0 && chosen < resultCount)).toBe(true);
+            state = outcome.state;
+            expect(
+              state.activeIndex >= 0 && state.activeIndex <= Math.max(resultCount - 1, 0),
+            ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+});
