@@ -1,5 +1,6 @@
 import { COUNTRY_STATES, tallyMarks, tallyShare, tallyTotal } from "@/features/marks/core";
 import type { Marks } from "@/features/marks/core";
+import { progressModel, progressTotalText } from "@/features/stats/progress-model";
 
 export type ContinentCodes = {
   readonly continent: string;
@@ -21,7 +22,6 @@ export type StatsModel = {
   readonly excluded: number;
   readonly excludedText: string;
   readonly want: number;
-  readonly notInterested: number;
   readonly continents: readonly ContinentStats[];
 };
 
@@ -53,24 +53,19 @@ function continentStats(pool: ContinentCodes, marks: Marks): ContinentStats {
 }
 
 export function statsModel(pools: readonly ContinentCodes[], marks: Marks): StatsModel {
-  const places = tallyMarks(
+  const progress = progressModel(
     pools.flatMap((pool) => pool.countries),
     marks,
   );
 
-  const excluded = places.not_interested;
-  const total = tallyTotal(places) - excluded;
-  const percent = total > 0 ? (places.visited / total) * 100 : 0;
-
   return {
-    visited: places.visited,
-    totalText: `of ${total} · ${percent.toFixed(1)}%`,
-    reachableWidth: total + excluded > 0 ? (total / (total + excluded)) * 100 : 100,
-    visitedOffset: percent - 100,
-    excluded,
-    excludedText: `${excluded} not interested left out`,
-    want: places.want,
-    notInterested: places.not_interested,
+    visited: progress.visited,
+    totalText: progressTotalText(progress, "panel"),
+    reachableWidth: progress.reachableWidth,
+    visitedOffset: progress.visitedOffset,
+    excluded: progress.excluded,
+    excludedText: `${progress.excluded} not interested left out`,
+    want: progress.want,
     continents: pools.map((pool) => continentStats(pool, marks)),
   };
 }
