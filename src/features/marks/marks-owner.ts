@@ -7,6 +7,7 @@ import {
   type MarksSnapshot,
   type MarksSyncEvent,
   type MarksSyncState,
+  type PendingChange,
   type SyncProblem,
 } from "@/features/marks/marks-sync";
 
@@ -66,22 +67,30 @@ export function createMarksOwner(
     return read;
   };
 
-  const acceptSnapshot = (snapshot: MarksSnapshot, read: number) => {
+  const acceptSnapshot = (
+    snapshot: MarksSnapshot,
+    read: number,
+    savedBeforeRead: readonly number[],
+  ) => {
     if (read < newestSnapshotRead) return;
 
     if (snapshot.ok) newestSnapshotRead = read;
 
-    handle({ type: "snapshot-received", snapshot });
+    handle({ type: "snapshot-received", snapshot, savedBeforeRead });
   };
 
   const readFreshSnapshot = (ownerId: string) => {
     const readSession = session;
     const read = takeSnapshotRead();
 
+    const savedBeforeRead = state.pending
+      .filter((entry) => entry.phase === "saved")
+      .map((entry) => entry.id);
+
     try {
       transport.readMarks(ownerId).then(
         (snapshot) => {
-          if (readSession === session) acceptSnapshot(snapshot, read);
+          if (readSession === session) acceptSnapshot(snapshot, read, savedBeforeRead);
         },
         () => {},
       );
@@ -91,13 +100,20 @@ export function createMarksOwner(
   const settleLateReply = (
     ownerId: string,
     sentSession: number,
-    change: MarkChange,
+    sent: PendingChange,
     result: MarkChangeResult,
     deadlineProblem: SyncProblem,
   ) => {
     if (sentSession !== session) return;
 
-    if (result.ok) handle({ type: "late-change-confirmed", change, problem: deadlineProblem });
+    if (result.ok) {
+      handle({
+        type: "late-change-confirmed",
+        id: sent.id,
+        change: sent.change,
+        problem: deadlineProblem,
+      });
+    }
 
     readFreshSnapshot(ownerId);
   };
@@ -137,7 +153,7 @@ export function createMarksOwner(
       settle(result);
 
       if (deadlineProblem !== undefined) {
-        settleLateReply(ownerId, sentSession, entry.change, result, deadlineProblem);
+        settleLateReply(ownerId, sentSession, entry, result, deadlineProblem);
       }
     });
   };
@@ -160,7 +176,7 @@ export function createMarksOwner(
       handle({ type: "session-ended" });
     },
     receiveSnapshot: (snapshot) => {
-      acceptSnapshot(snapshot, serverSnapshotRead);
+      acceptSnapshot(snapshot, serverSnapshotRead, []);
     },
     requestChange: (change) => handle({ type: "change-requested", change }),
     dismissProblem: (scope) => handle({ type: "problem-dismissed", scope }),
