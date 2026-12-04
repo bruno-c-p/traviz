@@ -52,9 +52,15 @@ export function createGestureTracker(handlers: GestureHandlers) {
     const before = midpoint(previous, other);
     const after = midpoint(point, other);
 
+    const spreadBefore = distance(previous, other);
+    const spreadAfter = distance(point, other);
+
     active.moved = true;
     handlers.pan(after.x - before.x, after.y - before.y);
-    handlers.zoomAround(after, Math.log2(distance(point, other) / distance(previous, other)));
+
+    if (spreadBefore > 0 && spreadAfter > 0) {
+      handlers.zoomAround(after, Math.log2(spreadAfter / spreadBefore));
+    }
   }
 
   function drag(active: Gesture, previous: Point, point: Point, time: number) {
