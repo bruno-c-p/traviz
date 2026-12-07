@@ -15,6 +15,10 @@ export const readMarksPath = (): Route => "/api/marks/read";
 export const sharePath = (): Route => "/share";
 const shareImagePath = (): Route => "/share/image";
 export const createSharePath = (): Route => "/api/shares/create";
+const planTripPath = (): Route => "/plan-trip";
+
+export const planTripLinkPath = (countryCode: string): Route =>
+  `${planTripPath()}?country=${encodeURIComponent(countryCode)}` as Route;
 
 export const shareLinkPath = (shareId: string): Route =>
   `${sharePath()}?id=${encodeURIComponent(shareId)}` as Route;
@@ -24,7 +28,7 @@ export const shareImageLinkPath = (shareId: string, isDownload = false): Route =
 
 export type RouteAccess = "signedIn" | "signedOut" | "anyone";
 
-export type RouteContent = "html" | "image";
+export type RouteContent = "html" | "image" | "redirect";
 
 export const ROUTES: readonly { path: Route; access: RouteAccess; content?: RouteContent }[] = [
   { path: homePath(), access: "signedIn" },
@@ -41,5 +45,6 @@ export const ROUTES: readonly { path: Route; access: RouteAccess; content?: Rout
   { path: sharePath(), access: "anyone" },
   { path: shareImagePath(), access: "anyone", content: "image" },
   { path: createSharePath(), access: "anyone" },
+  { path: planTripPath(), access: "signedIn", content: "redirect" },
   { path: notFoundPath(), access: "anyone" },
 ];

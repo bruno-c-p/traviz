@@ -7,6 +7,7 @@ Mark the countries you've visited, want to visit, or aren't interested in, on an
 ## Features
 
 - **Interactive globe.** Spin and zoom the globe, then click or tap a country to mark it. The globe keeps spinning until you interact with it.
+- **Plan a trip in Rota.** When `ROTA_URL` is set, a country marked Want to go shows a Plan a trip link that opens a new trip for that country in Rota, the trip budget app.
 - **Three states per country.** Visited, Want to go, and Not interested. Select the active state again, or use the clear button, to remove a mark.
 - **Searchable list.** Every country grouped by continent, with search and filters by state. Territories are labeled.
 - **Stats.** Progress toward all 250 places, countries and territories, minus the ones marked not interested, with totals per state and a breakdown by continent.
@@ -94,16 +95,17 @@ TURSO_DATABASE_URL=libsql://your-database.turso.io
 TURSO_AUTH_TOKEN=your_turso_auth_token
 ```
 
-| Variable                       | Purpose                                                                                                         |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_CLERK_PUBLISHABLE_KEY` | Public Clerk key. The build puts it in the browser code, and the server reads it to verify sessions.            |
-| `CLERK_SECRET_KEY`             | Secret Clerk key used on the server to verify sessions. Never expose it to the client.                          |
-| `TURSO_DATABASE_URL`           | libSQL URL of the database that stores marks.                                                                   |
-| `TURSO_AUTH_TOKEN`             | Auth token for that database. Not needed for a `file:` URL.                                                     |
-| `CLERK_AUTHORIZED_PARTIES`     | Optional. Comma-separated origins, such as `https://traviz.example`, whose session tokens the server accepts.   |
-| `CLERK_JWT_KEY`                | Optional. The JWT public key from Clerk's API Keys page, so the server verifies sessions without asking Clerk.  |
-| `TRAVIZ_FIXED_USER_ID`         | Local runs only: signs every request in as this user without Clerk. Refused unless the database URL is `file:`. |
-| `TRAVIZ_ADAPTER`               | Build time only: `node` builds a standalone Node server into `dist` instead of the Vercel output.               |
+| Variable                       | Purpose                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_CLERK_PUBLISHABLE_KEY` | Public Clerk key. The build puts it in the browser code, and the server reads it to verify sessions.                                                       |
+| `CLERK_SECRET_KEY`             | Secret Clerk key used on the server to verify sessions. Never expose it to the client.                                                                     |
+| `TURSO_DATABASE_URL`           | libSQL URL of the database that stores marks.                                                                                                              |
+| `TURSO_AUTH_TOKEN`             | Auth token for that database. Not needed for a `file:` URL.                                                                                                |
+| `CLERK_AUTHORIZED_PARTIES`     | Optional. Comma-separated origins, such as `https://traviz.example`, whose session tokens the server accepts.                                              |
+| `CLERK_JWT_KEY`                | Optional. The JWT public key from Clerk's API Keys page, so the server verifies sessions without asking Clerk.                                             |
+| `ROTA_URL`                     | Optional. The address of Rota, such as `https://rota.example`. When set, a country marked Want to go shows a Plan a trip link that opens a new trip there. |
+| `TRAVIZ_FIXED_USER_ID`         | Local runs only: signs every request in as this user without Clerk. Refused unless the database URL is `file:`.                                            |
+| `TRAVIZ_ADAPTER`               | Build time only: `node` builds a standalone Node server into `dist` instead of the Vercel output.                                                          |
 
 Both Clerk keys are on the API Keys page of your Clerk dashboard. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be set when the app is built, not only when it runs.
 
@@ -189,7 +191,7 @@ The project is deployed on Vercel with the `@astrojs/vercel` adapter. `vercel.js
 
 - **Framework preset:** Astro. **Build command:** `bun run build`. **Install command:** `bun install --frozen-lockfile`. **Output directory:** leave empty. The adapter writes `.vercel/output` itself.
 - **Node.js version:** 24.x. `engines.node` in `package.json` asks for it, and the server function runs on the Node version of the build.
-- **Environment variables**, for Production and Preview: `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be available to the build. Never set `TRAVIZ_FIXED_USER_ID` or `TRAVIZ_ADAPTER` there. `CLERK_AUTHORIZED_PARTIES` is optional and unset by default: set it to the site's origins to make the server refuse a Clerk session token that was issued for another origin. `CLERK_JWT_KEY` is optional too, and recommended: without it, each server instance fetches Clerk's signing keys before it answers its first signed-in request, and again whenever its copy is more than 5 minutes old.
+- **Environment variables**, for Production and Preview: `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be available to the build. Never set `TRAVIZ_FIXED_USER_ID` or `TRAVIZ_ADAPTER` there. `CLERK_AUTHORIZED_PARTIES` is optional and unset by default: set it to the site's origins to make the server refuse a Clerk session token that was issued for another origin. `ROTA_URL` is optional: set it to Rota's address to show the Plan a trip link. `CLERK_JWT_KEY` is optional too, and recommended: without it, each server instance fetches Clerk's signing keys before it answers its first signed-in request, and again whenever its copy is more than 5 minutes old.
 - Add your production domain to the Clerk instance in the Clerk dashboard.
 
 One Node function renders every page, fragment and API route, and streams its response. `/welcome`, the files in `public/` and the hashed files under `/_astro` are static and never reach the function.

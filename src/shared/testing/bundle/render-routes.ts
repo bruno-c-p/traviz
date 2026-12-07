@@ -28,7 +28,9 @@ const PLACEHOLDER_CLERK_KEYS = {
 };
 
 export function pageRoutes(): PageRoute[] {
-  return ROUTES.filter((route) => !route.path.startsWith("/api/") && route.content !== "image");
+  return ROUTES.filter(
+    (route) => !route.path.startsWith("/api/") && (route.content ?? "html") === "html",
+  );
 }
 
 function expectedStatus(path: Route): number {
