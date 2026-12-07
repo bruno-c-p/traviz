@@ -2,6 +2,7 @@ import { COUNTRY_STATES } from "@/features/marks/colors";
 import type { CountryState } from "@/features/marks/colors";
 import { markStatusText } from "@/features/marks/mark-status";
 import type { MarksStore } from "@/features/marks/marks-store";
+import { planTripLinkPath } from "@/paths";
 
 const SAVING_TEXT_CLASS = "text-mute";
 const PROBLEM_TEXT_CLASS = "text-negative-text";
@@ -21,6 +22,7 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
   const status = root.querySelector<HTMLElement>("[data-mark-status]");
   const statusText = status?.querySelector<HTMLElement>("[data-status-text]") ?? null;
   const dismissButton = status?.querySelector<HTMLButtonElement>("[data-status-dismiss]") ?? null;
+  const planTripLink = root.querySelector<HTMLAnchorElement>("a[data-plan-trip]");
   let shownCode: string | null = null;
 
   const render = () => {
@@ -35,6 +37,11 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
     }
 
     if (clearButton !== null) clearButton.hidden = shownState === undefined;
+
+    if (planTripLink !== null) {
+      planTripLink.hidden = shownState !== "want";
+      planTripLink.href = planTripLinkPath(shownCode);
+    }
 
     if (status === null || statusText === null || dismissButton === null) return;
 

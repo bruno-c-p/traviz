@@ -1,0 +1,24 @@
+---
+import { env } from "@/shared/server/env";
+
+type Props = { class?: string };
+
+const { class: className } = Astro.props;
+---
+
+{
+  env.ROTA_URL && (
+    <a
+      data-plan-trip
+      hidden
+      target="_blank"
+      rel="noopener"
+      class:list={[
+        "pressable flex min-h-11 items-center justify-center rounded-full bg-want px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
+        className,
+      ]}
+    >
+      Plan a trip
+    </a>
+  )
+}

@@ -3,6 +3,7 @@ import CountryHeading from "@/features/countries/country-heading.astro";
 import ClearMarkButton from "@/features/marks/clear-mark-button.astro";
 import MarkChoices from "@/features/marks/mark-choices.astro";
 import MarkStatus from "@/features/marks/mark-status.astro";
+import PlanTripLink from "@/features/plan-trip/plan-trip-link.astro";
 
 const headingId = "globe-country-card-heading";
 ---
@@ -16,5 +17,6 @@ const headingId = "globe-country-card-heading";
   <CountryHeading headingId={headingId} />
   <MarkChoices layout="tiles" />
   <MarkStatus class="-mt-3 text-xs" />
+  <PlanTripLink />
   <ClearMarkButton class="-my-2 self-start px-1" />
 </section>
