@@ -1,18 +1,21 @@
 # Traviz
 
-Mark the countries you've visited, want to visit, or aren't interested in, on an interactive globe. Your marks sync to your account, so they follow you across devices.
+Mark the countries you've visited, want to visit, or aren't interested in, on an interactive globe. Your marks sync to your account, so they follow you across devices. The interface is in Brazilian Portuguese.
 
-![Globe with visited, want-to-go, and not-interested countries](docs/screenshots/map.png)
+Live at **[traviz.brunocardozo.com.br](https://traviz.brunocardozo.com.br)**.
+
+![Globe with visited (green), want-to-go (purple) and not-interested countries, and the progress card](docs/screenshots/map.png)
 
 ## Features
 
 - **Interactive globe.** Spin and zoom the globe, then click or tap a country to mark it. The globe keeps spinning until you interact with it.
 - **Plan a trip in Rota.** When `ROTA_URL` is set, a country marked Want to go shows a Plan a trip link that opens a new trip for that country in Rota, the trip budget app.
-- **Three states per country.** Visited, Want to go, and Not interested. Select the active state again, or use the clear button, to remove a mark.
+- **Three states per country.** Visited, Want to go, and Not interested (Visitado, Quero ir and Sem interesse in the app). Select the active state again, or use the clear button, to remove a mark.
 - **Searchable list.** Every country grouped by continent, with search and filters by state. Territories are labeled.
 - **Stats.** Progress toward all 250 places, countries and territories, minus the ones marked not interested, with totals per state and a breakdown by continent.
 - **Landing page.** Signed-out visitors land on `/welcome`, where all 195 countries are listed and can be marked on the spot, without saving, before signing in. It is prerendered, and its script is a few kilobytes of hand-written TypeScript.
 - **Email and password sign-in.** One form signs you in or creates your account, with a code by email to confirm a new address or a new device.
+- **Share your map.** The account menu stores a frozen snapshot of your marks and gives you a public link. `/share` shows the counts, a preview globe and the list to anyone with the link, and `/share/image` renders a 1200×630 PNG for link previews and downloads.
 - **Synced to your account.** Every change is saved to a Turso (libSQL) database.
 - **Works on phones.** Countries are marked from a bottom sheet, and a tab bar at the bottom holds the navigation.
 
@@ -22,7 +25,7 @@ Mark the countries you've visited, want to visit, or aren't interested in, on an
 - [Clerk](https://clerk.com) for email and password sign-in, through `@clerk/backend` on the server and clerk-js, loaded after the page, in the browser.
 - [Turso](https://turso.tech) (libSQL) for the marks.
 - A Canvas 2D globe drawn with `d3-geo`.
-- Bun for packages, scripts and tests. oxlint, oxfmt, fallow and `astro check` are the gates.
+- Bun for packages, scripts and tests, with [fast-check](https://fast-check.dev) property tests that pin past bug fixes. oxlint (with the project's own rules in `tools/oxlint`), oxfmt, fallow, `astro check` and a per-page bundle budget are the gates.
 
 ## Screenshots
 
@@ -37,12 +40,12 @@ Mark the countries you've visited, want to visit, or aren't interested in, on an
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/mobile-sign-in.png" alt="Sign-in screen on a phone" width="220" />
+  <img src="docs/screenshots/mobile-welcome.png" alt="Landing page on a phone, with sample marks on the globe" width="220" />
   <img src="docs/screenshots/mobile-map.png" alt="Globe on a phone with the navigation bar" width="220" />
   <img src="docs/screenshots/mobile-mark-country.png" alt="Marking a country from a bottom sheet on a phone" width="220" />
 </p>
 
-Screenshots show a demo account with sample marks, captured from a local production build.
+Screenshots show a demo account with sample marks, captured from a local production build (`bun run verify:server start --fixed-user`).
 
 ## Getting started
 
@@ -117,7 +120,7 @@ The Clerk instance must use email and password sign-in only: passwords on and re
 bun run db:migrate
 ```
 
-This creates the `marks` table, which holds one row per user and country.
+This creates the `marks` table, which holds one row per user and country, and the `shares` table, which holds the frozen snapshots behind share links.
 
 ### Run locally
 
@@ -137,6 +140,8 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run start`         | Serve the Node build. `HOST` and `PORT` set where it listens                                                                                               |
 | `bun run setup`         | Fill in `.env.local` with development values, migrate `.data/dev.db` and create the development user                                                       |
 | `bun run sign-in-token` | Print a sign-in token for the development user                                                                                                             |
+| `bun run verify:server` | Build and start a production server for checks (`start [--fixed-user]`, `stop`)                                                                            |
+| `bun run verify:shots`  | Screenshot the signed-in pages at 375, 768 and 1440 px from the running verify server                                                                      |
 | `bun run perf`          | A/B a production build of HEAD against `--baseline <ref>` (default `main`) in a throttled Chrome                                                           |
 | `bun run db:migrate`    | Create the `marks` table                                                                                                                                   |
 | `bun run gen:countries` | Regenerate `src/features/countries/countries.generated.ts`, the globe outlines and the globe's centres and labels. `--check` fails when one is out of date |
@@ -148,6 +153,7 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run check:docs`    | Check that the docs name only paths and scripts that exist                                                                                                 |
 | `bun run test`          | Run the bun tests under `src`                                                                                                                              |
 | `bun run test:rules`    | Run the lint rule tests in `tools/oxlint` with Node 24                                                                                                     |
+| `bun run check:gates`   | Check that the lint, fallow, type and bundle settings are no looser than `gates.json`                                                                      |
 | `bun run check:bundle`  | Check each page's JS, HTML and preloads in the last Node build against `bundle-budget.json`                                                                |
 | `bun run fallow`        | Report dead code, duplication and complexity                                                                                                               |
 | `bun run check`         | Run CI's checks, except fallow, with both builds                                                                                                           |
@@ -169,7 +175,8 @@ The globe draws the country outlines in `src/features/globe/country-topology.gen
 ├── astro.config.ts  Adapter choice, inlined CSS, and the plugin that inlines the app, sign-in and account menu scripts
 ├── paths.ts         One function per route, and the ROUTES table the request gate reads
 ├── docs/            Screenshots for this README
-├── scripts/         Local setup, sign-in tokens, database migration, country generation, and the docs, gate and bundle checks
+├── scripts/         Local setup, sign-in tokens, database migration, country and font generation, the verify and perf harnesses, and the docs, gate and bundle checks
+├── tools/oxlint/    The project's own lint rules and their tests
 └── src/
     ├── pages/           One thin file per route: the pages, the view fragments and the API routes
     ├── middleware.ts    Authenticates each request and gates it by its ROUTES row
@@ -179,6 +186,8 @@ The globe draws the country outlines in `src/features/globe/country-topology.gen
     ├── features/country-list/ The list view, with its search, status and continent filters
     ├── features/landing/ The landing page's components, styles and client code
     ├── features/globe/  Canvas globe engine and its generated outlines, the globe view, and the selected-country store
+    ├── features/plan-trip/ The Plan a trip link and the redirect that opens a new trip in Rota
+    ├── features/sharing/ Share snapshots: the account menu section, the share page and its Open Graph image
     ├── features/marks/  Marks reducer, owner and store, the wire format, and the handlers and services that save and load marks
     ├── features/stats/  The stats view and its model
     ├── features/theme/  Theme choice and the script that applies it before the first paint
@@ -192,6 +201,7 @@ The project is deployed on Vercel with the `@astrojs/vercel` adapter. `vercel.js
 - **Framework preset:** Astro. **Build command:** `bun run build`. **Install command:** `bun install --frozen-lockfile`. **Output directory:** leave empty. The adapter writes `.vercel/output` itself.
 - **Node.js version:** 24.x. `engines.node` in `package.json` asks for it, and the server function runs on the Node version of the build.
 - **Environment variables**, for Production and Preview: `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be available to the build. Never set `TRAVIZ_FIXED_USER_ID` or `TRAVIZ_ADAPTER` there. `CLERK_AUTHORIZED_PARTIES` is optional and unset by default: set it to the site's origins to make the server refuse a Clerk session token that was issued for another origin. `ROTA_URL` is optional: set it to Rota's address to show the Plan a trip link. `CLERK_JWT_KEY` is optional too, and recommended: without it, each server instance fetches Clerk's signing keys before it answers its first signed-in request, and again whenever its copy is more than 5 minutes old.
+- Run `bun run db:migrate` against the production database after a release that adds a table, such as the `shares` table for share links.
 - Add your production domain to the Clerk instance in the Clerk dashboard.
 
 One Node function renders every page, fragment and API route, and streams its response. `/welcome`, the files in `public/` and the hashed files under `/_astro` are static and never reach the function.
