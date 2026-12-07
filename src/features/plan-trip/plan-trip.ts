@@ -24,14 +24,24 @@ export function alpha2FromFlag(flag: string): string | null {
   return letters.join("");
 }
 
+function rotaNewTripUrl(rotaUrl: string): URL {
+  const url = new URL(rotaUrl);
+  url.pathname = `${url.pathname.replace(/\/+$/, "")}${ROTA_NEW_TRIP_PATH}`;
+  url.search = "";
+  url.hash = "";
+
+  return url;
+}
+
 export function planTripUrl(rotaUrl: string, countryCode: string): string | null {
   const country = COUNTRIES_BY_CODE.get(countryCode);
-  const alpha2 = country === undefined ? null : alpha2FromFlag(country.flag);
 
-  if (alpha2 === null || !URL.canParse(rotaUrl)) return null;
+  if (country === undefined || !URL.canParse(rotaUrl)) return null;
 
-  const url = new URL(ROTA_NEW_TRIP_PATH, rotaUrl);
-  url.searchParams.set(ROTA_COUNTRY_PARAM, alpha2);
+  const url = rotaNewTripUrl(rotaUrl);
+  const alpha2 = alpha2FromFlag(country.flag);
+
+  if (alpha2 !== null) url.searchParams.set(ROTA_COUNTRY_PARAM, alpha2);
 
   return url.href;
 }

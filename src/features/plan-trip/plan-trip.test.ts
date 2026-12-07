@@ -32,6 +32,16 @@ describe("planTripUrl", () => {
     );
   });
 
+  test("keeps a path in the Rota URL", () => {
+    expect(planTripUrl("https://example.com/rota/", "FRA")).toBe(
+      "https://example.com/rota/viagens/nova?pais=FR",
+    );
+  });
+
+  test("opens a new trip without a country for a place with no national flag", () => {
+    expect(planTripUrl(ROTA_URL, "BES")).toBe("https://rota.example.com/viagens/nova");
+  });
+
   test("returns null for an unknown country or a Rota URL that does not parse", () => {
     expect(planTripUrl(ROTA_URL, "XXX")).toBeNull();
     expect(planTripUrl("not a url", "FRA")).toBeNull();
