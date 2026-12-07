@@ -15,7 +15,7 @@ const counts = stateCounts(LIST_ROWS, marks, null);
 
 <div
   role="group"
-  aria-label="Continent"
+  aria-label="Continente"
   data-list-chips
   class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden"
 >
@@ -35,7 +35,7 @@ const counts = stateCounts(LIST_ROWS, marks, null);
     ))
   }
 </div>
-<div role="group" aria-label="Filter by status" data-list-filters class="flex flex-wrap gap-2">
+<div role="group" aria-label="Filtrar por marcação" data-list-filters class="flex flex-wrap gap-2">
   {
     LIST_FILTERS.map((filter) => (
       <button type="button" data-filter={filter.value} aria-pressed="false" class={filterClass(false)}>

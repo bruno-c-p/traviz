@@ -10,10 +10,10 @@ const snapshot = await Astro.props.marks;
 const model = statsModel(CONTINENT_POOLS, snapshot?.ok === true ? snapshot.marks : {});
 
 const tiles = [
-  { stat: "want", label: "Want to go", value: model.want, color: STATE_COLORS.want },
+  { stat: "want", label: "Quero ir", value: model.want, color: STATE_COLORS.want },
   {
     stat: "not-interested",
-    label: "Not interested",
+    label: "Sem interesse",
     value: model.excluded,
     color: STATE_COLORS.not_interested,
   },
@@ -22,11 +22,11 @@ const tiles = [
 
 <div class="flex flex-wrap gap-4">
   <section
-    aria-label="Places visited"
+    aria-label="Lugares visitados"
     class="flex min-w-0 flex-[2_1_420px] flex-col justify-center gap-4 rounded-[28px] bg-ink-deep p-6 text-white md:p-7"
   >
     <span class="font-mono text-xs uppercase tracking-wider text-primary-neutral">
-      Places visited
+      Lugares visitados
     </span>
     <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <span class="flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
@@ -89,7 +89,7 @@ const tiles = [
 
 <section aria-labelledby="continents-heading" class="flex flex-col gap-3">
   <h2 id="continents-heading" class="font-mono text-xs uppercase tracking-wider text-mute">
-    By continent
+    Por continente
   </h2>
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {

@@ -15,14 +15,14 @@ const SECONDARY_CLASS =
   class:list={["flex flex-col gap-3", className]}
 >
   <h3 id="share-section-heading" class="font-mono text-xs uppercase tracking-wider text-mute">
-    Share
+    Compartilhar
   </h3>
   <p class="text-sm leading-relaxed text-body">
-    Anyone with the link sees your globe and country list as they are now. Later marks don't change
-    it.
+    Quem tiver o link vê seu globo e sua lista de países como estão agora. Marcações feitas depois
+    não mudam o link.
   </p>
   <div data-share-result hidden class="flex flex-col gap-2">
-    <label for="share-url" class="sr-only">Share link</label>
+    <label for="share-url" class="sr-only">Link para compartilhar</label>
     <input
       id="share-url"
       data-share-url
@@ -32,10 +32,10 @@ const SECONDARY_CLASS =
     />
     <div class="grid grid-cols-3 gap-2">
       <button type="button" data-share-copy class={SECONDARY_CLASS}>
-        <span data-share-copy-label aria-live="polite">Copy</span>
+        <span data-share-copy-label aria-live="polite">Copiar</span>
       </button>
-      <a data-share-open href="#" target="_blank" rel="noopener" class={SECONDARY_CLASS}>Open</a>
-      <a data-share-download href="#" download class={SECONDARY_CLASS}>Image</a>
+      <a data-share-open href="#" target="_blank" rel="noopener" class={SECONDARY_CLASS}>Abrir</a>
+      <a data-share-download href="#" download class={SECONDARY_CLASS}>Imagem</a>
     </div>
   </div>
   <button

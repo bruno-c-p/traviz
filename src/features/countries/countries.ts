@@ -2,13 +2,13 @@ import { COUNTRY_RECORDS } from "@/features/countries/countries.generated";
 import { normalizeSearchText, searchByName } from "@/features/countries/search-by-name";
 
 export type Continent =
-  | "Africa"
-  | "Asia"
-  | "Europe"
-  | "North America"
-  | "South America"
+  | "África"
+  | "Ásia"
+  | "Europa"
+  | "América do Norte"
+  | "América do Sul"
   | "Oceania"
-  | "Antarctica";
+  | "Antártida";
 
 type CountryCode = (typeof COUNTRY_RECORDS)[number]["code"];
 
@@ -24,13 +24,13 @@ export interface Country {
 }
 
 export const CONTINENT_ORDER: readonly Continent[] = [
-  "Africa",
-  "Asia",
-  "Europe",
-  "North America",
-  "South America",
+  "África",
+  "Ásia",
+  "Europa",
+  "América do Norte",
+  "América do Sul",
   "Oceania",
-  "Antarctica",
+  "Antártida",
 ];
 
 export const countries: readonly Country[] = COUNTRY_RECORDS;

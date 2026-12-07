@@ -235,7 +235,7 @@ describe("signing in", () => {
 
     expect(harness.flow.view()).toMatchObject({
       step: "code",
-      errorMessage: "Incorrect code",
+      errorMessage: "Código incorreto. Confira e tente de novo.",
       errorField: "code",
       isBusy: false,
     });
@@ -308,7 +308,7 @@ describe("signing up", () => {
 
     expect(harness.flow.view()).toMatchObject({
       step: "credentials",
-      errorMessage: "Too short.",
+      errorMessage: "A senha precisa ter 15 caracteres ou mais.",
       errorField: "password",
     });
   });
@@ -425,7 +425,7 @@ describe("resetting the password", () => {
 
     expect(harness.flow.view()).toMatchObject({
       step: "new-password",
-      errorMessage: "Too short.",
+      errorMessage: "A senha precisa ter 15 caracteres ou mais.",
       errorField: "password",
     });
   });
@@ -471,7 +471,7 @@ describe("the code step", () => {
     expect(harness.flow.view()).toMatchObject({
       step: "code",
       wasCodeResent: false,
-      errorMessage: "Slow down.",
+      errorMessage: "Muitas tentativas. Espere um pouco e tente de novo.",
       errorField: null,
     });
   });

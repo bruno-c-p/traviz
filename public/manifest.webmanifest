@@ -1,7 +1,7 @@
 {
   "name": "traviz",
   "short_name": "traviz",
-  "description": "Mark the countries you've visited and want to visit on an interactive globe.",
+  "description": "Marque os países que você já visitou e quer visitar num globo interativo.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

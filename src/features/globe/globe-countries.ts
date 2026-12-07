@@ -16,5 +16,5 @@ export function searchGlobeCountries(
 }
 
 export function countryMeta(country: GlobeCountry): string {
-  return `${country.continent} · ${country.code}${country.isTerritory ? " · Territory" : ""}`;
+  return `${country.continent} · ${country.code}${country.isTerritory ? " · Território" : ""}`;
 }

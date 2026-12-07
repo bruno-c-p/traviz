@@ -48,7 +48,7 @@ function continentStats(pool: ContinentCodes, marks: Marks): ContinentStats {
     continent: pool.continent,
     countText: `${tally.visited} / ${tallyTotal(tally)}`,
     shares: COUNTRY_STATES.map((countryState) => tallyShare(tally, countryState)),
-    summary: `${tally.want} on the wish list · ${tally.unmarked} unmarked`,
+    summary: `${tally.want} na lista de desejos · ${tally.unmarked} sem marcação`,
   };
 }
 
@@ -64,7 +64,7 @@ export function statsModel(pools: readonly ContinentCodes[], marks: Marks): Stat
     reachableWidth: progress.reachableWidth,
     visitedOffset: progress.visitedOffset,
     excluded: progress.excluded,
-    excludedText: `${progress.excluded} not interested left out`,
+    excludedText: `${progress.excluded} sem interesse fora da conta`,
     want: progress.want,
     continents: pools.map((pool) => continentStats(pool, marks)),
   };

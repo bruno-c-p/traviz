@@ -5,9 +5,9 @@ export type ThemeChoice = Theme | "system";
 export const THEME_CHOICES: readonly ThemeChoice[] = ["system", "light", "dark"];
 
 export const THEME_LABELS: Record<ThemeChoice, string> = {
-  system: "System",
-  light: "Light",
-  dark: "Dark",
+  system: "Sistema",
+  light: "Claro",
+  dark: "Escuro",
 };
 
 export const THEME_STORAGE_KEY = "traviz-theme";

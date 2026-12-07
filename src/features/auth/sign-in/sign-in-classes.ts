@@ -16,9 +16,9 @@ export const ERROR_CLASS = "px-1 text-sm text-negative-text";
 export const HINT_CLASS = "px-1 text-xs leading-relaxed text-mute";
 
 export const SUBMIT_LABELS: Record<SignInStep, string> = {
-  credentials: "Continue",
-  code: "Verify code",
-  "new-password": "Save password and sign in",
+  credentials: "Continuar",
+  code: "Confirmar código",
+  "new-password": "Salvar senha e entrar",
 };
 
-export const BUSY_LABEL = "One moment…";
+export const BUSY_LABEL = "Só um momento…";

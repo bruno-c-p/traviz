@@ -17,20 +17,20 @@ describe("share model", () => {
         count: 3,
         continents: [
           {
-            continent: "Europe",
+            continent: "Europa",
             countries: [
-              { code: "FRA", name: "France", flag: "🇫🇷" },
-              { code: "ESP", name: "Spain", flag: "🇪🇸" },
+              { code: "ESP", name: "Espanha", flag: "🇪🇸" },
+              { code: "FRA", name: "França", flag: "🇫🇷" },
             ],
           },
-          { continent: "South America", countries: [{ code: "PER", name: "Peru", flag: "🇵🇪" }] },
+          { continent: "América do Sul", countries: [{ code: "PER", name: "Peru", flag: "🇵🇪" }] },
         ],
       },
       {
         state: "want",
         count: 1,
         continents: [
-          { continent: "Asia", countries: [{ code: "JPN", name: "Japan", flag: "🇯🇵" }] },
+          { continent: "Ásia", countries: [{ code: "JPN", name: "Japão", flag: "🇯🇵" }] },
         ],
       },
     ]);
@@ -65,9 +65,9 @@ describe("share model", () => {
   });
 
   test("the date and headline read naturally", () => {
-    expect(shareDateText("2026-03-04T23:30:00.000Z")).toBe("4 March 2026");
+    expect(shareDateText("2026-03-04T23:30:00.000Z")).toBe("4 de março de 2026");
     expect(shareDateText("not a date")).toBe("");
-    expect(visitedHeadline(1)).toBe("1 country visited");
-    expect(visitedHeadline(12)).toBe("12 countries visited");
+    expect(visitedHeadline(1)).toBe("1 país visitado");
+    expect(visitedHeadline(12)).toBe("12 países visitados");
   });
 });

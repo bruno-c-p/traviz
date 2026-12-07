@@ -135,7 +135,7 @@ function listRow(template: HTMLTemplateElement, country: WallCountry, state?: Co
     chip.className = state
       ? cn(STATE_CHIP_CLASS, STATE_FILLS[state], LIST_STATE_CLASS)
       : cn(LIST_STATE_CLASS, "text-mute");
-    chip.textContent = state ? STATE_LABELS[state] : "Not marked";
+    chip.textContent = state ? STATE_LABELS[state] : "Sem marcação";
   }
 
   return row;

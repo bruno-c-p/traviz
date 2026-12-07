@@ -17,18 +17,18 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
     style="padding-bottom:max(1.25rem, env(safe-area-inset-bottom))"
   >
     <div class="flex items-center justify-between gap-3">
-      <h2 id="account-menu-heading" class="text-xl font-bold tracking-tight text-ink">Account</h2>
+      <h2 id="account-menu-heading" class="text-xl font-bold tracking-tight text-ink">Conta</h2>
       <button
         type="button"
         data-account-menu-close
-        aria-label="Close"
+        aria-label="Fechar"
         class="pressable -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-body hover:bg-canvas-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         <Icon name="cross-2" size="size-5" />
       </button>
     </div>
 
-    <section aria-label="Signed in as" class="flex flex-col gap-3">
+    <section aria-label="Conectado como" class="flex flex-col gap-3">
       <div
         class="flex items-center justify-between gap-3 rounded-full bg-canvas-soft py-1.5 pl-4 pr-1.5"
       >
@@ -43,10 +43,10 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
         </button>
       </div>
       <p class="text-sm leading-relaxed text-body">
-        Your marks sync to this account. Sign in on any device to pick up where you left off.
+        Suas marcações ficam salvas nesta conta. Entre em qualquer aparelho para continuar de onde parou.
       </p>
       <p data-sign-out-failed role="alert" hidden class="text-sm text-negative-text">
-        Couldn't sign out. Check your connection and try again.
+        Não foi possível sair. Verifique sua conexão e tente de novo.
       </p>
     </section>
     <div data-snapshot-status class="-mt-3 empty:hidden"></div>
@@ -54,7 +54,7 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
     <ShareSection />
 
     <section class="flex flex-col gap-3">
-      <h3 class="font-mono text-xs uppercase tracking-wider text-mute">Theme</h3>
+      <h3 class="font-mono text-xs uppercase tracking-wider text-mute">Tema</h3>
       <ThemePicker />
     </section>
 

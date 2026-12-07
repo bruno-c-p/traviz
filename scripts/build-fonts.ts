@@ -18,7 +18,8 @@ const MIN_WEIGHT = 400;
 const MAX_WEIGHT = 700;
 const PRINTABLE_ASCII = { first: 0x20, last: 0x7e };
 const MIDDLE_DOT = { first: 0xb7, last: 0xb7 };
-const CODE_POINT_RANGES = [PRINTABLE_ASCII, MIDDLE_DOT];
+const LATIN_1_LETTERS = { first: 0xc0, last: 0xff };
+const CODE_POINT_RANGES = [PRINTABLE_ASCII, MIDDLE_DOT, LATIN_1_LETTERS];
 
 function hex(codePoint: number): string {
   return codePoint.toString(16).toUpperCase().padStart(4, "0");
@@ -62,7 +63,12 @@ const shareFontsRelativePath = "src/features/sharing/share-fonts.generated.ts";
 const SHARE_FONT_WEIGHTS = [400, 700];
 const RIGHT_SINGLE_QUOTE = { first: 0x2019, last: 0x2019 };
 
-const shareFontText = charactersIn([PRINTABLE_ASCII, MIDDLE_DOT, RIGHT_SINGLE_QUOTE]);
+const shareFontText = charactersIn([
+  PRINTABLE_ASCII,
+  MIDDLE_DOT,
+  LATIN_1_LETTERS,
+  RIGHT_SINGLE_QUOTE,
+]);
 
 const shareFonts = await Promise.all(
   SHARE_FONT_WEIGHTS.map(async (weight) => {

@@ -174,11 +174,11 @@ describe("globe search fly-to", () => {
     expect(missedCenter).toEqual([]);
   });
 
-  test("searching united s and choosing the Minor Outlying Islands flies there", () => {
+  test("searching estados u and choosing the Minor Outlying Islands flies there", () => {
     const { map, flights } = recordingMap();
     const unbind = bindStoreSync(map, stores, () => undefined);
 
-    searchAndChoose("united s", "UMI");
+    searchAndChoose("estados u", "UMI");
     unbind();
 
     expect(flights).toEqual([[166.633333, 19.3]]);
@@ -187,7 +187,7 @@ describe("globe search fly-to", () => {
   test("a search made before the style loads flies there once the sync binds", () => {
     const { map, flights } = recordingMap();
 
-    searchAndChoose("japan", "JPN");
+    searchAndChoose("japao", "JPN");
 
     const unbind = bindStoreSync(map, stores, () => undefined);
     unbind();
@@ -198,8 +198,8 @@ describe("globe search fly-to", () => {
   test("of two searches made before the style loads, only the latest flies once the sync binds", () => {
     const { map, flights } = recordingMap();
 
-    searchAndChoose("japan", "JPN");
-    searchAndChoose("france", "FRA");
+    searchAndChoose("japao", "JPN");
+    searchAndChoose("franca", "FRA");
     bindStoreSync(map, stores, () => undefined)();
 
     expect(flights).toEqual([[2, 46]]);
@@ -208,7 +208,7 @@ describe("globe search fly-to", () => {
   test("a search closed before the style loads does not fly", () => {
     const { map, flights } = recordingMap();
 
-    searchAndChoose("japan", "JPN");
+    searchAndChoose("japao", "JPN");
     selectedCountryStore.getState().clearSelection();
     bindStoreSync(map, stores, () => undefined)();
 
@@ -218,7 +218,7 @@ describe("globe search fly-to", () => {
   test("binding again after a replayed fly does not fly a second time", () => {
     const { map, flights } = recordingMap();
 
-    searchAndChoose("japan", "JPN");
+    searchAndChoose("japao", "JPN");
     bindStoreSync(map, stores, () => undefined)();
     bindStoreSync(map, stores, () => undefined)();
 
@@ -228,7 +228,7 @@ describe("globe search fly-to", () => {
   test("a fly replayed when the style loads stops the spin, so no spin frame moves the camera after it", () => {
     const globe = spinningGlobe();
 
-    searchAndChoose("japan", "JPN");
+    searchAndChoose("japao", "JPN");
 
     const unbind = globe.loadStyle();
     globe.runFrames(10);
@@ -243,7 +243,7 @@ describe("globe search fly-to", () => {
     const unbind = globe.loadStyle();
 
     globe.runFrames(5);
-    searchAndChoose("japan", "JPN");
+    searchAndChoose("japao", "JPN");
     globe.runFrames(10);
     unbind();
 

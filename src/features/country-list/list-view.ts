@@ -125,7 +125,7 @@ function statusElement(view: RowView, status: NonNullable<ReturnType<typeof mark
   text.textContent = status.text;
   dismiss.type = "button";
   dismiss.dataset.dismiss = view.row.code;
-  dismiss.setAttribute("aria-label", "Dismiss");
+  dismiss.setAttribute("aria-label", "Dispensar");
   dismiss.className = DISMISS_BUTTON_CLASS;
   icon.setAttribute("aria-hidden", "true");
   icon.className = DISMISS_ICON_CLASS;
@@ -203,7 +203,7 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
 
     setText(element.querySelector("[data-row-code]"), view.row.code);
     setText(element.querySelector("[data-row-name]"), view.row.name);
-    group?.setAttribute("aria-label", `Mark ${view.row.name}`);
+    group?.setAttribute("aria-label", `Marcar ${view.row.name}`);
     group?.setAttribute("data-code", view.row.code);
 
     if (!view.row.isTerritory) element.querySelector("[data-row-territory]")?.remove();

@@ -4,16 +4,16 @@ import { markStatusText } from "@/features/marks/mark-status";
 test("a country with a pending save reads as saving, even with an older problem", () => {
   expect(markStatusText("DEU", ["DEU"], [{ scope: "DEU", reason: "unavailable" }])).toEqual({
     kind: "saving",
-    text: "Saving…",
+    text: "Salvando…",
   });
-  expect(markStatusText("DEU", "all", [])).toEqual({ kind: "saving", text: "Saving…" });
+  expect(markStatusText("DEU", "all", [])).toEqual({ kind: "saving", text: "Salvando…" });
 });
 
 test.each([
-  ["unavailable", "Couldn't save"],
-  ["rejected", "Couldn't save"],
-  ["signed-out", "Sign in to save"],
-  ["other-account", "Account changed"],
+  ["unavailable", "Não foi possível salvar"],
+  ["rejected", "Não foi possível salvar"],
+  ["signed-out", "Entre para salvar"],
+  ["other-account", "A conta mudou"],
 ] as const)("a %s problem on the country reads %p", (reason, text) => {
   expect(markStatusText("DEU", ["FRA"], [{ scope: "DEU", reason }])).toEqual({
     kind: "problem",
@@ -29,6 +29,6 @@ test("the snapshot scope never reads as saving and has its own text", () => {
   expect(markStatusText("snapshot", "all", [])).toBeNull();
   expect(markStatusText("snapshot", [], [{ scope: "snapshot", reason: "unavailable" }])).toEqual({
     kind: "problem",
-    text: "Couldn't load your latest marks.",
+    text: "Não foi possível carregar suas marcações mais recentes.",
   });
 });

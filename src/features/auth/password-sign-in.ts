@@ -79,24 +79,24 @@ export type PasswordSignInDependencies = {
   readonly show: (view: SignInView) => void;
 };
 
-export const GENERIC_ERROR = "Something went wrong. Try again.";
+export const GENERIC_ERROR = "Algo deu errado. Tente de novo.";
 
-export const MISSING_EMAIL_ERROR = "Enter your email first, then choose Forgot password.";
+export const MISSING_EMAIL_ERROR = "Digite seu e-mail primeiro e depois toque em Esqueci a senha.";
 
-export const WRONG_PASSWORD_ERROR = "That password is incorrect. Try again, or reset it.";
+export const WRONG_PASSWORD_ERROR = "Senha incorreta. Tente de novo ou redefina a senha.";
 
 export const CHALLENGED_SIGN_UP_ERROR =
-  "We couldn't confirm this sign-up. Turn off any VPN or proxy and try again.";
+  "Não conseguimos confirmar este cadastro. Desligue qualquer VPN ou proxy e tente de novo.";
 
 export const MIN_PASSWORD_LENGTH = 15;
 
 export const CODE_LENGTH = 6;
 
 export const CODE_REASONS: Record<CodePurpose, string> = {
-  "sign-up": "finish creating your account",
-  "new-device": "confirm it's you on this device",
-  reset: "reset your password",
-  "set-password": "set a password for your account, which has none yet",
+  "sign-up": "terminar de criar sua conta",
+  "new-device": "confirmar que é você neste aparelho",
+  reset: "redefinir sua senha",
+  "set-password": "criar uma senha para sua conta, que ainda não tem uma",
 };
 
 const UNKNOWN_EMAIL_CODE = "form_identifier_not_found";
@@ -112,7 +112,24 @@ const CHALLENGED_SIGN_UP: FlowError = {
   errors: [{ code: "sign_up_challenged", message: CHALLENGED_SIGN_UP_ERROR }],
 };
 
-const MESSAGES_BY_CODE = new Map([["form_password_incorrect", WRONG_PASSWORD_ERROR]]);
+const MESSAGES_BY_CODE = new Map([
+  ["form_password_incorrect", WRONG_PASSWORD_ERROR],
+  [
+    "form_password_pwned",
+    "Essa senha apareceu em um vazamento de dados. Escolha outra senha.",
+  ],
+  [
+    "form_password_length_too_short",
+    `A senha precisa ter ${MIN_PASSWORD_LENGTH} caracteres ou mais.`,
+  ],
+  ["form_code_incorrect", "Código incorreto. Confira e tente de novo."],
+  ["verification_expired", "Esse código expirou. Peça um novo código."],
+  ["verification_failed", "Não foi possível confirmar o código. Peça um novo código."],
+  ["form_param_format_invalid", "Formato inválido. Confira o que você digitou."],
+  ["form_identifier_exists", "Já existe uma conta com esse e-mail."],
+  ["user_locked", "Esta conta foi bloqueada temporariamente. Tente de novo mais tarde."],
+  ["too_many_requests", "Muitas tentativas. Espere um pouco e tente de novo."],
+]);
 
 const FIELDS_BY_PARAMETER = new Map<string, SignInField>([
   ["identifier", "email"],

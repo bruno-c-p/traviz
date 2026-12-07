@@ -14,8 +14,8 @@ const groups = shareGroups(Astro.props.marks);
   aria-labelledby="share-list-title"
   class="flex flex-col gap-12 border-t border-line pt-10 pb-20"
 >
-  <h2 id="share-list-title" class="text-2xl font-bold tracking-tight text-ink">Countries</h2>
-  {groups.length === 0 && <p class="text-[17px] text-body">No countries are marked on this map yet.</p>}
+  <h2 id="share-list-title" class="text-2xl font-bold tracking-tight text-ink">Países</h2>
+  {groups.length === 0 && <p class="text-[17px] text-body">Ainda não há países marcados neste mapa.</p>}
   {
     groups.map((group) => (
       <section aria-labelledby={`share-${group.state}`} class="flex flex-col gap-5">

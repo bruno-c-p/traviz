@@ -31,7 +31,7 @@ describe("the wall", () => {
     const names = WALL_COUNTRIES.map((country) => country.name);
 
     expect(names).toHaveLength(195);
-    expect(names).toEqual(names.toSorted((first, second) => first.localeCompare(second, "en")));
+    expect(names).toEqual(names.toSorted((first, second) => first.localeCompare(second, "pt-BR")));
   });
 
   test("the sample marks and the island dots are all on the wall", () => {
@@ -48,11 +48,11 @@ describe("the wall", () => {
     expect(
       WALL_CONTINENTS.map(({ continent, countries }) => [continent, countries.length]),
     ).toEqual([
-      ["Africa", 54],
-      ["Asia", 47],
-      ["Europe", 45],
-      ["North America", 23],
-      ["South America", 12],
+      ["África", 54],
+      ["Ásia", 47],
+      ["Europa", 45],
+      ["América do Norte", 23],
+      ["América do Sul", 12],
       ["Oceania", 14],
     ]);
   });

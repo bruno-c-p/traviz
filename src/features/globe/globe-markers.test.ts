@@ -26,11 +26,11 @@ describe("country markers", () => {
     const outlined = new Set(scene.countries.map(({ code }) => code));
 
     expect(countries.filter(({ code }) => !outlined.has(code)).map(({ code }) => code)).toEqual([
-      "BVT",
       "GIB",
+      "BVT",
+      "UMI",
       "TKL",
       "TUV",
-      "UMI",
     ]);
   });
 

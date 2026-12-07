@@ -22,7 +22,7 @@ const FALLBACK_CENTER: ShareCenter = [15, 20];
 const MAX_CENTER_LATITUDE = 50;
 const DEGREES = 180 / Math.PI;
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
+const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -58,7 +58,7 @@ export function shareGroups(marks: Marks): ShareGroup[] {
       const countries = marked
         .filter((country) => country.continent === continent)
         .map(({ code, name, flag }) => ({ code, name, flag }))
-        .toSorted((left, right) => left.name.localeCompare(right.name, "en"));
+        .toSorted((left, right) => left.name.localeCompare(right.name, "pt-BR"));
 
       return countries.length === 0 ? [] : [{ continent, countries }];
     });
@@ -103,5 +103,5 @@ export function shareCenter(marks: Marks): ShareCenter {
 }
 
 export function visitedHeadline(visited: number): string {
-  return `${visited} ${visited === 1 ? "country" : "countries"} visited`;
+  return `${visited} ${visited === 1 ? "país visitado" : "países visitados"}`;
 }

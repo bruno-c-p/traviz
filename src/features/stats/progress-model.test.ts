@@ -13,9 +13,9 @@ describe("progress card numbers", () => {
       want: 1,
       total: 3,
       excluded: 1,
-      percentText: "33.3%",
+      percentText: "33,3%",
       reachableWidth: 75,
-      summary: "1 of 3 places visited. See all stats",
+      summary: "1 de 3 lugares visitados. Ver todas as estatísticas",
     });
     expect(model.visitedOffset).toBeCloseTo(-66.667, 2);
   });
@@ -25,7 +25,7 @@ describe("progress card numbers", () => {
       visited: 0,
       total: 4,
       excluded: 0,
-      percentText: "0.0%",
+      percentText: "0,0%",
       reachableWidth: 100,
       visitedOffset: -100,
     });
@@ -34,7 +34,7 @@ describe("progress card numbers", () => {
   test("every place marked not interested divides by nothing", () => {
     const model = progressModel([{ code: "FRA" }], { FRA: "not_interested" });
 
-    expect(model).toMatchObject({ total: 0, percentText: "0.0%", reachableWidth: 0 });
+    expect(model).toMatchObject({ total: 0, percentText: "0,0%", reachableWidth: 0 });
   });
 
   test("an empty pool keeps the track full", () => {
@@ -50,13 +50,13 @@ describe("progress card numbers", () => {
     const model = progressModel(countries, marks);
 
     expect([model.visited, model.want, model.total, model.excluded]).toEqual([2, 1, 249, 1]);
-    expect(model.percentText).toBe("0.8%");
+    expect(model.percentText).toBe("0,8%");
   });
 
   test("the panel and the peek word the total differently", () => {
     const model = progressModel(POOL, { FRA: "visited" });
 
-    expect(progressTotalText(model, "panel")).toBe("of 4 · 25.0%");
-    expect(progressTotalText(model, "peek")).toBe("/ 4 visited");
+    expect(progressTotalText(model, "panel")).toBe("de 4 · 25,0%");
+    expect(progressTotalText(model, "peek")).toBe("/ 4 visitados");
   });
 });
