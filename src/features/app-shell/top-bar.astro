@@ -20,14 +20,14 @@ const { view } = Astro.props;
   <a
     href={homePath()}
     data-view-link="globe"
-    aria-label="Traviz home"
+    aria-label="Início do Traviz"
     class="pointer-events-auto flex items-center gap-2.5 justify-self-start rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
   >
     <BrandMark size={40} class="text-primary" />
     <span class="hidden text-xl font-bold tracking-tight text-ink lg:inline">Traviz</span>
   </a>
   <nav
-    aria-label="Main"
+    aria-label="Principal"
     class="pointer-events-auto flex gap-1 rounded-full bg-canvas p-1.5 shadow-card"
   >
     <NavLinks view={view} placement="top" />

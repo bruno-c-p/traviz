@@ -23,15 +23,15 @@ export function progressModel(pool: readonly { code: string }[], marks: Marks): 
     want: places.want,
     total,
     excluded,
-    percentText: `${percent.toFixed(1)}%`,
+    percentText: `${percent.toFixed(1).replace(".", ",")}%`,
     reachableWidth: total + excluded > 0 ? (total / (total + excluded)) * 100 : 100,
     visitedOffset: percent - 100,
-    summary: `${places.visited} of ${total} places visited. See all stats`,
+    summary: `${places.visited} de ${total} lugares visitados. Ver todas as estatísticas`,
   };
 }
 
 export function progressTotalText(model: ProgressModel, variant: "panel" | "peek"): string {
   return variant === "peek"
-    ? `/ ${model.total} visited`
-    : `of ${model.total} · ${model.percentText}`;
+    ? `/ ${model.total} visitados`
+    : `de ${model.total} · ${model.percentText}`;
 }

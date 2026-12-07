@@ -24,7 +24,7 @@ function problemLine(text: string, sizeClass: string, dismiss: () => void) {
   label.textContent = text;
   button.type = "button";
   button.className = DISMISS_BUTTON_CLASS;
-  button.setAttribute("aria-label", "Dismiss");
+  button.setAttribute("aria-label", "Dispensar");
   button.addEventListener("click", dismiss);
   icon.className = iconClass("cross-2", "size-3");
   icon.setAttribute("aria-hidden", "true");

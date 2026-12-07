@@ -14,18 +14,18 @@ export type ShareSectionDependencies = {
   readonly show: (view: ShareSectionView) => void;
 };
 
-export const CREATE_LINK_LABEL = "Create link";
+export const CREATE_LINK_LABEL = "Criar link";
 
-export const CREATING_LINK_LABEL = "Creating link…";
+export const CREATING_LINK_LABEL = "Criando link…";
 
-export const CREATE_NEW_LINK_LABEL = "Create a new link";
+export const CREATE_NEW_LINK_LABEL = "Criar um novo link";
 
 export const SHARE_PROBLEM_TEXT: Record<ShareSectionProblem, string> = {
-  saving: "Your marks are still saving. Try again in a moment.",
-  "signed-out": "Sign in again to share your map.",
-  "other-account": "Account changed. Reload and try again.",
-  rejected: "Couldn't create a link. Try again.",
-  unavailable: "Couldn't create a link. Try again.",
+  saving: "Suas marcações ainda estão sendo salvas. Tente de novo em instantes.",
+  "signed-out": "Entre de novo para compartilhar seu mapa.",
+  "other-account": "A conta mudou. Recarregue a página e tente de novo.",
+  rejected: "Não foi possível criar o link. Tente de novo.",
+  unavailable: "Não foi possível criar o link. Tente de novo.",
 };
 
 export function createLinkLabel(view: ShareSectionView): string {

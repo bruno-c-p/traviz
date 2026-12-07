@@ -15,18 +15,18 @@ const { listboxId, class: className } = Astro.props;
   <input
     type="text"
     role="combobox"
-    aria-label="Find a country"
+    aria-label="Encontrar um país"
     aria-expanded="false"
     aria-controls={listboxId}
     aria-autocomplete="list"
-    placeholder="Find a country"
+    placeholder="Encontrar um país"
     autocomplete="off"
     class="h-12 w-full rounded-full border border-line bg-canvas pl-11 pr-4 text-[15px] text-ink shadow-float placeholder:text-mute focus:border-ink focus:outline-none focus:ring-2 focus:ring-primary"
   />
   <ul
     id={listboxId}
     role="listbox"
-    aria-label="Countries"
+    aria-label="Países"
     hidden
     class="absolute inset-x-0 top-full z-50 mt-2 flex flex-col gap-0.5 rounded-2xl bg-canvas p-1.5 shadow-card"
   >

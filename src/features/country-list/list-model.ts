@@ -27,13 +27,13 @@ export type ListLayout = {
   readonly emptyMessage: string | null;
 };
 
-export const ALL_COUNTRIES_LABEL = "All countries";
+export const ALL_COUNTRIES_LABEL = "Todos os países";
 
 export const LIST_FILTERS: readonly { readonly value: StateColorKey; readonly label: string }[] = [
-  { value: "visited", label: "Visited" },
-  { value: "want", label: "Want to go" },
-  { value: "not_interested", label: "Not interested" },
-  { value: "unmarked", label: "Unmarked" },
+  { value: "visited", label: "Visitado" },
+  { value: "want", label: "Quero ir" },
+  { value: "not_interested", label: "Sem interesse" },
+  { value: "unmarked", label: "Sem marcação" },
 ];
 
 type ListCountry = {
@@ -111,7 +111,7 @@ export function listLayout(
       heading,
       sections: [],
       results,
-      emptyMessage: results.length > 0 ? null : `No countries match “${trimmedQuery}”.`,
+      emptyMessage: results.length > 0 ? null : `Nenhum país encontrado para “${trimmedQuery}”.`,
     };
   }
 
@@ -124,7 +124,7 @@ export function listLayout(
     heading,
     sections,
     results: null,
-    emptyMessage: sections.length > 0 ? null : "No countries match the selected filters.",
+    emptyMessage: sections.length > 0 ? null : "Nenhum país corresponde aos filtros escolhidos.",
   };
 }
 

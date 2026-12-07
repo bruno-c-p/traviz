@@ -78,7 +78,7 @@ export function createGlobe(
       "block size-full cursor-grab touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink";
     canvas.tabIndex = 0;
     canvas.setAttribute("role", "region");
-    canvas.setAttribute("aria-label", "Globe");
+    canvas.setAttribute("aria-label", "Globo");
     canvas.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown ArrowLeft ArrowRight + -");
   } else {
     canvas.className = "block size-full";

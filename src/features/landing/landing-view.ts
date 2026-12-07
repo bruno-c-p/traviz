@@ -30,9 +30,9 @@ export function stateSuffix(state: CountryState | undefined): string {
 }
 
 export function clearLabel(isSample: boolean): string {
-  return isSample ? "Clear sample" : "Clear all";
+  return isSample ? "Limpar exemplo" : "Limpar tudo";
 }
 
 export function tallyAnnouncement(tally: Tally, total: number): string {
-  return `${tally.visited} of ${total} visited, ${tally.want} want to go, ${tally.not_interested} not interested.`;
+  return `${tally.visited} de ${total} visitados, ${tally.want} quero ir, ${tally.not_interested} sem interesse.`;
 }

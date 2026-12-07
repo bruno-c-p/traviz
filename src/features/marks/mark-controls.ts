@@ -72,7 +72,7 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
     showCountry: (code: string, name: string) => {
       shownCode = code;
       group?.setAttribute("data-code", code);
-      group?.setAttribute("aria-label", `Mark ${name}`);
+      group?.setAttribute("aria-label", `Marcar ${name}`);
       render();
     },
   };

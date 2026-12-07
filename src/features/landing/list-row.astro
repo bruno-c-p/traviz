@@ -16,6 +16,6 @@ const { flag, name, continent, state } = Astro.props;
     data-row-state
     class:list={state
       ? [STATE_CHIP_CLASS, STATE_FILLS[state], LIST_STATE_CLASS]
-      : [LIST_STATE_CLASS, "text-mute"]}>{state ? STATE_LABELS[state] : "Not marked"}</span
+      : [LIST_STATE_CLASS, "text-mute"]}>{state ? STATE_LABELS[state] : "Sem marcação"}</span
   >
 </li>

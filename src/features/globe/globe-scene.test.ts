@@ -193,7 +193,7 @@ describe("country data", () => {
 
     expect(
       countries.filter((country) => !outlined.has(country.code)).map((country) => country.code),
-    ).toEqual(["BVT", "GIB", "TKL", "TUV", "UMI"]);
+    ).toEqual(["GIB", "BVT", "UMI", "TKL", "TUV"]);
   });
 
   test("outlines the selected country and nothing when no country is selected", () => {

@@ -47,7 +47,7 @@ function emptyOption(query: string): HTMLLIElement {
   option.setAttribute("aria-selected", "false");
   option.setAttribute("aria-disabled", "true");
   option.className = EMPTY_OPTION_CLASS;
-  option.textContent = `No countries match “${query.trim()}”.`;
+  option.textContent = `Nenhum país encontrado para “${query.trim()}”.`;
 
   return option;
 }

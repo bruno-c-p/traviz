@@ -21,25 +21,25 @@ function marksOf(visited: number, want: number, notInterested: number): Marks {
   );
 }
 
-test("the seeded marks read 30 of 243 · 12.3%, with 7 left out", () => {
+test("the seeded marks read 30 de 243 · 12,3%, with 7 left out", () => {
   const model = statsModel(CONTINENT_POOLS, marksOf(30, 12, 7));
 
   expect(model.visited).toBe(30);
-  expect(model.totalText).toBe("of 243 · 12.3%");
-  expect(model.excludedText).toBe("7 not interested left out");
+  expect(model.totalText).toBe("de 243 · 12,3%");
+  expect(model.excludedText).toBe("7 sem interesse fora da conta");
   expect(model.want).toBe(12);
   expect(model.excluded).toBe(7);
   expect(model.reachableWidth).toBeCloseTo(97.2);
   expect(model.visitedOffset).toBeCloseTo((30 / 243) * 100 - 100);
 });
 
-test("50 visited places read as 20.0% of 250", () => {
+test("50 visited places read as 20,0% of 250", () => {
   const model = statsModel(CONTINENT_POOLS, marksOf(50, 0, 0));
 
   expect(model.visited).toBe(50);
   expect(model.want).toBe(0);
   expect(model.excluded).toBe(0);
-  expect(model.totalText).toBe("of 250 · 20.0%");
+  expect(model.totalText).toBe("de 250 · 20,0%");
 });
 
 test("visited and wanted territories count like countries", () => {
@@ -53,7 +53,7 @@ test("visited and wanted territories count like countries", () => {
   expect(model.visited).toBe(visited);
   expect(model.want).toBe(territories.length - visited);
   expect(model.excluded).toBe(0);
-  expect(model.totalText).toBe(`of 250 · ${((visited / 250) * 100).toFixed(1)}%`);
+  expect(model.totalText).toBe(`de 250 · ${((visited / 250) * 100).toFixed(1).replace(".", ",")}%`);
 });
 
 test("not interested places, territories included, leave the total", () => {
@@ -69,8 +69,8 @@ test("not interested places, territories included, leave the total", () => {
 
   expect(model.visited).toBe(1);
   expect(model.excluded).toBe(19);
-  expect(model.excludedText).toBe("19 not interested left out");
-  expect(model.totalText).toBe(`of 231 · ${((1 / 231) * 100).toFixed(1)}%`);
+  expect(model.excludedText).toBe("19 sem interesse fora da conta");
+  expect(model.totalText).toBe(`de 231 · ${((1 / 231) * 100).toFixed(1).replace(".", ",")}%`);
   expect(model.reachableWidth).toBeCloseTo((231 / 250) * 100);
 });
 
@@ -85,9 +85,9 @@ test("each continent counts its own visited, wished and unmarked places", () => 
 
   const [first, second] = statsModel(CONTINENT_POOLS, marks).continents;
 
-  expect(first?.continent).toBe("Africa");
+  expect(first?.continent).toBe("África");
   expect(first?.countText).toBe(`1 / ${africa.length}`);
-  expect(first?.summary).toBe(`1 on the wish list · ${africa.length - 3} unmarked`);
+  expect(first?.summary).toBe(`1 na lista de desejos · ${africa.length - 3} sem marcação`);
   expect(first?.shares.map((share) => share.toFixed(4))).toEqual(
     Array.from({ length: 3 }, () => (100 / africa.length).toFixed(4)),
   );
@@ -99,10 +99,10 @@ test("no marks read 0 of 250 with nothing left out, and every place skipped read
   const empty = statsModel(CONTINENT_POOLS, {});
   const skipped = statsModel(CONTINENT_POOLS, marksOf(0, 0, countries.length));
 
-  expect(empty.totalText).toBe("of 250 · 0.0%");
+  expect(empty.totalText).toBe("de 250 · 0,0%");
   expect(empty.excluded).toBe(0);
   expect(empty.reachableWidth).toBe(100);
-  expect(skipped.totalText).toBe("of 0 · 0.0%");
+  expect(skipped.totalText).toBe("de 0 · 0,0%");
   expect(skipped.reachableWidth).toBe(0);
 });
 

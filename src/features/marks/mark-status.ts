@@ -2,10 +2,10 @@ import type { MarkChangeFailure, SyncProblem } from "@/features/marks/marks-sync
 import type { SavingScopes } from "@/features/marks/marks-store";
 
 const PROBLEM_TEXT: Record<MarkChangeFailure, string> = {
-  unavailable: "Couldn't save",
-  rejected: "Couldn't save",
-  "signed-out": "Sign in to save",
-  "other-account": "Account changed",
+  unavailable: "Não foi possível salvar",
+  rejected: "Não foi possível salvar",
+  "signed-out": "Entre para salvar",
+  "other-account": "A conta mudou",
 };
 
 export type MarkStatus =
@@ -20,7 +20,7 @@ function isScopeSaving(saving: SavingScopes, scope: string): boolean {
 
 function problemText(problem: SyncProblem): string {
   return problem.scope === "snapshot"
-    ? "Couldn't load your latest marks."
+    ? "Não foi possível carregar suas marcações mais recentes."
     : PROBLEM_TEXT[problem.reason];
 }
 
@@ -29,7 +29,7 @@ export function markStatusText(
   saving: SavingScopes,
   problems: readonly SyncProblem[],
 ): MarkStatus | null {
-  if (isScopeSaving(saving, scope)) return { kind: "saving", text: "Saving…" };
+  if (isScopeSaving(saving, scope)) return { kind: "saving", text: "Salvando…" };
 
   const problem = problems.find((candidate) => candidate.scope === scope);
 

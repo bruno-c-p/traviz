@@ -25,10 +25,10 @@ const everything: ListSelection = { continent: null, filters: new Set(), query: 
 const names = (list: readonly { name: string }[]) => list.map((row) => row.name);
 
 describe("the list rows", () => {
-  test("follow the continent order, then the dataset order, from Algeria to South Georgia", () => {
+  test("follow the continent order, then the dataset order, from África do Sul to the French Southern Lands", () => {
     expect(rows).toHaveLength(250);
-    expect(rows[0]?.name).toBe("Algeria");
-    expect(rows.at(-1)?.name).toBe("South Georgia");
+    expect(rows[0]?.name).toBe("África do Sul");
+    expect(rows.at(-1)?.name).toBe("Terras Austrais e Antárticas Francesas");
     expect(names(rows)).toEqual(
       CONTINENT_ORDER.flatMap((continent) =>
         names(countries.filter((country) => country.continent === continent)),
@@ -53,8 +53,8 @@ describe("the list rows", () => {
 });
 
 describe("searchRows", () => {
-  test("zam gives Zambia, then Mozambique", () => {
-    expect(names(searchRows(rows, "zam"))).toEqual(["Zambia", "Mozambique"]);
+  test("ira gives Irã and Iraque, then Emirados Árabes Unidos", () => {
+    expect(names(searchRows(rows, "ira"))).toEqual(["Irã", "Iraque", "Emirados Árabes Unidos"]);
   });
 
   test.each(["a", "an", "Å", "  cote ", "land", "united", "zz", "é", "s", ""])(
@@ -71,7 +71,7 @@ describe("listLayout", () => {
   test("with nothing selected it lists every continent in order under All countries", () => {
     const layout = listLayout(rows, marks, everything);
 
-    expect(layout.heading).toBe("All countries");
+    expect(layout.heading).toBe("Todos os países");
     expect(layout.results).toBeNull();
     expect(layout.emptyMessage).toBeNull();
     expect(layout.sections.map((section) => section.continent)).toEqual([...CONTINENT_ORDER]);
@@ -79,12 +79,12 @@ describe("listLayout", () => {
   });
 
   test("a continent limits the rows and names the heading", () => {
-    const layout = listLayout(rows, marks, { ...everything, continent: "Europe" });
+    const layout = listLayout(rows, marks, { ...everything, continent: "Europa" });
 
-    expect(layout.heading).toBe("Europe");
-    expect(layout.sections.map((section) => section.continent)).toEqual(["Europe"]);
+    expect(layout.heading).toBe("Europa");
+    expect(layout.sections.map((section) => section.continent)).toEqual(["Europa"]);
     expect(layout.sections[0]?.rows).toHaveLength(53);
-    expect(layout.sections[0]?.rows[0]?.name).toBe("Åland Islands");
+    expect(layout.sections[0]?.rows[0]?.name).toBe("Albânia");
   });
 
   test("status filters combine, and drop the continents they empty", () => {
@@ -94,8 +94,8 @@ describe("listLayout", () => {
     });
 
     expect(layout.sections.map((section) => [section.continent, names(section.rows)])).toEqual([
-      ["Africa", ["Algeria", "Angola"]],
-      ["Europe", ["France"]],
+      ["África", ["Angola", "Argélia"]],
+      ["Europa", ["França"]],
     ]);
   });
 
@@ -107,32 +107,32 @@ describe("listLayout", () => {
 
   test("a query gives one ranked list inside the continent and the filters", () => {
     const layout = listLayout(rows, marks, {
-      continent: "Africa",
+      continent: "África",
       filters: new Set(["visited", "unmarked"]),
-      query: " al ",
+      query: " ma ",
     });
 
     expect(layout.sections).toEqual([]);
     expect(names(layout.results ?? [])).toEqual(
       names(
         searchCountries(
-          "al",
+          "ma",
           countries.filter(
-            (country) => country.continent === "Africa" && marks[country.code] !== "want",
+            (country) => country.continent === "África" && marks[country.code] !== "want",
           ),
         ),
       ),
     );
-    expect(names(layout.results ?? [])[0]).toBe("Algeria");
+    expect(names(layout.results ?? [])[0]).toBe("Madagascar");
   });
 
   test("no match says so, for a query and for filters", () => {
     expect(listLayout(rows, marks, { ...everything, query: "qqq" }).emptyMessage).toBe(
-      "No countries match “qqq”.",
+      "Nenhum país encontrado para “qqq”.",
     );
     expect(
       listLayout(rows, {}, { ...everything, filters: new Set(["visited"]) }).emptyMessage,
-    ).toBe("No countries match the selected filters.");
+    ).toBe("Nenhum país corresponde aos filtros escolhidos.");
   });
 });
 
@@ -146,7 +146,7 @@ describe("counts", () => {
       not_interested: 1,
       unmarked: 246,
     });
-    expect(stateCounts(rows, marks, "Europe")).toEqual({
+    expect(stateCounts(rows, marks, "Europa")).toEqual({
       visited: 1,
       want: 0,
       not_interested: 0,
@@ -157,9 +157,14 @@ describe("counts", () => {
   test("the continent options count visited places of all countries, then of each continent", () => {
     const options = continentOptions(rows, marks);
 
-    expect(options.map((option) => option.label)).toEqual(["All countries", ...CONTINENT_ORDER]);
-    expect(options[0]).toEqual({ continent: null, label: "All countries", visited: 2, total: 250 });
-    expect(options.find((option) => option.continent === "Europe")).toMatchObject({
+    expect(options.map((option) => option.label)).toEqual(["Todos os países", ...CONTINENT_ORDER]);
+    expect(options[0]).toEqual({
+      continent: null,
+      label: "Todos os países",
+      visited: 2,
+      total: 250,
+    });
+    expect(options.find((option) => option.continent === "Europa")).toMatchObject({
       visited: 1,
       total: 53,
     });

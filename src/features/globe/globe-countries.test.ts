@@ -58,17 +58,14 @@ describe("globe search", () => {
   });
 
   test("lists names that start with the query before names that only contain it", () => {
-    expect(searchGlobeCountries(decoded, "nia").map((country) => country.name)).toEqual([
-      "Albania",
-      "Armenia",
-      "Bosnia and Herzegovina",
-      "Estonia",
-      "Lithuania",
-      "Mauritania",
+    expect(searchGlobeCountries(decoded, "ira").map((country) => country.name)).toEqual([
+      "Irã",
+      "Iraque",
+      "Emirados Árabes Unidos",
     ]);
     expect(searchGlobeCountries(decoded, "nig").map((country) => country.name)).toEqual([
-      "Niger",
-      "Nigeria",
+      "Níger",
+      "Nigéria",
     ]);
   });
 
@@ -85,7 +82,7 @@ describe("country heading line", () => {
     const japan = byCode.get("JPN");
     const greenland = byCode.get("GRL");
 
-    expect(japan && countryMeta(japan)).toBe("Asia · JPN");
-    expect(greenland && countryMeta(greenland)).toBe("North America · GRL · Territory");
+    expect(japan && countryMeta(japan)).toBe("Ásia · JPN");
+    expect(greenland && countryMeta(greenland)).toBe("América do Norte · GRL · Território");
   });
 });

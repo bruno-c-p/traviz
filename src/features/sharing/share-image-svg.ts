@@ -92,9 +92,11 @@ export function shareImageSvg(share: {
     `<circle cx="${LEFT + 11}" cy="88" r="11" fill="${PALETTE.states.visited}"/>`,
     text("Traviz", LEFT + 32, 98, 30, 700, INK),
     text(String(visited), LEFT - 6, 300, 168, 700, INK),
-    text(visited === 1 ? "country visited" : "countries visited", LEFT, 360, 44, 700, INK),
+    text(visited === 1 ? "país visitado" : "países visitados", LEFT, 360, 44, 700, INK),
     tallySvg(share.marks),
-    dateText === "" ? "" : text(escapeText(`Shared ${dateText}`), LEFT, 572, 22, 400, MUTE),
+    dateText === ""
+      ? ""
+      : text(escapeText(`Compartilhado em ${dateText}`), LEFT, 572, 22, 400, MUTE),
     "</svg>",
   ].join("");
 }

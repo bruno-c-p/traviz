@@ -32,14 +32,14 @@ const SPECIMEN_CLASS = "md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-
     id="views-title"
     class="mb-12 max-w-[18ch] text-[clamp(2.25rem,1.2rem+3vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.045em] text-balance"
   >
-    One set of marks, three ways to read them
+    As mesmas marcações, três jeitos de ver
   </h2>
   <dl>
     <div class={ROW_CLASS}>
-      <dt class={NAME_CLASS}>Globe</dt>
+      <dt class={NAME_CLASS}>Globo</dt>
       <dd class={TEXT_CLASS}>
-        Spin it, zoom in and tap a country to mark it. Islands too small to tap get a dot of their
-        own.
+        Gire, aproxime e toque num país para marcá-lo. Ilhas pequenas demais para tocar ganham um
+        ponto próprio.
       </dd>
       <dd class={SPECIMEN_CLASS}>
         <ul class="flex flex-wrap gap-x-2 gap-y-2">
@@ -67,10 +67,10 @@ const SPECIMEN_CLASS = "md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-
       </dd>
     </div>
     <div class={ROW_CLASS}>
-      <dt class={NAME_CLASS}>List</dt>
+      <dt class={NAME_CLASS}>Lista</dt>
       <dd class={TEXT_CLASS}>
-        Every country by continent, with search and a filter for each state. Territories carry a
-        label.
+        Todos os países por continente, com busca e um filtro para cada marcação. Territórios
+        levam uma etiqueta.
       </dd>
       <dd class={SPECIMEN_CLASS}>
         <ul data-list class="divide-y divide-line rounded-md border border-line bg-canvas">
@@ -89,9 +89,10 @@ const SPECIMEN_CLASS = "md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-
       </dd>
     </div>
     <div class={ROW_CLASS}>
-      <dt class={NAME_CLASS}>Stats</dt>
+      <dt class={NAME_CLASS}>Estatísticas</dt>
       <dd class={TEXT_CLASS}>
-        Your count toward 195, the totals for each state, and how far you’ve got on every continent.
+        Sua contagem rumo aos 195, os totais de cada marcação e quanto você já avançou em cada
+        continente.
       </dd>
       <dd class={SPECIMEN_CLASS}>
         <div class="flex flex-col gap-3">
@@ -101,7 +102,7 @@ const SPECIMEN_CLASS = "md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-
               class="text-[32px] leading-none font-medium tracking-[-0.04em] text-ink"
               >{tally.visited}</span
             >{" "}
-            / {WALL_COUNTRIES.length} visited
+            / {WALL_COUNTRIES.length} visitados
           </p>
           <div aria-hidden="true" class="flex h-3 overflow-hidden rounded-full bg-line">
             {

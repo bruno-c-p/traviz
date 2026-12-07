@@ -64,18 +64,18 @@ describe("changedCodes", () => {
 
 describe("labels", () => {
   test("a marked name ends with its state and an unmarked name with nothing", () => {
-    expect(stateSuffix("want")).toBe(", Want to go");
+    expect(stateSuffix("want")).toBe(", Quero ir");
     expect(stateSuffix(undefined)).toBe("");
   });
 
   test("the clear button names the sample until the first pick", () => {
-    expect(clearLabel(true)).toBe("Clear sample");
-    expect(clearLabel(false)).toBe("Clear all");
+    expect(clearLabel(true)).toBe("Limpar exemplo");
+    expect(clearLabel(false)).toBe("Limpar tudo");
   });
 
   test("the announcement reads the three counts against the total", () => {
     expect(tallyAnnouncement({ visited: 12, want: 5, not_interested: 1, unmarked: 177 }, 195)).toBe(
-      "12 of 195 visited, 5 want to go, 1 not interested.",
+      "12 de 195 visitados, 5 quero ir, 1 sem interesse.",
     );
   });
 });

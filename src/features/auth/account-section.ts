@@ -8,9 +8,9 @@ export type AccountSectionDependencies = {
   readonly show: (view: AccountSectionView) => void;
 };
 
-export const SIGN_OUT_LABEL = "Sign out";
+export const SIGN_OUT_LABEL = "Sair";
 
-export const SIGNING_OUT_LABEL = "Signing out…";
+export const SIGNING_OUT_LABEL = "Saindo…";
 
 export function createAccountSection({ signOut, show }: AccountSectionDependencies) {
   let view: AccountSectionView = { isSigningOut: false, signOutFailed: false };

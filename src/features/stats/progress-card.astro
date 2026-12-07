@@ -18,12 +18,12 @@ const containerProps = isPeek
   ? {
       href: statsPath(),
       "data-view-link": "stats",
-      "aria-label": hasMarks ? model.summary : "See all stats",
+      "aria-label": hasMarks ? model.summary : "Ver todas as estatísticas",
       class:
         "flex flex-col gap-2.5 rounded-3xl bg-ink-deep px-5 py-4 text-white shadow-float pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
     }
   : {
-      "aria-label": "Places visited",
+      "aria-label": "Lugares visitados",
       class: "flex flex-col gap-3.5 rounded-3xl bg-ink-deep p-5 text-white",
     };
 ---
@@ -32,7 +32,7 @@ const containerProps = isPeek
   {
     !isPeek && (
       <span class="font-mono text-xs uppercase tracking-wider text-primary-neutral">
-        Places visited
+        Lugares visitados
       </span>
     )
   }
@@ -83,13 +83,13 @@ const containerProps = isPeek
             <span data-progress="want" class="text-2xl font-bold tabular-nums">
               {model.want}
             </span>
-            <span class="text-[13px] text-primary-neutral">want to go</span>
+            <span class="text-[13px] text-primary-neutral">quero ir</span>
           </span>
           <span class="flex flex-col gap-0.5">
             <span data-progress="excluded" class="text-2xl font-bold tabular-nums">
               {model.excluded}
             </span>
-            <span class="text-[13px] text-primary-neutral">not interested</span>
+            <span class="text-[13px] text-primary-neutral">sem interesse</span>
           </span>
         </span>
         <a
@@ -97,7 +97,7 @@ const containerProps = isPeek
           data-view-link="stats"
           class="self-start rounded-md text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          See all stats
+          Ver todas as estatísticas
         </a>
       </>
     )

@@ -20,7 +20,7 @@ const dateText = shareDateText(share.createdAt);
 >
   <div class="flex flex-col items-start gap-6">
     <p class="font-mono text-xs tracking-[0.08em] text-mute uppercase">
-      Shared map{dateText !== "" && <> · {dateText}</>}
+      Mapa compartilhado{dateText !== "" && <> · {dateText}</>}
     </p>
     <h1
       id="share-title"
@@ -29,9 +29,9 @@ const dateText = shareDateText(share.createdAt);
       <span class="font-mono text-[1.6em] font-medium tracking-[-0.06em] tabular-nums"
         >{counts.visited}</span
       >
-      <span>{counts.visited === 1 ? "country visited." : "countries visited."}</span>
+      <span>{counts.visited === 1 ? "país visitado." : "países visitados."}</span>
     </h1>
-    <ul class="flex flex-wrap gap-2 text-[15px]" aria-label="Marks on this map">
+    <ul class="flex flex-wrap gap-2 text-[15px]" aria-label="Marcações deste mapa">
       {
         COUNTRY_STATES.map((state) => (
           <li class:list={[STATE_CHIP_CLASS, STATE_FILLS[state], "py-1"]}>
@@ -41,8 +41,8 @@ const dateText = shareDateText(share.createdAt);
       }
     </ul>
     <div class="flex flex-wrap items-center gap-3">
-      <ActionLink href={welcomePath()} label="Make your own map" tone="primary" />
-      <ActionLink href={shareImageLinkPath(share.id, true)} label="Download image" tone="quiet" />
+      <ActionLink href={welcomePath()} label="Faça seu próprio mapa" tone="primary" />
+      <ActionLink href={shareImageLinkPath(share.id, true)} label="Baixar imagem" tone="quiet" />
     </div>
   </div>
   <div class="mx-auto aspect-square w-full max-w-[26rem] md:max-w-none">

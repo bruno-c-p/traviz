@@ -93,7 +93,7 @@ function bindCopy({ copyButton, copyLabel, urlField }: ShareElements) {
   let copiedTimer: number | undefined;
 
   const showCopied = () => {
-    copyLabel.textContent = "Copied";
+    copyLabel.textContent = "Copiado";
     window.clearTimeout(copiedTimer);
     copiedTimer = window.setTimeout(() => {
       copyLabel.textContent = copyText;

@@ -10,8 +10,8 @@ export type SharePageMeta = {
 };
 
 const MISSING_META: SharePageMeta = {
-  title: "Shared map not found · Traviz",
-  description: "This shared map is not on Traviz.",
+  title: "Mapa compartilhado não encontrado · Traviz",
+  description: "Este mapa compartilhado não está no Traviz.",
   pageUrl: null,
   imageUrl: null,
 };
@@ -45,7 +45,7 @@ export function sharePageMeta(
 
   return {
     title: `${visitedHeadline(counts.visited)} · Traviz`,
-    description: `${counts.visited} visited, ${counts.want} on the wish list, ${counts.not_interested} not interested. Make your own map on Traviz.`,
+    description: `Visitados: ${counts.visited} · Quero ir: ${counts.want} · Sem interesse: ${counts.not_interested}. Faça seu próprio mapa no Traviz.`,
     pageUrl: new URL(shareLinkPath(share.id), origin).href,
     imageUrl: new URL(shareImageLinkPath(share.id), origin).href,
   };

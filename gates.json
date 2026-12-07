@@ -275,59 +275,59 @@
     },
     "routes": {
       "/": {
-        "firstLoadGzipBytes": 71674,
+        "firstLoadGzipBytes": 70161,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 30932
+        "htmlGzipBytes": 31429
       },
       "/list": {
-        "firstLoadGzipBytes": 13335,
+        "firstLoadGzipBytes": 13844,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 30913
+        "htmlGzipBytes": 31378
       },
       "/stats": {
-        "firstLoadGzipBytes": 13335,
+        "firstLoadGzipBytes": 13844,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 27794
+        "htmlGzipBytes": 28175
       },
       "/fragments/globe": {
         "firstLoadGzipBytes": 0,
-        "lazyGzipBytes": 58339,
-        "htmlGzipBytes": 5639
+        "lazyGzipBytes": 56317,
+        "htmlGzipBytes": 5810
       },
       "/fragments/list": {
         "firstLoadGzipBytes": 0,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 5243
+        "htmlGzipBytes": 5363
       },
       "/fragments/stats": {
         "firstLoadGzipBytes": 0,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 2320
+        "htmlGzipBytes": 2367
       },
       "/fragments/account-menu": {
-        "firstLoadGzipBytes": 3121,
+        "firstLoadGzipBytes": 3341,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 9899
+        "htmlGzipBytes": 10190
       },
       "/welcome": {
-        "firstLoadGzipBytes": 4161,
-        "lazyGzipBytes": 57980,
-        "htmlGzipBytes": 16557
+        "firstLoadGzipBytes": 4596,
+        "lazyGzipBytes": 55984,
+        "htmlGzipBytes": 16558
       },
       "/sign-in": {
-        "firstLoadGzipBytes": 3614,
+        "firstLoadGzipBytes": 3977,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 9277
+        "htmlGzipBytes": 9657
       },
       "/share": {
-        "firstLoadGzipBytes": 1953,
-        "lazyGzipBytes": 55381,
-        "htmlGzipBytes": 7388
+        "firstLoadGzipBytes": 1800,
+        "lazyGzipBytes": 55984,
+        "htmlGzipBytes": 7446
       },
       "/404": {
         "firstLoadGzipBytes": 199,
         "lazyGzipBytes": 0,
-        "htmlGzipBytes": 8173
+        "htmlGzipBytes": 7767
       }
     }
   }

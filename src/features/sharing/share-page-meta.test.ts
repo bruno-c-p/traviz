@@ -12,8 +12,9 @@ describe("share page meta", () => {
     expect(
       sharePageMeta(share, request({ host: "traviz.app", "x-forwarded-proto": "https" })),
     ).toEqual({
-      title: "1 country visited · Traviz",
-      description: "1 visited, 1 on the wish list, 0 not interested. Make your own map on Traviz.",
+      title: "1 país visitado · Traviz",
+      description:
+        "Visitados: 1 · Quero ir: 1 · Sem interesse: 0. Faça seu próprio mapa no Traviz.",
       pageUrl: "https://traviz.app/share?id=abc_DEF-123",
       imageUrl: "https://traviz.app/share/image?id=abc_DEF-123",
     });
@@ -32,8 +33,8 @@ describe("share page meta", () => {
 
   test("a missing share has no links and a plain title", () => {
     expect(sharePageMeta(null, request({ host: "traviz.app" }))).toEqual({
-      title: "Shared map not found · Traviz",
-      description: "This shared map is not on Traviz.",
+      title: "Mapa compartilhado não encontrado · Traviz",
+      description: "Este mapa compartilhado não está no Traviz.",
       pageUrl: null,
       imageUrl: null,
     });

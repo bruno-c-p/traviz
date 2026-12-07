@@ -44,16 +44,69 @@ const OVERSEAS_CODES = new Map([
   ["NOR", ["SJM", "BVT"]],
 ]);
 
+const BRAZILIAN_NAMES = new Map([
+  ["ALA", "Ilhas Åland"],
+  ["ARM", "Armênia"],
+  ["AZE", "Azerbaijão"],
+  ["BLR", "Bielorrússia"],
+  ["BWA", "Botsuana"],
+  ["CUW", "Curaçao"],
+  ["CYM", "Ilhas Cayman"],
+  ["CZE", "Tchéquia"],
+  ["DJI", "Djibuti"],
+  ["EST", "Estônia"],
+  ["GRL", "Groenlândia"],
+  ["IRN", "Irã"],
+  ["KEN", "Quênia"],
+  ["LVA", "Letônia"],
+  ["MAF", "São Martinho (França)"],
+  ["MCO", "Mônaco"],
+  ["MDG", "Madagascar"],
+  ["MKD", "Macedônia do Norte"],
+  ["MMR", "Mianmar"],
+  ["MNP", "Ilhas Marianas do Norte"],
+  ["NCL", "Nova Caledônia"],
+  ["NLD", "Países Baixos"],
+  ["PER", "Peru"],
+  ["POL", "Polônia"],
+  ["ROU", "Romênia"],
+  ["SVN", "Eslovênia"],
+  ["SWZ", "Essuatíni"],
+  ["SXM", "São Martinho (Países Baixos)"],
+  ["SYC", "Seychelles"],
+  ["TTO", "Trinidad e Tobago"],
+  ["TWN", "Taiwan"],
+  ["VCT", "São Vicente e Granadinas"],
+  ["VGB", "Ilhas Virgens Britânicas"],
+  ["VNM", "Vietnã"],
+  ["YEM", "Iêmen"],
+  ["ZWE", "Zimbábue"],
+]);
+
 type WorldCountry = (typeof countries)[number];
+
+function brazilianName(country: WorldCountry): string {
+  return (
+    BRAZILIAN_NAMES.get(country.cca3) ?? country.translations.por?.common ?? country.name.common
+  );
+}
+
+const CONTINENTS_BY_REGION = new Map([
+  ["Africa", "África"],
+  ["Asia", "Ásia"],
+  ["Europe", "Europa"],
+  ["Oceania", "Oceania"],
+  ["Antarctic", "Antártida"],
+]);
 
 function mapRegionToContinent(country: WorldCountry): string {
   if (country.region === "Americas") {
-    return country.subregion === "South America" ? "South America" : "North America";
+    return country.subregion === "South America" ? "América do Sul" : "América do Norte";
   }
 
-  if (country.region === "Antarctic") return "Antarctica";
+  const continent = CONTINENTS_BY_REGION.get(country.region);
 
-  if (["Africa", "Asia", "Europe", "Oceania"].includes(country.region)) return country.region;
+  if (continent !== undefined) return continent;
 
   throw new Error(
     `Unmapped continent for ${country.name.common}: region="${country.region}", subregion="${country.subregion}"`,
@@ -68,7 +121,7 @@ function toRecord(country: WorldCountry) {
 
   return {
     code: country.cca3,
-    name: country.name.common,
+    name: brazilianName(country),
     flag: country.flag.trim() === "" ? FALLBACK_FLAG : country.flag,
     continent: mapRegionToContinent(country),
     kind,
@@ -80,7 +133,7 @@ function toRecord(country: WorldCountry) {
 
 const records = countries
   .map(toRecord)
-  .sort((first, second) => first.name.localeCompare(second.name, "en"));
+  .sort((first, second) => first.name.localeCompare(second.name, "pt-BR"));
 
 const sovereignCount = records.filter((record) => record.kind === "sovereign").length;
 

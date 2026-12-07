@@ -14,19 +14,19 @@ export const STATE_COLORS: Record<StateColorKey, string> = {
 };
 
 export const STATE_LABELS: Record<CountryState, string> = {
-  visited: "Visited",
-  want: "Want to go",
-  not_interested: "Not interested",
+  visited: "Visitado",
+  want: "Quero ir",
+  not_interested: "Sem interesse",
 };
 
 export const STATE_SHORT_LABELS: Record<CountryState, string> = {
-  visited: "Visited",
-  want: "Want",
-  not_interested: "Skip",
+  visited: "Visitado",
+  want: "Quero",
+  not_interested: "Pular",
 };
 
 export const STATE_HINTS: Record<CountryState, string> = {
-  visited: "Been there",
-  want: "Add it to the wish list",
-  not_interested: "Leave it off your plans",
+  visited: "Já estive lá",
+  want: "Entra na lista de desejos",
+  not_interested: "Fica fora dos planos",
 };

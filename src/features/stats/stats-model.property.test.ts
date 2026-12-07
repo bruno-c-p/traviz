@@ -111,7 +111,7 @@ describe("e7de461 and a45c52f: the headline and the panel count the same places"
         expect(stats.want).toBe(progress.want);
         expect(stats.excluded).toBe(progress.excluded);
         expect(stats.reachableWidth).toBe(progress.reachableWidth);
-        expect(stats.totalText).toBe(`of ${progress.total} · ${progress.percentText}`);
+        expect(stats.totalText).toBe(`de ${progress.total} · ${progress.percentText}`);
       }),
     );
   });

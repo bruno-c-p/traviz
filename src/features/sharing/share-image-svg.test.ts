@@ -27,11 +27,11 @@ describe("the share image", () => {
 
   test("names the visited count, every state's count and the date", () => {
     expect(svg).toContain(">2</text>");
-    expect(svg).toContain(">countries visited</text>");
-    expect(svg).toContain(`Visited<tspan dx="8" font-weight="700">2</tspan>`);
-    expect(svg).toContain(`Want to go<tspan dx="8" font-weight="700">1</tspan>`);
-    expect(svg).toContain(`Not interested<tspan dx="8" font-weight="700">1</tspan>`);
-    expect(svg).toContain("Shared 4 March 2026");
+    expect(svg).toContain(">países visitados</text>");
+    expect(svg).toContain(`Visitado<tspan dx="8" font-weight="700">2</tspan>`);
+    expect(svg).toContain(`Quero ir<tspan dx="8" font-weight="700">1</tspan>`);
+    expect(svg).toContain(`Sem interesse<tspan dx="8" font-weight="700">1</tspan>`);
+    expect(svg).toContain("Compartilhado em 4 de março de 2026");
   });
 
   test("paints the facing marked countries in their state's colour", () => {
@@ -41,7 +41,7 @@ describe("the share image", () => {
 
   test("says country for a single visit", () => {
     expect(shareImageSvg({ marks: { FRA: "visited" }, createdAt: "" })).toContain(
-      ">country visited</text>",
+      ">país visitado</text>",
     );
   });
 
