@@ -94,7 +94,9 @@ export function shareImageSvg(share: {
     text(String(visited), LEFT - 6, 300, 168, 700, INK),
     text(visited === 1 ? "país visitado" : "países visitados", LEFT, 360, 44, 700, INK),
     tallySvg(share.marks),
-    dateText === "" ? "" : text(escapeText(`Compartilhado em ${dateText}`), LEFT, 572, 22, 400, MUTE),
+    dateText === ""
+      ? ""
+      : text(escapeText(`Compartilhado em ${dateText}`), LEFT, 572, 22, 400, MUTE),
     "</svg>",
   ].join("");
 }

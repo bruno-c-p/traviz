@@ -38,11 +38,11 @@ const CONTINENT_LETTER_SPACING = 0.05;
 
 const CONTINENTS = (
   [
-    { name: "North America", center: [-100, 47] },
-    { name: "South America", center: [-58, -15] },
-    { name: "Europe", center: [15, 50] },
-    { name: "Africa", center: [20, 5] },
-    { name: "Asia", center: [90, 45] },
+    { name: "América do Norte", center: [-100, 47] },
+    { name: "América do Sul", center: [-58, -15] },
+    { name: "Europa", center: [15, 50] },
+    { name: "África", center: [20, 5] },
+    { name: "Ásia", center: [90, 45] },
     { name: "Oceania", center: [135, -25] },
   ] satisfies { name: string; center: LngLat }[]
 ).map(({ name, center }) => ({ text: name.toUpperCase(), vector: unitVector(center) }));

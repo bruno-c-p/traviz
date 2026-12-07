@@ -13,7 +13,8 @@ describe("share page meta", () => {
       sharePageMeta(share, request({ host: "traviz.app", "x-forwarded-proto": "https" })),
     ).toEqual({
       title: "1 país visitado · Traviz",
-      description: "Visitados: 1 · Quero ir: 1 · Sem interesse: 0. Faça seu próprio mapa no Traviz.",
+      description:
+        "Visitados: 1 · Quero ir: 1 · Sem interesse: 0. Faça seu próprio mapa no Traviz.",
       pageUrl: "https://traviz.app/share?id=abc_DEF-123",
       imageUrl: "https://traviz.app/share/image?id=abc_DEF-123",
     });

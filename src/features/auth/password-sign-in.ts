@@ -114,10 +114,7 @@ const CHALLENGED_SIGN_UP: FlowError = {
 
 const MESSAGES_BY_CODE = new Map([
   ["form_password_incorrect", WRONG_PASSWORD_ERROR],
-  [
-    "form_password_pwned",
-    "Essa senha apareceu em um vazamento de dados. Escolha outra senha.",
-  ],
+  ["form_password_pwned", "Essa senha apareceu em um vazamento de dados. Escolha outra senha."],
   [
     "form_password_length_too_short",
     `A senha precisa ter ${MIN_PASSWORD_LENGTH} caracteres ou mais.`,

@@ -158,7 +158,12 @@ describe("counts", () => {
     const options = continentOptions(rows, marks);
 
     expect(options.map((option) => option.label)).toEqual(["Todos os países", ...CONTINENT_ORDER]);
-    expect(options[0]).toEqual({ continent: null, label: "Todos os países", visited: 2, total: 250 });
+    expect(options[0]).toEqual({
+      continent: null,
+      label: "Todos os países",
+      visited: 2,
+      total: 250,
+    });
     expect(options.find((option) => option.continent === "Europa")).toMatchObject({
       visited: 1,
       total: 53,
