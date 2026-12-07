@@ -1,15 +1,16 @@
 # Traviz
 
-Mark the countries you've visited, want to visit, or aren't interested in, on an interactive globe. Your marks sync to your account, so they follow you across devices.
+Mark the countries you've visited, want to visit, or aren't interested in, on an interactive globe. Your marks sync to your account, so they follow you across devices. The interface is in Brazilian Portuguese.
 
-![Globe with visited, want-to-go, and not-interested countries](docs/screenshots/map.png)
+![Globe with visited, want-to-go and not-interested countries, and the visited count](docs/screenshots/map.png)
 
 ## Features
 
 - **Interactive globe.** Spin and zoom the globe, then click or tap a country to mark it. The globe keeps spinning until you interact with it.
-- **Plan a trip in Rota.** When `ROTA_URL` is set, a country marked Want to go shows a Plan a trip link that opens a new trip for that country in Rota, the trip budget app.
-- **Three states per country.** Visited, Want to go, and Not interested. Select the active state again, or use the clear button, to remove a mark.
+- **Plan a trip in Rota.** When `ROTA_URL` is set, a country marked Quero ir shows a Planejar viagem button that opens a new trip for that country in [Rota](https://github.com/bruno-c-p/rota), the trip budget app.
+- **Three states per country.** Visitado, Quero ir and Sem interesse (visited, want to go, not interested). Select the active state again, or use the clear button, to remove a mark.
 - **Searchable list.** Every country grouped by continent, with search and filters by state. Territories are labeled.
+- **Share.** The account menu saves a frozen copy of your marks and gives you a public link, `/share?id=`, with the counts, a preview globe and the list, plus a 1200×630 image for link previews and download.
 - **Stats.** Progress toward all 250 places, countries and territories, minus the ones marked not interested, with totals per state and a breakdown by continent.
 - **Landing page.** Signed-out visitors land on `/welcome`, where all 195 countries are listed and can be marked on the spot, without saving, before signing in. It is prerendered, and its script is a few kilobytes of hand-written TypeScript.
 - **Email and password sign-in.** One form signs you in or creates your account, with a code by email to confirm a new address or a new device.
@@ -28,8 +29,8 @@ Mark the countries you've visited, want to visit, or aren't interested in, on an
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/mark-country.png" alt="Marking France as visited from the globe" /></td>
-    <td width="50%"><img src="docs/screenshots/list.png" alt="Country list with search and state filters" /></td>
+    <td width="50%"><img src="docs/screenshots/mark-country.png" alt="Japan marked as Quero ir on the globe, with the Planejar viagem button" /></td>
+    <td width="50%"><img src="docs/screenshots/list.png" alt="Country list with search, state filters and progress by continent" /></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/screenshots/stats.png" alt="Stats page with totals and progress by continent" width="50%" /></td>
@@ -37,12 +38,12 @@ Mark the countries you've visited, want to visit, or aren't interested in, on an
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/mobile-sign-in.png" alt="Sign-in screen on a phone" width="220" />
+  <img src="docs/screenshots/mobile-welcome.png" alt="Landing page on a phone, with a sample globe to mark before signing in" width="220" />
   <img src="docs/screenshots/mobile-map.png" alt="Globe on a phone with the navigation bar" width="220" />
-  <img src="docs/screenshots/mobile-mark-country.png" alt="Marking a country from a bottom sheet on a phone" width="220" />
+  <img src="docs/screenshots/mobile-mark-country.png" alt="Marking Japan from the bottom sheet on a phone" width="220" />
 </p>
 
-Screenshots show a demo account with sample marks, captured from a local production build.
+Screenshots show a demo account with sample marks, captured from a local production build signed in with `TRAVIZ_FIXED_USER_ID`.
 
 ## Getting started
 
@@ -95,17 +96,17 @@ TURSO_DATABASE_URL=libsql://your-database.turso.io
 TURSO_AUTH_TOKEN=your_turso_auth_token
 ```
 
-| Variable                       | Purpose                                                                                                                                                    |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_CLERK_PUBLISHABLE_KEY` | Public Clerk key. The build puts it in the browser code, and the server reads it to verify sessions.                                                       |
-| `CLERK_SECRET_KEY`             | Secret Clerk key used on the server to verify sessions. Never expose it to the client.                                                                     |
-| `TURSO_DATABASE_URL`           | libSQL URL of the database that stores marks.                                                                                                              |
-| `TURSO_AUTH_TOKEN`             | Auth token for that database. Not needed for a `file:` URL.                                                                                                |
-| `CLERK_AUTHORIZED_PARTIES`     | Optional. Comma-separated origins, such as `https://traviz.example`, whose session tokens the server accepts.                                              |
-| `CLERK_JWT_KEY`                | Optional. The JWT public key from Clerk's API Keys page, so the server verifies sessions without asking Clerk.                                             |
-| `ROTA_URL`                     | Optional. The address of Rota, such as `https://rota.example`. When set, a country marked Want to go shows a Plan a trip link that opens a new trip there. |
-| `TRAVIZ_FIXED_USER_ID`         | Local runs only: signs every request in as this user without Clerk. Refused unless the database URL is `file:`.                                            |
-| `TRAVIZ_ADAPTER`               | Build time only: `node` builds a standalone Node server into `dist` instead of the Vercel output.                                                          |
+| Variable                       | Purpose                                                                                                                                                        |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_CLERK_PUBLISHABLE_KEY` | Public Clerk key. The build puts it in the browser code, and the server reads it to verify sessions.                                                           |
+| `CLERK_SECRET_KEY`             | Secret Clerk key used on the server to verify sessions. Never expose it to the client.                                                                         |
+| `TURSO_DATABASE_URL`           | libSQL URL of the database that stores marks.                                                                                                                  |
+| `TURSO_AUTH_TOKEN`             | Auth token for that database. Not needed for a `file:` URL.                                                                                                    |
+| `CLERK_AUTHORIZED_PARTIES`     | Optional. Comma-separated origins, such as `https://traviz.example`, whose session tokens the server accepts.                                                  |
+| `CLERK_JWT_KEY`                | Optional. The JWT public key from Clerk's API Keys page, so the server verifies sessions without asking Clerk.                                                 |
+| `ROTA_URL`                     | Optional. The address of Rota, such as `https://rota.example`. When set, a country marked Quero ir shows a Planejar viagem button that opens a new trip there. |
+| `TRAVIZ_FIXED_USER_ID`         | Local runs only: signs every request in as this user without Clerk. Refused unless the database URL is `file:`.                                                |
+| `TRAVIZ_ADAPTER`               | Build time only: `node` builds a standalone Node server into `dist` instead of the Vercel output.                                                              |
 
 Both Clerk keys are on the API Keys page of your Clerk dashboard. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be set when the app is built, not only when it runs.
 
@@ -180,6 +181,8 @@ The globe draws the country outlines in `src/features/globe/country-topology.gen
     ├── features/landing/ The landing page's components, styles and client code
     ├── features/globe/  Canvas globe engine and its generated outlines, the globe view, and the selected-country store
     ├── features/marks/  Marks reducer, owner and store, the wire format, and the handlers and services that save and load marks
+    ├── features/plan-trip/ The Planejar viagem button and the /plan-trip redirect to Rota
+    ├── features/sharing/ Share snapshots: the account menu section, the public /share page and its image
     ├── features/stats/  The stats view and its model
     ├── features/theme/  Theme choice and the script that applies it before the first paint
     └── shared/          Store, icons, theme tokens, page head, server-only database and env code, and test helpers
@@ -191,7 +194,7 @@ The project is deployed on Vercel with the `@astrojs/vercel` adapter. `vercel.js
 
 - **Framework preset:** Astro. **Build command:** `bun run build`. **Install command:** `bun install --frozen-lockfile`. **Output directory:** leave empty. The adapter writes `.vercel/output` itself.
 - **Node.js version:** 24.x. `engines.node` in `package.json` asks for it, and the server function runs on the Node version of the build.
-- **Environment variables**, for Production and Preview: `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be available to the build. Never set `TRAVIZ_FIXED_USER_ID` or `TRAVIZ_ADAPTER` there. `CLERK_AUTHORIZED_PARTIES` is optional and unset by default: set it to the site's origins to make the server refuse a Clerk session token that was issued for another origin. `ROTA_URL` is optional: set it to Rota's address to show the Plan a trip link. `CLERK_JWT_KEY` is optional too, and recommended: without it, each server instance fetches Clerk's signing keys before it answers its first signed-in request, and again whenever its copy is more than 5 minutes old.
+- **Environment variables**, for Production and Preview: `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be available to the build. Never set `TRAVIZ_FIXED_USER_ID` or `TRAVIZ_ADAPTER` there. `CLERK_AUTHORIZED_PARTIES` is optional and unset by default: set it to the site's origins to make the server refuse a Clerk session token that was issued for another origin. `ROTA_URL` is optional: set it to Rota's address to show the Planejar viagem button. `CLERK_JWT_KEY` is optional too, and recommended: without it, each server instance fetches Clerk's signing keys before it answers its first signed-in request, and again whenever its copy is more than 5 minutes old.
 - Add your production domain to the Clerk instance in the Clerk dashboard.
 
 One Node function renders every page, fragment and API route, and streams its response. `/welcome`, the files in `public/` and the hashed files under `/_astro` are static and never reach the function.
