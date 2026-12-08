@@ -368,7 +368,7 @@ export class BrowserPage {
 
     const redirectsBefore = this.counters.documentRedirects;
 
-    const selector = JSON.stringify(`nav[aria-label="Main"]:not(header nav) a[href="${path}"]`);
+    const selector = JSON.stringify(`nav[aria-label="Principal"]:not(header nav) a[href="${path}"]`);
 
     if (!(await this.evaluate(`document.querySelector(${selector}) !== null`, z.boolean())))
       throw new Error(`${fromUrl} has no tab bar link to ${path}.`);
