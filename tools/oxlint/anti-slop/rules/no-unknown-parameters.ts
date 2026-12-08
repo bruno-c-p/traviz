@@ -38,7 +38,6 @@ function isRejectionHandler(owner: ParameterOwner): boolean {
   );
 }
 
-/** Disallow unknown inputs except explicitly named error-cause enrichment. */
 export const noUnknownParametersRule = defineRule({
   meta: {
     type: "problem",
