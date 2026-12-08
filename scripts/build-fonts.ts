@@ -15,11 +15,30 @@ const LATIN_1_LETTERS = { first: 0xc0, last: 0xff };
 const PORTUGUESE_TEXT_CHARACTERS = "ÀÁÂÃÅÇÉÊÍÓÔÕÚàáâãçéêíóôõúü±·–—‘’“”…≥";
 
 function rangesOf(characters: string): CodePointRange[] {
-  return Array.from(characters, (character) => {
-    const codePoint = character.codePointAt(0) ?? 0;
+  const codePoints = [
+    ...new Set(Array.from(characters, (character) => character.codePointAt(0) ?? 0)),
+  ].toSorted((first, second) => first - second);
 
-    return { first: codePoint, last: codePoint };
-  });
+  return codePoints.reduce<CodePointRange[]>((ranges, codePoint) => {
+    const previous = ranges.at(-1);
+
+    if (previous !== undefined && previous.last + 1 === codePoint) {
+      return [...ranges.slice(0, -1), { first: previous.first, last: codePoint }];
+    }
+
+    return [...ranges, { first: codePoint, last: codePoint }];
+  }, []);
+}
+
+function formatCss(relativePath: string, css: string): Buffer {
+  const formatter = Bun.spawnSync(
+    [path.join(repoRoot, "node_modules/.bin/oxfmt"), `--stdin-filepath=${relativePath}`],
+    { cwd: repoRoot, stdin: Buffer.from(css) },
+  );
+
+  if (formatter.exitCode !== 0) throw new Error(`oxfmt failed: ${formatter.stderr.toString()}`);
+
+  return formatter.stdout;
 }
 
 function hex(codePoint: number): string {
@@ -98,7 +117,7 @@ async function webFontOutputs({ family, sourcePath, fileName, cssFileName, range
     },
     {
       relativePath: `src/shared/styles/${cssFileName}`,
-      content: Buffer.from(css),
+      content: formatCss(`src/shared/styles/${cssFileName}`, css),
       summary: unicodeRange,
     },
   ];
