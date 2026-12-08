@@ -58,7 +58,7 @@ export function createGlobe(
   const canvas = document.createElement("canvas");
   const context = context2d(canvas);
 
-  const fontFamily = getComputedStyle(container).fontFamily;
+  let fontFamily = getComputedStyle(container).fontFamily;
   const listeners = new AbortController();
   const interactionListeners = new Set<() => void>();
   const countryClickListeners = new Set<(code: string) => void>();
@@ -375,6 +375,15 @@ export function createGlobe(
     "loadingdone",
     () => {
       labelLayouts.clear();
+      scheduleDraw();
+    },
+    { signal: listeners.signal },
+  );
+
+  document.fonts.addEventListener(
+    "loadingdone",
+    () => {
+      fontFamily = getComputedStyle(container).fontFamily;
       scheduleDraw();
     },
     { signal: listeners.signal },

@@ -1,5 +1,4 @@
 ---
-import sansFontUrl from "@/shared/styles/instrument-sans-subset.woff2?url";
 import LandingContinents from "@/features/landing/landing-continents.astro";
 import LandingFinale from "@/features/landing/landing-finale.astro";
 import LandingHeader from "@/features/landing/landing-header.astro";
@@ -13,6 +12,7 @@ import { homePath } from "@/paths";
 import GlobeEngineScript from "@/features/globe/globe-engine-script.astro";
 import LazyScript from "@/features/globe/lazy-script.astro";
 import PageHead from "@/shared/page-head.astro";
+import { WEB_FONTS_AFTER_LOAD_SCRIPT } from "@/shared/web-fonts";
 
 export const prerender = true;
 
@@ -32,7 +32,6 @@ const description =
   <head>
     <LazyScript name="globe-engine" loadsNow={true}><GlobeEngineScript /></LazyScript>
     <PageHead title={title} />
-    <link rel="preload" href={sansFontUrl} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -42,6 +41,7 @@ const description =
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <script is:inline set:html={themeScript} />
+    <script is:inline set:html={WEB_FONTS_AFTER_LOAD_SCRIPT} />
     <script is:inline set:html={hintScript} />
   </head>
   <body class="bg-canvas-soft font-sans text-ink">

@@ -1,5 +1,4 @@
 ---
-import sansFontUrl from "@/shared/styles/instrument-sans-subset.woff2?url";
 import LandingHeader from "@/features/landing/landing-header.astro";
 import ShareHero from "@/features/sharing/share-hero.astro";
 import ShareList from "@/features/sharing/share-list.astro";
@@ -10,6 +9,7 @@ import { THEME_SCRIPT } from "@/features/theme/core";
 import GlobeEngineScript from "@/features/globe/globe-engine-script.astro";
 import LazyScript from "@/features/globe/lazy-script.astro";
 import PageHead from "@/shared/page-head.astro";
+import { WEB_FONTS_AFTER_LOAD_SCRIPT } from "@/shared/web-fonts";
 
 const share = await loadShare(Astro.url.searchParams.get("id"));
 
@@ -25,7 +25,6 @@ const { title, description, pageUrl, imageUrl } = sharePageMeta(share, Astro.req
   <head>
     <LazyScript name="globe-engine" loadsNow={true}><GlobeEngineScript /></LazyScript>
     <PageHead title={title} isInstallable={false} />
-    <link rel="preload" href={sansFontUrl} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     {share === null && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={title} />
@@ -49,6 +48,7 @@ const { title, description, pageUrl, imageUrl } = sharePageMeta(share, Astro.req
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <script is:inline set:html={THEME_SCRIPT} />
+    <script is:inline set:html={WEB_FONTS_AFTER_LOAD_SCRIPT} />
   </head>
   <body class="bg-canvas-soft font-sans text-ink">
     <div class="relative [--gutter:clamp(1rem,0.4rem+2.2vw,2.5rem)]">

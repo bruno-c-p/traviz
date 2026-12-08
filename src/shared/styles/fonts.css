@@ -11,6 +11,11 @@
 }
 
 :root {
+  --font-instrument-sans: "Instrument Sans Fallback";
+  --font-geist-mono: ui-monospace;
+}
+
+:root[data-web-fonts] {
   --font-instrument-sans: "Instrument Sans Variable", "Instrument Sans Fallback";
   --font-geist-mono: "Geist Mono Variable";
 }
