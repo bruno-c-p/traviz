@@ -4,6 +4,7 @@ import { runOnce } from "@/features/globe/run-once";
 describe("runOnce", () => {
   test("runs the work on the first call only", () => {
     let runs = 0;
+
     const trigger = runOnce(() => {
       runs += 1;
     });

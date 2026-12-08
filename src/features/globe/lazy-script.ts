@@ -2,10 +2,14 @@ function lazyScriptTemplate(root: ParentNode, name: string): HTMLTemplateElement
   return root.querySelector<HTMLTemplateElement>(`template[data-lazy-script="${name}"]`);
 }
 
-type DataSaverNavigator = { connection?: { saveData?: boolean } };
+declare global {
+  interface Navigator {
+    readonly connection?: { readonly saveData?: boolean };
+  }
+}
 
 function prefersSavingData(): boolean {
-  return (navigator as DataSaverNavigator).connection?.saveData === true;
+  return navigator.connection?.saveData === true;
 }
 
 export function preloadLazyScript(root: ParentNode, name: string) {

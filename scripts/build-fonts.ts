@@ -19,15 +19,16 @@ function rangesOf(characters: string): CodePointRange[] {
     ...new Set(Array.from(characters, (character) => character.codePointAt(0) ?? 0)),
   ].toSorted((first, second) => first - second);
 
-  return codePoints.reduce<CodePointRange[]>((ranges, codePoint) => {
+  const ranges: CodePointRange[] = [];
+
+  for (const codePoint of codePoints) {
     const previous = ranges.at(-1);
 
-    if (previous !== undefined && previous.last + 1 === codePoint) {
-      return [...ranges.slice(0, -1), { first: previous.first, last: codePoint }];
-    }
+    if (previous !== undefined && previous.last + 1 === codePoint) previous.last = codePoint;
+    else ranges.push({ first: codePoint, last: codePoint });
+  }
 
-    return [...ranges, { first: codePoint, last: codePoint }];
-  }, []);
+  return ranges;
 }
 
 function formatCss(relativePath: string, css: string): Buffer {

@@ -5,24 +5,24 @@
   },
   "routes": {
     "/": {
-      "firstLoadGzipBytes": 70161,
-      "lazyGzipBytes": 0,
-      "htmlGzipBytes": 31429
+      "firstLoadGzipBytes": 47831,
+      "lazyGzipBytes": 35626,
+      "htmlGzipBytes": 31307
     },
     "/list": {
-      "firstLoadGzipBytes": 13844,
+      "firstLoadGzipBytes": 13879,
       "lazyGzipBytes": 0,
-      "htmlGzipBytes": 31378
+      "htmlGzipBytes": 31232
     },
     "/stats": {
-      "firstLoadGzipBytes": 13844,
+      "firstLoadGzipBytes": 13879,
       "lazyGzipBytes": 0,
-      "htmlGzipBytes": 28175
+      "htmlGzipBytes": 28032
     },
     "/fragments/globe": {
       "firstLoadGzipBytes": 0,
-      "lazyGzipBytes": 56317,
-      "htmlGzipBytes": 5810
+      "lazyGzipBytes": 69578,
+      "htmlGzipBytes": 5811
     },
     "/fragments/list": {
       "firstLoadGzipBytes": 0,
@@ -40,24 +40,24 @@
       "htmlGzipBytes": 10190
     },
     "/welcome": {
-      "firstLoadGzipBytes": 4596,
-      "lazyGzipBytes": 55984,
-      "htmlGzipBytes": 16558
+      "firstLoadGzipBytes": 37734,
+      "lazyGzipBytes": 35626,
+      "htmlGzipBytes": 16584
     },
     "/sign-in": {
       "firstLoadGzipBytes": 3977,
       "lazyGzipBytes": 0,
-      "htmlGzipBytes": 9657
+      "htmlGzipBytes": 9541
     },
     "/share": {
-      "firstLoadGzipBytes": 1800,
-      "lazyGzipBytes": 55984,
-      "htmlGzipBytes": 7446
+      "firstLoadGzipBytes": 34937,
+      "lazyGzipBytes": 35626,
+      "htmlGzipBytes": 7400
     },
     "/404": {
       "firstLoadGzipBytes": 199,
       "lazyGzipBytes": 0,
-      "htmlGzipBytes": 7767
+      "htmlGzipBytes": 7655
     }
   }
 }
