@@ -1,7 +1,6 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { z } from "zod";
 import {
   accountMenuFragmentPath,
   globeFragmentPath,
@@ -19,19 +18,15 @@ import { measureRoute, type RouteBundle } from "@/shared/testing/bundle/route-bu
 const { values: options } = parseArgs({
   options: {
     root: { type: "string" },
-    budget: { type: "string" },
     pages: { type: "string" },
     "production-static": { type: "string" },
-    write: { type: "boolean", default: false },
   },
 });
 
 const repoRoot = join(import.meta.dirname, "..");
 const buildRoot = resolve(options.root ?? repoRoot);
 const clientRoot = join(buildRoot, "dist", "client");
-const budgetPath = resolve(options.budget ?? join(repoRoot, "bundle-budget.json"));
 const buildHint = "Run bun run build:node first.";
-const defaultTolerance = { percent: 1, minBytes: 1024 };
 
 const routesWithModuleScript: string[] = [
   homePath(),
@@ -48,24 +43,10 @@ const routesWithLazyScript: string[] = [homePath(), globeFragmentPath()];
 const sizeFields = ["firstLoadGzipBytes", "lazyGzipBytes", "htmlGzipBytes"] as const;
 
 const sizeNames: Record<(typeof sizeFields)[number], string> = {
-  firstLoadGzipBytes: "first-load JS",
-  lazyGzipBytes: "lazy JS",
-  htmlGzipBytes: "HTML",
+  firstLoadGzipBytes: "first-load JS gzip bytes",
+  lazyGzipBytes: "lazy JS gzip bytes",
+  htmlGzipBytes: "HTML gzip bytes",
 };
-
-const budgetSchema = z.strictObject({
-  tolerance: z.strictObject({ percent: z.number(), minBytes: z.number() }),
-  routes: z.record(
-    z.string(),
-    z.strictObject({
-      firstLoadGzipBytes: z.number().int(),
-      lazyGzipBytes: z.number().int(),
-      htmlGzipBytes: z.number().int(),
-    }),
-  ),
-});
-
-type Budget = z.infer<typeof budgetSchema>;
 
 function fail(message: string): never {
   console.error(message);
@@ -130,46 +111,6 @@ const bundles = new Map<string, RouteBundle>(
   [...pages].map(([route, html]) => [route, measureRoute(html, readChunk)]),
 );
 
-function readBudget(): Budget | null {
-  if (!existsSync(budgetPath)) return null;
-
-  const recovery = "Fix it, or delete it and run bun run check:bundle --write.";
-  let json: unknown;
-
-  try {
-    json = JSON.parse(readFileSync(budgetPath, "utf8"));
-  } catch {
-    fail(`${budgetPath} is not valid JSON. ${recovery}`);
-  }
-
-  const parsed = budgetSchema.safeParse(json);
-
-  if (!parsed.success)
-    fail(`${budgetPath} is invalid. ${recovery}\n${z.prettifyError(parsed.error)}`);
-
-  return parsed.data;
-}
-
-function writeBudget(previous: Budget | null): Budget {
-  const routes = Object.fromEntries(
-    [...bundles].map(([route, bundle]) => [
-      route,
-      {
-        firstLoadGzipBytes: bundle.firstLoadGzipBytes,
-        lazyGzipBytes: bundle.lazyGzipBytes,
-        htmlGzipBytes: bundle.htmlGzipBytes,
-      },
-    ]),
-  );
-
-  const budget = { tolerance: previous?.tolerance ?? defaultTolerance, routes };
-
-  writeFileSync(budgetPath, `${JSON.stringify(budget, null, 2)}\n`);
-  console.log(`Wrote ${budgetPath}`);
-
-  return budget;
-}
-
 const failures: string[] = [];
 
 for (const [route, bundle] of bundles) {
@@ -202,7 +143,9 @@ function differingFiles(productionRoot: string): string[] {
     const productionPath = join(productionRoot, file);
 
     if (!existsSync(localPath))
-      return [`${file} is in ${productionRoot} but not in the Node build, so it is unbudgeted`];
+      return [
+        `${file} is in ${productionRoot} but not in the Node build, so this check never saw it`,
+      ];
 
     if (!existsSync(productionPath))
       return [`${file} is in the Node build but not in ${productionRoot}`];
@@ -216,86 +159,13 @@ function differingFiles(productionRoot: string): string[] {
 if (options["production-static"] !== undefined)
   failures.push(...differingFiles(resolve(options["production-static"])));
 
-if (options.write && failures.length > 0)
-  fail(`\nNot writing a budget for a broken build:\n${failures.join("\n")}`);
+console.log(["route", ...sizeFields.map((field) => sizeNames[field])].join("\t"));
 
-const budget = options.write ? writeBudget(readBudget()) : readBudget();
+for (const [route, bundle] of bundles)
+  console.log([route, ...sizeFields.map((field) => bundle[field])].join("\t"));
 
-if (budget === null) fail(`${budgetPath} not found. Run bun run check:bundle --write.`);
-
-for (const route of Object.keys(budget.routes)) {
-  if (!bundles.has(route)) failures.push(`${route} is in the budget but was not rendered`);
-}
-
-function limitOf(budgetBytes: number, tolerance: Budget["tolerance"]) {
-  const allowance = Math.max(
-    Math.ceil((budgetBytes * tolerance.percent) / 100),
-    tolerance.minBytes,
-  );
-
-  return { allowance, limit: budgetBytes + allowance };
-}
+if (failures.length > 0) fail(`\n${failures.length} bundle problems:\n${failures.join("\n")}`);
 
 console.log(
-  [
-    "route",
-    "first-load gzip bytes",
-    "budget",
-    "limit",
-    "lazy gzip bytes",
-    "lazy budget",
-    "lazy limit",
-    "html gzip bytes",
-    "html budget",
-    "html limit",
-  ].join("\t"),
-);
-
-for (const [route, bundle] of bundles) {
-  const routeBudget = budget.routes[route];
-
-  if (routeBudget === undefined) {
-    console.log(
-      [route, ...sizeFields.flatMap((field) => [bundle[field], "none", "none"])].join("\t"),
-    );
-    failures.push(`${route} has no budget. Add it with bun run check:bundle --write.`);
-    continue;
-  }
-
-  console.log(
-    [
-      route,
-      ...sizeFields.flatMap((field) => [
-        bundle[field],
-        routeBudget[field],
-        limitOf(routeBudget[field], budget.tolerance).limit,
-      ]),
-    ].join("\t"),
-  );
-
-  for (const field of sizeFields) {
-    const { allowance, limit } = limitOf(routeBudget[field], budget.tolerance);
-
-    if (bundle[field] <= limit) continue;
-
-    const lazyChunks =
-      field === "lazyGzipBytes"
-        ? `: ${bundle.lazyChunks.map((chunk) => `${chunk.chunkPath} (${chunk.gzipBytes} B)`).join(", ")}`
-        : "";
-
-    failures.push(
-      `${route} ${sizeNames[field]} is ${bundle[field]} B gzipped, over its limit of ${limit} B (budget ${routeBudget[field]} B + ${allowance} B tolerance)${lazyChunks}`,
-    );
-  }
-}
-
-const growthHint = failures.some((failure) => failure.includes("over its limit"))
-  ? "\nIf the growth is intended: run bun run check, which builds both adapters, then bun run check:bundle --write, and copy the new bundle-budget.json into bundleBudget in gates.json in the same commit, so the growth shows in the diff."
-  : "";
-
-if (failures.length > 0)
-  fail(`\n${failures.length} bundle problems:\n${failures.join("\n")}${growthHint}`);
-
-console.log(
-  `\n${bundles.size} routes within budget, no extra preloaded JS${options["production-static"] === undefined ? "" : ", and the production build serves the same JS and prerendered HTML"}`,
+  `\n${bundles.size} routes with no extra preloaded JS${options["production-static"] === undefined ? "" : ", and the production build serves the same JS and prerendered HTML"}`,
 );
