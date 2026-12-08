@@ -10,6 +10,8 @@ import { getCookieSuffix } from "@clerk/shared/keys";
 import { signedInHintScript } from "@/features/auth/core";
 import { THEME_SCRIPT } from "@/features/theme/core";
 import { homePath } from "@/paths";
+import GlobeEngineScript from "@/features/globe/globe-engine-script.astro";
+import LazyScript from "@/features/globe/lazy-script.astro";
 import PageHead from "@/shared/page-head.astro";
 
 export const prerender = true;
@@ -28,6 +30,7 @@ const description =
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <LazyScript name="globe-engine" loadsNow={true}><GlobeEngineScript /></LazyScript>
     <PageHead title={title} />
     <link rel="preload" href={sansFontUrl} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />

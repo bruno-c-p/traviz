@@ -46,7 +46,8 @@ const webFonts: WebFont[] = [
   {
     family: "Geist Mono Variable",
     sourcePath: fileURLToPath(
-      import.meta.resolve("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"),
+      import.meta
+        .resolve("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"),
     ),
     fileName: "geist-mono-subset.woff2",
     cssFileName: "geist-mono.generated.css",
@@ -55,9 +56,8 @@ const webFonts: WebFont[] = [
   {
     family: "Instrument Sans Variable",
     sourcePath: fileURLToPath(
-      import.meta.resolve(
-        "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
-      ),
+      import.meta
+        .resolve("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"),
     ),
     fileName: "instrument-sans-subset.woff2",
     cssFileName: "instrument-sans.generated.css",

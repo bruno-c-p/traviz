@@ -8,7 +8,7 @@ const source = /<script\b[^>]*\ssrc="([^"]+)"/.exec(html)?.[1];
 
 {
   source !== undefined && loadsNow && (
-    <script is:inline type="module" async src={source} data-lazy-script={name} />
+    <script is:inline type="module" async fetchpriority="high" src={source} data-lazy-script={name} />
   )
 }
 {source !== undefined && !loadsNow && <template data-lazy-script={name} data-src={source} />}

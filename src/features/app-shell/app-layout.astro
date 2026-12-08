@@ -18,6 +18,7 @@ const { view, marks } = Astro.props;
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <slot name="head" />
     <PageHead title="traviz" />
     <script is:inline set:html={THEME_SCRIPT} />
     <script is:inline set:html={EARLY_TAPS_SCRIPT} />

@@ -27,3 +27,16 @@ export function activateLazyScript(root: ParentNode, name: string) {
   script.dataset.lazyScript = name;
   template.replaceWith(script);
 }
+
+export const GLOBE_ENGINE_SCRIPT_NAME = "globe-engine";
+
+export function whenLazyScriptRuns(root: ParentNode, name: string): Promise<boolean> {
+  const script = root.querySelector<HTMLScriptElement>(`script[data-lazy-script="${name}"]`);
+
+  if (script === null) return Promise.resolve(false);
+
+  return new Promise((resolve) => {
+    script.addEventListener("load", () => resolve(true), { once: true });
+    script.addEventListener("error", () => resolve(false), { once: true });
+  });
+}

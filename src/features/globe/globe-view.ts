@@ -6,15 +6,17 @@ import type { GlobeCountry } from "@/features/globe/globe-countries";
 import { GLOBE_ENGINE_EVENT } from "@/features/globe/globe-engine-contract";
 import type { GlobeEngine, RunningGlobe } from "@/features/globe/globe-engine-contract";
 import type { GlobeStores } from "@/features/globe/globe-stores";
-import { activateLazyScript, preloadLazyScript } from "@/features/globe/lazy-script";
+import {
+  GLOBE_ENGINE_SCRIPT_NAME,
+  activateLazyScript,
+  preloadLazyScript,
+} from "@/features/globe/lazy-script";
 import { createSelectionStore } from "@/features/globe/selected-country";
 import { mountMarkControls } from "@/features/marks";
 import type { Marks, MarksStore } from "@/features/marks";
 import { renderProgressCards } from "@/features/stats";
 import type { MountedView } from "@/shared/view";
 import { setText } from "@/shared/set-text";
-
-const ENGINE_SCRIPT_NAME = "globe-engine";
 
 type CountryPanel = {
   readonly name: HTMLElement | null;
@@ -130,7 +132,7 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     }
 
     document.addEventListener(GLOBE_ENGINE_EVENT, startEngineWhenShown, { once: true });
-    activateLazyScript(host, ENGINE_SCRIPT_NAME);
+    activateLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
   };
 
   for (const search of host.querySelectorAll<HTMLElement>("[data-country-search]")) {
@@ -138,7 +140,7 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   }
 
   moveSearchToTopBar(host);
-  preloadLazyScript(host, ENGINE_SCRIPT_NAME);
+  preloadLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
 
   if (sheetWrapper !== null) document.body.append(sheetWrapper);
 

@@ -7,6 +7,8 @@ import ShareMissing from "@/features/sharing/share-missing.astro";
 import "@/features/sharing/share.css";
 import { loadShare, shareCacheControl, sharePageMeta } from "@/features/sharing/server";
 import { THEME_SCRIPT } from "@/features/theme/core";
+import GlobeEngineScript from "@/features/globe/globe-engine-script.astro";
+import LazyScript from "@/features/globe/lazy-script.astro";
 import PageHead from "@/shared/page-head.astro";
 
 const share = await loadShare(Astro.url.searchParams.get("id"));
@@ -21,6 +23,7 @@ const { title, description, pageUrl, imageUrl } = sharePageMeta(share, Astro.req
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <LazyScript name="globe-engine" loadsNow={true}><GlobeEngineScript /></LazyScript>
     <PageHead title={title} isInstallable={false} />
     <link rel="preload" href={sansFontUrl} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />

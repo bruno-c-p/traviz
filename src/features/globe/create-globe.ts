@@ -52,8 +52,8 @@ export function createGlobe(
   topology: PackedTopology,
   { camera: initialCamera, prefersReducedMotion, isInteractive = true }: GlobeOptions,
 ) {
-  const scene = buildScene(topology);
-  const markers = buildMarkers(scene);
+  let scene = buildScene(topology);
+  let markers = buildMarkers(scene);
   const labelLayouts: LabelLayouts = new Map();
   const canvas = document.createElement("canvas");
   const context = context2d(canvas);
@@ -424,6 +424,12 @@ export function createGlobe(
     setSelectedCode: (code: string | null) => {
       selectedCode = code;
       selectedOutline = countryOutline(scene, code);
+      scheduleDraw();
+    },
+    setTopology: (nextTopology: PackedTopology) => {
+      scene = buildScene(nextTopology);
+      markers = buildMarkers(scene);
+      selectedOutline = countryOutline(scene, selectedCode);
       scheduleDraw();
     },
     onUserInteraction: (listener: () => void) => {
