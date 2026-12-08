@@ -1,5 +1,4 @@
 ---
-import "@fontsource-variable/instrument-sans/wght.css";
 import "@/features/app-shell/app.css";
 import type { ViewName } from "@/features/app-shell/navigation";
 import TabBar from "@/features/app-shell/tab-bar.astro";
@@ -9,6 +8,7 @@ import MarksSnapshotScript from "@/features/marks/marks-snapshot.astro";
 import type { MarksSnapshot } from "@/features/marks";
 import { THEME_SCRIPT } from "@/features/theme/core";
 import PageHead from "@/shared/page-head.astro";
+import { WEB_FONTS_AFTER_LOAD_SCRIPT } from "@/shared/web-fonts";
 import appScript from "virtual:traviz-inline-script/app";
 
 type Props = { view: ViewName; marks: Promise<MarksSnapshot | null> };
@@ -17,10 +17,12 @@ const { view, marks } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-web-fonts={view === "globe" ? undefined : ""}>
   <head>
+    <slot name="head" />
     <PageHead title="traviz" />
     <script is:inline set:html={THEME_SCRIPT} />
+    {view === "globe" && <script is:inline set:html={WEB_FONTS_AFTER_LOAD_SCRIPT} />}
     <script is:inline set:html={EARLY_TAPS_SCRIPT} />
   </head>
   <body class="bg-canvas-soft font-sans text-ink">

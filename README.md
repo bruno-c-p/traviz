@@ -25,7 +25,7 @@ Live at **[traviz.brunocardozo.com.br](https://traviz.brunocardozo.com.br)**.
 - [Clerk](https://clerk.com) for email and password sign-in, through `@clerk/backend` on the server and clerk-js, loaded after the page, in the browser.
 - [Turso](https://turso.tech) (libSQL) for the marks.
 - A Canvas 2D globe drawn with `d3-geo`.
-- Bun for packages, scripts and tests, with [fast-check](https://fast-check.dev) property tests that pin past bug fixes. oxlint (with the project's own rules in `tools/oxlint`), oxfmt, fallow, `astro check` and a per-page bundle budget are the gates.
+- Bun for packages, scripts and tests, with [fast-check](https://fast-check.dev) property tests that pin past bug fixes. oxlint (with the project's own rules in `tools/oxlint`), oxfmt, fallow and `astro check` are the gates.
 
 ## Screenshots
 
@@ -154,7 +154,7 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run test`          | Run the bun tests under `src`                                                                                                                              |
 | `bun run test:rules`    | Run the lint rule tests in `tools/oxlint` with Node 24                                                                                                     |
 | `bun run check:gates`   | Check that the lint, fallow, type and bundle settings are no looser than `gates.json`                                                                      |
-| `bun run check:bundle`  | Check each page's JS, HTML and preloads in the last Node build against `bundle-budget.json`                                                                |
+| `bun run check:bundle`  | Report each page's JS and HTML size in the last Node build and fail on render-blocking or extra preloaded JS                                               |
 | `bun run fallow`        | Report dead code, duplication and complexity                                                                                                               |
 | `bun run check`         | Run CI's checks, except fallow, with both builds                                                                                                           |
 

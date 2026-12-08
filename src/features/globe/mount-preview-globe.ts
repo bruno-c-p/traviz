@@ -1,5 +1,5 @@
 import type { LngLat } from "@/features/globe/globe-camera";
-import { COUNTRY_TOPOLOGY } from "@/features/globe/country-topology.generated";
+import { LIGHT_COUNTRY_TOPOLOGY } from "@/features/globe/country-topology-light.generated";
 import { createGlobe } from "@/features/globe/create-globe";
 import { startPreviewGlobe } from "@/features/globe/preview-globe-driver";
 import { placeCenter } from "@/features/globe/globe-places";
@@ -13,7 +13,7 @@ export function mountPreviewGlobe(
 ) {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const globe = createGlobe(container, COUNTRY_TOPOLOGY, {
+  const globe = createGlobe(container, LIGHT_COUNTRY_TOPOLOGY, {
     camera: { center: initialCenter, zoom: 1 },
     prefersReducedMotion,
     isInteractive: false,

@@ -22,7 +22,13 @@ const { marks, isActive } = Astro.props;
     <div data-globe-host class="h-full w-full bg-land"></div>
     <ZoomControls class="fixed bottom-24 right-6 z-30 hidden md:flex" />
   </div>
-  <LazyScript name="globe-engine" loadsNow={isActive}><GlobeEngineScript /></LazyScript>
+  {
+    !isActive && (
+      <LazyScript name="globe-engine" loadsNow={false}>
+        <GlobeEngineScript />
+      </LazyScript>
+    )
+  }
 
   <div class="fixed inset-x-4 top-4 z-40 flex items-center gap-2.5 md:hidden">
     <CountrySearch class="min-w-0 flex-1" listboxId="globe-search-results-mobile" />

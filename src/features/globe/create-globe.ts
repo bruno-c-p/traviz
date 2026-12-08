@@ -52,13 +52,13 @@ export function createGlobe(
   topology: PackedTopology,
   { camera: initialCamera, prefersReducedMotion, isInteractive = true }: GlobeOptions,
 ) {
-  const scene = buildScene(topology);
-  const markers = buildMarkers(scene);
+  let scene = buildScene(topology);
+  let markers = buildMarkers(scene);
   const labelLayouts: LabelLayouts = new Map();
   const canvas = document.createElement("canvas");
   const context = context2d(canvas);
 
-  const fontFamily = getComputedStyle(container).fontFamily;
+  let fontFamily = getComputedStyle(container).fontFamily;
   const listeners = new AbortController();
   const interactionListeners = new Set<() => void>();
   const countryClickListeners = new Set<(code: string) => void>();
@@ -380,6 +380,15 @@ export function createGlobe(
     { signal: listeners.signal },
   );
 
+  document.fonts.addEventListener(
+    "loadingdone",
+    () => {
+      fontFamily = getComputedStyle(container).fontFamily;
+      scheduleDraw();
+    },
+    { signal: listeners.signal },
+  );
+
   const unsubscribeTheme = subscribeTheme(() => {
     palette = GLOBE_PALETTES[shownTheme()];
     scheduleDraw();
@@ -424,6 +433,12 @@ export function createGlobe(
     setSelectedCode: (code: string | null) => {
       selectedCode = code;
       selectedOutline = countryOutline(scene, code);
+      scheduleDraw();
+    },
+    setTopology: (nextTopology: PackedTopology) => {
+      scene = buildScene(nextTopology);
+      markers = buildMarkers(scene);
+      selectedOutline = countryOutline(scene, selectedCode);
       scheduleDraw();
     },
     onUserInteraction: (listener: () => void) => {

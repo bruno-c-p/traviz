@@ -5,27 +5,48 @@ import subsetFont from "subset-font";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const sourcePath = fileURLToPath(
-  import.meta.resolve("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"),
-);
+type CodePointRange = { first: number; last: number };
 
-const fontFileName = "geist-mono-subset.woff2";
-const fontRelativePath = `src/shared/styles/${fontFileName}`;
-const cssRelativePath = "src/shared/styles/geist-mono.generated.css";
-
-const FONT_FAMILY = "Geist Mono Variable";
 const MIN_WEIGHT = 400;
 const MAX_WEIGHT = 700;
 const PRINTABLE_ASCII = { first: 0x20, last: 0x7e };
 const MIDDLE_DOT = { first: 0xb7, last: 0xb7 };
 const LATIN_1_LETTERS = { first: 0xc0, last: 0xff };
-const CODE_POINT_RANGES = [PRINTABLE_ASCII, MIDDLE_DOT, LATIN_1_LETTERS];
+const PORTUGUESE_TEXT_CHARACTERS = "ÀÁÂÃÅÇÉÊÍÓÔÕÚàáâãçéêíóôõúü±·–—‘’“”…≥";
+
+function rangesOf(characters: string): CodePointRange[] {
+  const codePoints = [
+    ...new Set(Array.from(characters, (character) => character.codePointAt(0) ?? 0)),
+  ].toSorted((first, second) => first - second);
+
+  const ranges: CodePointRange[] = [];
+
+  for (const codePoint of codePoints) {
+    const previous = ranges.at(-1);
+
+    if (previous !== undefined && previous.last + 1 === codePoint) previous.last = codePoint;
+    else ranges.push({ first: codePoint, last: codePoint });
+  }
+
+  return ranges;
+}
+
+function formatCss(relativePath: string, css: string): Buffer {
+  const formatter = Bun.spawnSync(
+    [path.join(repoRoot, "node_modules/.bin/oxfmt"), `--stdin-filepath=${relativePath}`],
+    { cwd: repoRoot, stdin: Buffer.from(css) },
+  );
+
+  if (formatter.exitCode !== 0) throw new Error(`oxfmt failed: ${formatter.stderr.toString()}`);
+
+  return formatter.stdout;
+}
 
 function hex(codePoint: number): string {
   return codePoint.toString(16).toUpperCase().padStart(4, "0");
 }
 
-function charactersIn(ranges: readonly { first: number; last: number }[]): string {
+function charactersIn(ranges: readonly CodePointRange[]): string {
   return ranges
     .flatMap(({ first, last }) =>
       Array.from({ length: last - first + 1 }, (_, offset) => String.fromCodePoint(first + offset)),
@@ -33,26 +54,75 @@ function charactersIn(ranges: readonly { first: number; last: number }[]): strin
     .join("");
 }
 
-const subsetText = charactersIn(CODE_POINT_RANGES);
+type WebFont = {
+  family: string;
+  sourcePath: string;
+  fileName: string;
+  cssFileName: string;
+  ranges: readonly CodePointRange[];
+};
 
-const unicodeRange = CODE_POINT_RANGES.map(({ first, last }) =>
-  first === last ? `U+${hex(first)}` : `U+${hex(first)}-${hex(last)}`,
-).join(", ");
+const webFonts: WebFont[] = [
+  {
+    family: "Geist Mono Variable",
+    sourcePath: fileURLToPath(
+      import.meta
+        .resolve("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"),
+    ),
+    fileName: "geist-mono-subset.woff2",
+    cssFileName: "geist-mono.generated.css",
+    ranges: [PRINTABLE_ASCII, MIDDLE_DOT, LATIN_1_LETTERS],
+  },
+  {
+    family: "Instrument Sans Variable",
+    sourcePath: fileURLToPath(
+      import.meta
+        .resolve("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"),
+    ),
+    fileName: "instrument-sans-subset.woff2",
+    cssFileName: "instrument-sans.generated.css",
+    ranges: [PRINTABLE_ASCII, ...rangesOf(PORTUGUESE_TEXT_CHARACTERS)],
+  },
+];
 
-const font = await subsetFont(fs.readFileSync(sourcePath), subsetText, {
-  targetFormat: "woff2",
-  variationAxes: { wght: { min: MIN_WEIGHT, max: MAX_WEIGHT } },
-});
+function unicodeRangeOf(ranges: readonly CodePointRange[]): string {
+  return ranges
+    .map(({ first, last }) => (first === last ? `U+${hex(first)}` : `U+${hex(first)}-${hex(last)}`))
+    .join(", ");
+}
 
-const css = `@font-face {
-  font-family: "${FONT_FAMILY}";
+async function webFontOutputs({ family, sourcePath, fileName, cssFileName, ranges }: WebFont) {
+  const subsetText = charactersIn(ranges);
+  const unicodeRange = unicodeRangeOf(ranges);
+
+  const font = await subsetFont(fs.readFileSync(sourcePath), subsetText, {
+    targetFormat: "woff2",
+    variationAxes: { wght: { min: MIN_WEIGHT, max: MAX_WEIGHT } },
+  });
+
+  const css = `@font-face {
+  font-family: "${family}";
   font-style: normal;
   font-display: swap;
   font-weight: ${MIN_WEIGHT} ${MAX_WEIGHT};
-  src: url("./${fontFileName}") format("woff2-variations");
+  src: url("./${fileName}") format("woff2-variations");
   unicode-range: ${unicodeRange};
 }
 `;
+
+  return [
+    {
+      relativePath: `src/shared/styles/${fileName}`,
+      content: font,
+      summary: `${font.length} bytes, ${subsetText.length} characters, weights ${MIN_WEIGHT} to ${MAX_WEIGHT}`,
+    },
+    {
+      relativePath: `src/shared/styles/${cssFileName}`,
+      content: formatCss(`src/shared/styles/${cssFileName}`, css),
+      summary: unicodeRange,
+    },
+  ];
+}
 
 const shareSourcePath = fileURLToPath(
   import.meta
@@ -89,12 +159,7 @@ ${shareFonts.join("\n")}
 `;
 
 const outputs = [
-  {
-    relativePath: fontRelativePath,
-    content: font,
-    summary: `${font.length} bytes, ${subsetText.length} characters, weights ${MIN_WEIGHT} to ${MAX_WEIGHT}`,
-  },
-  { relativePath: cssRelativePath, content: Buffer.from(css), summary: unicodeRange },
+  ...(await Promise.all(webFonts.map(webFontOutputs))).flat(),
   {
     relativePath: shareFontsRelativePath,
     content: Buffer.from(shareFontsModule),

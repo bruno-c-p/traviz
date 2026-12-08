@@ -1,32 +1,27 @@
 import type { LngLat } from "@/features/globe/globe-camera";
+import type { GlobeEngine } from "@/features/globe/globe-engine-contract";
+import { GLOBE_ENGINE_SCRIPT_NAME, whenLazyScriptRuns } from "@/features/globe/lazy-script";
 import type { Marks } from "@/features/marks";
 
 type PreviewOptions = { initialCenter: LngLat; marks: () => Marks };
 
-type MountPreviewGlobe = typeof import("@/features/globe/mount-preview-globe").mountPreviewGlobe;
+async function registeredGlobeEngine(): Promise<GlobeEngine | undefined> {
+  if (window.travizGlobeEngine === undefined)
+    await whenLazyScriptRuns(document, GLOBE_ENGINE_SCRIPT_NAME);
 
-let mountPromise: Promise<MountPreviewGlobe | null> | null = null;
-
-function loadMountPreviewGlobe() {
-  mountPromise ??= import("@/features/globe/mount-preview-globe").then(
-    ({ mountPreviewGlobe }) => mountPreviewGlobe,
-    (cause: unknown) => {
-      console.error("The globe could not load.", cause);
-      mountPromise = null;
-
-      return null;
-    },
-  );
-
-  return mountPromise;
+  return window.travizGlobeEngine;
 }
 
 export async function loadPreviewGlobe(container: HTMLElement, options: PreviewOptions) {
-  const mountPreviewGlobe = await loadMountPreviewGlobe();
+  const engine = await registeredGlobeEngine();
 
-  if (!mountPreviewGlobe) return null;
+  if (engine === undefined) {
+    console.error("The globe could not load.");
 
-  return mountPreviewGlobe(container, {
+    return null;
+  }
+
+  return engine.preview(container, {
     initialCenter: options.initialCenter,
     marks: options.marks(),
   });

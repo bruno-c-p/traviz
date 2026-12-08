@@ -1,11 +1,14 @@
 ---
 import AppLayout from "@/features/app-shell/app-layout.astro";
+import GlobeEngineScript from "@/features/globe/globe-engine-script.astro";
 import GlobeView from "@/features/globe/globe-view.astro";
+import LazyScript from "@/features/globe/lazy-script.astro";
 import { loadUserMarks } from "@/features/marks/server";
 
 const marks = loadUserMarks(Astro.locals.userId);
 ---
 
 <AppLayout view="globe" marks={marks}>
+  <LazyScript slot="head" name="globe-engine" loadsNow={true}><GlobeEngineScript /></LazyScript>
   <GlobeView slot="globe" marks={marks} isActive={true} />
 </AppLayout>

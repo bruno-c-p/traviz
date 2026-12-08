@@ -1,8 +1,8 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { geoCentroid, geoDistance } from "d3-geo";
-import type { FeatureCollection } from "geojson";
+import { geoArea, geoCentroid, geoDistance } from "d3-geo";
+import type { FeatureCollection, Geometry, Position } from "geojson";
 import { feature, mergeArcs } from "topojson-client";
 import { topology } from "topojson-server";
 import { presimplify, quantile, simplify } from "topojson-simplify";
@@ -20,6 +20,7 @@ import type { PackedTopology } from "@/features/globe/core";
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const countriesRelativePath = "src/features/countries/countries.generated.ts";
 const topologyRelativePath = "src/features/globe/country-topology.generated.ts";
+const lightTopologyRelativePath = "src/features/globe/country-topology-light.generated.ts";
 const placesRelativePath = "src/features/globe/globe-places.generated.ts";
 const atlasPath = fileURLToPath(import.meta.resolve("world-atlas/countries-50m.json"));
 
@@ -28,8 +29,25 @@ const EXPECTED_SOVEREIGN_COUNT = 195;
 const LABEL_MIN_TERRITORY_AREA = 100000;
 const FALLBACK_FLAG = "🏳️";
 
-const KEPT_POINT_SHARE = 0.15;
-const TOPOLOGY_QUANTIZATION = 1e4;
+type TopologyDetail = {
+  keptPointShare: number;
+  quantization: number;
+  minIslandSteradians: number;
+};
+
+const SQUARE_KM_PER_STERADIAN = 6371 ** 2;
+
+const DETAILED_TOPOLOGY: TopologyDetail = {
+  keptPointShare: 0.15,
+  quantization: 1e4,
+  minIslandSteradians: 0,
+};
+
+const LIGHT_TOPOLOGY: TopologyDetail = {
+  keptPointShare: 0.03,
+  quantization: 5e3,
+  minIslandSteradians: 40 / SQUARE_KM_PER_STERADIAN,
+};
 
 const CODES_BY_ATLAS_NAME = new Map([
   ["Kosovo", ["UNK"]],
@@ -220,7 +238,30 @@ function groupPolygonsByCode(): Map<string | undefined, ArcIndexes[][]> {
   return groups;
 }
 
-function buildCountryTopology(): PackedTopology {
+function polygonArea(rings: Position[][]): number {
+  return geoArea({ type: "Polygon", coordinates: rings });
+}
+
+function withoutSmallIslands(geometry: Geometry, minSteradians: number): Geometry {
+  if (geometry.type !== "MultiPolygon" || minSteradians === 0) return geometry;
+
+  const largestArea = Math.max(...geometry.coordinates.map(polygonArea));
+
+  return {
+    ...geometry,
+    coordinates: geometry.coordinates.filter((rings) => {
+      const area = polygonArea(rings);
+
+      return area >= minSteradians || area === largestArea;
+    }),
+  };
+}
+
+function buildCountryTopology({
+  keptPointShare,
+  quantization,
+  minIslandSteradians,
+}: TopologyDetail): PackedTopology {
   const geometries = [...groupPolygonsByCode()]
     .sort(([first], [second]) => (first ?? "").localeCompare(second ?? ""))
     .map(([code, polygons]) => ({
@@ -239,7 +280,7 @@ function buildCountryTopology(): PackedTopology {
   };
 
   const presimplified = presimplify(merged);
-  const simplified = simplify(presimplified, quantile(presimplified, KEPT_POINT_SHARE));
+  const simplified = simplify(presimplified, quantile(presimplified, keptPointShare));
   const { features } = feature(simplified, simplified.objects.countries);
 
   const countryCollection: FeatureCollection = {
@@ -248,11 +289,11 @@ function buildCountryTopology(): PackedTopology {
       type: "Feature",
       id,
       properties: null,
-      geometry,
+      geometry: withoutSmallIslands(geometry, minIslandSteradians),
     })),
   };
 
-  const quantized = topology({ countries: countryCollection }, TOPOLOGY_QUANTIZATION);
+  const quantized = topology({ countries: countryCollection }, quantization);
   const outlines = quantized.objects.countries;
 
   if (outlines?.type !== "GeometryCollection" || !quantized.transform) {
@@ -321,8 +362,13 @@ const outputs = [
   },
   {
     relativePath: topologyRelativePath,
-    source: `import type { PackedTopology } from "@/features/globe/core";\n\nexport const COUNTRY_TOPOLOGY: PackedTopology = ${JSON.stringify(buildCountryTopology())};\n`,
-    summary: "the country outlines",
+    source: `import type { PackedTopology } from "@/features/globe/core";\n\nexport const COUNTRY_TOPOLOGY: PackedTopology = ${JSON.stringify(buildCountryTopology(DETAILED_TOPOLOGY))};\n`,
+    summary: "the detailed country outlines",
+  },
+  {
+    relativePath: lightTopologyRelativePath,
+    source: `import type { PackedTopology } from "@/features/globe/core";\n\nexport const LIGHT_COUNTRY_TOPOLOGY: PackedTopology = ${JSON.stringify(buildCountryTopology(LIGHT_TOPOLOGY))};\n`,
+    summary: "the light country outlines the globe draws first",
   },
   {
     relativePath: placesRelativePath,

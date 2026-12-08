@@ -1,17 +1,18 @@
 ---
-import sansFontUrl from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import LandingContinents from "@/features/landing/landing-continents.astro";
 import LandingFinale from "@/features/landing/landing-finale.astro";
 import LandingHeader from "@/features/landing/landing-header.astro";
 import LandingHero from "@/features/landing/landing-hero.astro";
 import LandingViews from "@/features/landing/landing-views.astro";
-import "@fontsource-variable/instrument-sans/wght.css";
 import "@/features/landing/landing.css";
 import { getCookieSuffix } from "@clerk/shared/keys";
 import { signedInHintScript } from "@/features/auth/core";
 import { THEME_SCRIPT } from "@/features/theme/core";
 import { homePath } from "@/paths";
+import GlobeEngineScript from "@/features/globe/globe-engine-script.astro";
+import LazyScript from "@/features/globe/lazy-script.astro";
 import PageHead from "@/shared/page-head.astro";
+import { WEB_FONTS_AFTER_LOAD_SCRIPT } from "@/shared/web-fonts";
 
 export const prerender = true;
 
@@ -29,8 +30,8 @@ const description =
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <LazyScript name="globe-engine" loadsNow={true}><GlobeEngineScript /></LazyScript>
     <PageHead title={title} />
-    <link rel="preload" href={sansFontUrl} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -40,6 +41,7 @@ const description =
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <script is:inline set:html={themeScript} />
+    <script is:inline set:html={WEB_FONTS_AFTER_LOAD_SCRIPT} />
     <script is:inline set:html={hintScript} />
   </head>
   <body class="bg-canvas-soft font-sans text-ink">

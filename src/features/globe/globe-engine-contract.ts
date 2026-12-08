@@ -1,4 +1,5 @@
 import type { GlobeStores } from "@/features/globe/globe-stores";
+import type { mountPreviewGlobe } from "@/features/globe/mount-preview-globe";
 
 export type RunningGlobe = {
   readonly pause: () => void;
@@ -9,6 +10,7 @@ export type RunningGlobe = {
 
 export type GlobeEngine = {
   readonly start: (container: HTMLElement, stores: GlobeStores) => Promise<RunningGlobe>;
+  readonly preview: typeof mountPreviewGlobe;
 };
 
 type GlobeEngineRegistry = { travizGlobeEngine?: GlobeEngine };
