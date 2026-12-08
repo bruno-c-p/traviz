@@ -2,10 +2,16 @@ function lazyScriptTemplate(root: ParentNode, name: string): HTMLTemplateElement
   return root.querySelector<HTMLTemplateElement>(`template[data-lazy-script="${name}"]`);
 }
 
+type DataSaverNavigator = { connection?: { saveData?: boolean } };
+
+function prefersSavingData(): boolean {
+  return (navigator as DataSaverNavigator).connection?.saveData === true;
+}
+
 export function preloadLazyScript(root: ParentNode, name: string) {
   const source = lazyScriptTemplate(root, name)?.dataset.src;
 
-  if (source === undefined) return;
+  if (source === undefined || prefersSavingData()) return;
 
   const link = document.createElement("link");
 

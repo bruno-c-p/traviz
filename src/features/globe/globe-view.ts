@@ -132,7 +132,9 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     }
 
     document.addEventListener(GLOBE_ENGINE_EVENT, startEngineWhenShown, { once: true });
-    activateLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
+    requestAnimationFrame(() =>
+      setTimeout(() => activateLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME), 0),
+    );
   };
 
   for (const search of host.querySelectorAll<HTMLElement>("[data-country-search]")) {
