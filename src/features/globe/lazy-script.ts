@@ -43,7 +43,7 @@ export const GLOBE_ENGINE_SCRIPT_NAME = "globe-engine";
 export function whenLazyScriptRuns(root: ParentNode, name: string): Promise<boolean> {
   const script = root.querySelector<HTMLScriptElement>(`script[data-lazy-script="${name}"]`);
 
-  if (script === null) return Promise.resolve(false);
+  if (script === null || script.dataset.failed !== undefined) return Promise.resolve(false);
 
   return new Promise((resolve) => {
     script.addEventListener("load", () => resolve(true), { once: true });
