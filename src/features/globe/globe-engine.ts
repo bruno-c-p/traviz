@@ -12,6 +12,16 @@ function afterNextPaint(): Promise<void> {
   });
 }
 
+const IDLE_TIMEOUT_MS = 2000;
+
+function whenIdle(): Promise<void> {
+  return new Promise((resolve) => {
+    if ("requestIdleCallback" in window)
+      requestIdleCallback(() => resolve(), { timeout: IDLE_TIMEOUT_MS });
+    else setTimeout(resolve, 0);
+  });
+}
+
 async function swapInDetailedOutlines(map: ReturnType<typeof createGlobe>) {
   try {
     const { COUNTRY_TOPOLOGY } = await import("@/features/globe/country-topology.generated");
@@ -37,7 +47,9 @@ async function start(container: HTMLElement, stores: GlobeStores): Promise<Runni
 
   const globe = startGlobe(map, { frames: window, stores, prefersReducedMotion });
 
-  void afterNextPaint().then(() => swapInDetailedOutlines(map));
+  void afterNextPaint()
+    .then(whenIdle)
+    .then(() => swapInDetailedOutlines(map));
 
   return { pause: globe.pause, resume: globe.resume, zoomIn: map.zoomIn, zoomOut: map.zoomOut };
 }
