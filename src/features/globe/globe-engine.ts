@@ -5,20 +5,11 @@ import type { GlobeEngine, RunningGlobe } from "@/features/globe/globe-engine-co
 import type { GlobeStores } from "@/features/globe/globe-stores";
 import { DEFAULT_CAMERA, startGlobe } from "@/features/globe/mount-globe";
 import { mountPreviewGlobe } from "@/features/globe/mount-preview-globe";
+import { runOnce } from "@/features/globe/run-once";
 
 function afterNextPaint(): Promise<void> {
   return new Promise((resolve) => {
     requestAnimationFrame(() => setTimeout(resolve, 0));
-  });
-}
-
-const IDLE_TIMEOUT_MS = 2000;
-
-function whenIdle(): Promise<void> {
-  return new Promise((resolve) => {
-    if ("requestIdleCallback" in window)
-      requestIdleCallback(() => resolve(), { timeout: IDLE_TIMEOUT_MS });
-    else setTimeout(resolve, 0);
   });
 }
 
@@ -47,9 +38,12 @@ async function start(container: HTMLElement, stores: GlobeStores): Promise<Runni
 
   const globe = startGlobe(map, { frames: window, stores, prefersReducedMotion });
 
-  void afterNextPaint()
-    .then(whenIdle)
-    .then(() => swapInDetailedOutlines(map));
+  const loadDetailedOutlinesOnFirstUse = runOnce(() => {
+    void swapInDetailedOutlines(map);
+  });
+
+  map.onUserInteraction(loadDetailedOutlinesOnFirstUse);
+  stores.selection.subscribe(loadDetailedOutlinesOnFirstUse);
 
   return { pause: globe.pause, resume: globe.resume, zoomIn: map.zoomIn, zoomOut: map.zoomOut };
 }
