@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createMarksTransport } from "@/features/marks/marks-transport";
+import { createMarksTransport, createPostWithFetch } from "@/features/marks/marks-transport";
 import { applyMarkChangePath, readMarksPath } from "@/paths";
 
 function recordingPost(reply: string) {
@@ -42,4 +42,35 @@ test("a reply that is no snapshot reads as a failed snapshot for the expected ow
   const { transport } = recordingPost("<html>Bad gateway</html>");
 
   expect(await transport.readMarks("user_a")).toEqual({ ok: false, ownerId: "user_a" });
+});
+
+function hangingSend(sentSignals: AbortSignal[]) {
+  return (_path: string, init: RequestInit) =>
+    new Promise<Response>((_resolve, reject) => {
+      const { signal } = init;
+
+      if (signal === null || signal === undefined) return;
+
+      sentSignals.push(signal);
+      signal.addEventListener("abort", () => reject(signal.reason));
+    });
+}
+
+test("a request that never answers is aborted after the timeout and rejects", async () => {
+  const signals: AbortSignal[] = [];
+  const post = createPostWithFetch(hangingSend(signals), 10);
+
+  const outcome = await post(applyMarkChangePath(), "owner=user_a").then(
+    () => "answered",
+    (cause: unknown) => (cause instanceof DOMException ? cause.name : "other"),
+  );
+
+  expect(outcome).toBe("TimeoutError");
+  expect(signals.map((signal) => signal.aborted)).toEqual([true]);
+});
+
+test("a request that answers in time is not aborted", async () => {
+  const post = createPostWithFetch(() => Promise.resolve(new Response("ok")), 1000);
+
+  expect(await post(applyMarkChangePath(), "owner=user_a")).toBe("ok");
 });
