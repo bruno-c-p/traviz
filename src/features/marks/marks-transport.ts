@@ -23,13 +23,25 @@ export function createMarksTransport(postText: PostText): MarksTransport {
   };
 }
 
-export const postWithFetch: PostText = async (path, body) => {
-  const response = await fetch(path, {
-    method: "POST",
-    body: new URLSearchParams(body),
-    credentials: "same-origin",
-    keepalive: true,
-  });
+const REQUEST_TIMEOUT_MS = 20_000;
 
-  return response.text();
-};
+type SendRequest = (path: string, init: RequestInit) => Promise<Response>;
+
+export function createPostWithFetch(send: SendRequest, timeoutMs: number): PostText {
+  return async (path, body) => {
+    const response = await send(path, {
+      method: "POST",
+      body: new URLSearchParams(body),
+      credentials: "same-origin",
+      keepalive: true,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    return response.text();
+  };
+}
+
+export const postWithFetch: PostText = createPostWithFetch(
+  (path, init) => fetch(path, init),
+  REQUEST_TIMEOUT_MS,
+);

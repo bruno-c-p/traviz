@@ -692,3 +692,29 @@ describe("counterexamples the marks model found", () => {
     expect(store.getState().problems).toContainEqual({ scope: "snapshot", reason: "unavailable" });
   });
 });
+
+describe("a save that never answers", () => {
+  test("once its request times out, the next tap goes out and the marks are read again", async () => {
+    const { store, signIn, sent, fail, expire, readsFor, answerRead } = setup();
+    signIn(OWNER);
+    store.getState().mark("DEU", "visited");
+    await flush();
+    await expire(0);
+    store.getState().mark("FRA", "want");
+    await flush();
+
+    expect(sent()).toEqual([[OWNER, tapDeu]]);
+
+    await fail(0);
+
+    expect(sent()).toEqual([
+      [OWNER, tapDeu],
+      [OWNER, { kind: "set", code: "FRA", state: "want" }],
+    ]);
+    expect(readsFor()).toEqual([OWNER]);
+
+    await answerRead(0, { DEU: "visited" });
+
+    expect(store.getState().marks).toEqual({ DEU: "visited", FRA: "want" });
+  });
+});
