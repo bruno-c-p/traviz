@@ -1,6 +1,7 @@
 ---
 import { COUNTRY_STATES, STATE_HINTS, STATE_LABELS } from "@/features/marks/colors";
 import type { CountryState } from "@/features/marks/colors";
+import { BUSY_SPINNER_CLASS } from "@/features/marks/busy-choice";
 import Icon from "@/shared/icons/icon.astro";
 import type { IconName } from "@/shared/icons/icons";
 
@@ -26,9 +27,6 @@ const PRESSED_CLASSES: Record<CountryState, string> = {
   want: "aria-pressed:bg-want aria-pressed:text-white",
   not_interested: "aria-pressed:bg-skip aria-pressed:text-ink",
 };
-
-const BUSY_SPINNER_CLASS =
-  "hidden size-5 rounded-full border-[2.5px] border-current border-t-transparent group-aria-busy:block motion-safe:animate-spin motion-reduce:opacity-60";
 
 const SWATCH_CLASSES: Record<CountryState, string> = {
   visited: "bg-primary text-on-primary",
@@ -61,7 +59,10 @@ const SWATCH_CLASSES: Record<CountryState, string> = {
         {isTiles ? (
           <>
             <Icon name={STATE_ICONS[countryState]} size="size-5" class="group-aria-busy:hidden" />
-            <span aria-hidden="true" class={BUSY_SPINNER_CLASS} />
+            <span
+              aria-hidden="true"
+              class:list={["hidden size-5 border-[2.5px] group-aria-busy:block", BUSY_SPINNER_CLASS]}
+            />
             {TILE_LABELS[countryState]}
           </>
         ) : (
@@ -73,7 +74,10 @@ const SWATCH_CLASSES: Record<CountryState, string> = {
               ]}
             >
               <Icon name={STATE_ICONS[countryState]} size="size-5" class="group-aria-busy:hidden" />
-              <span aria-hidden="true" class={BUSY_SPINNER_CLASS} />
+              <span
+              aria-hidden="true"
+              class:list={["hidden size-5 border-[2.5px] group-aria-busy:block", BUSY_SPINNER_CLASS]}
+            />
             </span>
             <span class="flex flex-col gap-0.5">
               <span class="text-base">{STATE_LABELS[countryState]}</span>

@@ -1,6 +1,11 @@
 ---
 import { ROW_HEIGHT } from "@/features/country-list/list-classes";
-import { COUNTRY_STATES, STATE_LABELS, STATE_SHORT_LABELS } from "@/features/marks";
+import {
+  BUSY_SPINNER_CLASS,
+  COUNTRY_STATES,
+  STATE_LABELS,
+  STATE_SHORT_LABELS,
+} from "@/features/marks";
 import type { CountryState } from "@/features/marks";
 import Icon from "@/shared/icons/icon.astro";
 import type { IconName } from "@/shared/icons/icons";
@@ -59,12 +64,23 @@ const STATE_ICONS: Record<CountryState, IconName> = {
             aria-pressed={state === countryState ? "true" : "false"}
             aria-label={STATE_LABELS[countryState]}
             title={STATE_LABELS[countryState]}
-            class="state-option"
+            class="state-option group relative"
           >
-            <Icon name={STATE_ICONS[countryState]} size="size-[15px]" class="sm:hidden" />
-            <span aria-hidden="true" class="hidden sm:inline">
+            <Icon
+              name={STATE_ICONS[countryState]}
+              size="size-[15px]"
+              class="group-aria-busy:invisible sm:hidden"
+            />
+            <span aria-hidden="true" class="hidden group-aria-busy:invisible sm:inline">
               {STATE_SHORT_LABELS[countryState]}
             </span>
+            <span
+              aria-hidden="true"
+              class:list={[
+                "absolute inset-0 m-auto hidden size-[15px] border-2 group-aria-busy:block",
+                BUSY_SPINNER_CLASS,
+              ]}
+            />
           </button>
         ))
       }

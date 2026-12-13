@@ -29,8 +29,6 @@ export function sidebarLabelClass(isActive: boolean): string {
   return `text-[15px] text-ink ${isActive ? "font-semibold" : "font-medium"}`;
 }
 
-export const SAVING_STATUS_CLASS = "-my-1 text-xs text-mute";
-
 export const PROBLEM_STATUS_CLASS =
   "-my-1 flex min-w-0 items-center gap-1 text-xs text-negative-text";
 
