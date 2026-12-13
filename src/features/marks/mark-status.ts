@@ -12,7 +12,7 @@ export type MarkStatus =
   | { readonly kind: "saving"; readonly text: string }
   | { readonly kind: "problem"; readonly text: string };
 
-function isScopeSaving(saving: SavingScopes, scope: string): boolean {
+export function isScopeSaving(saving: SavingScopes, scope: string): boolean {
   if (scope === "snapshot") return false;
 
   return saving === "all" || saving.includes(scope);
@@ -24,6 +24,15 @@ function problemText(problem: SyncProblem): string {
     : PROBLEM_TEXT[problem.reason];
 }
 
+export function markProblem(
+  scope: string,
+  problems: readonly SyncProblem[],
+): Extract<MarkStatus, { kind: "problem" }> | null {
+  const problem = problems.find((candidate) => candidate.scope === scope);
+
+  return problem === undefined ? null : { kind: "problem", text: problemText(problem) };
+}
+
 export function markStatusText(
   scope: string,
   saving: SavingScopes,
@@ -31,7 +40,5 @@ export function markStatusText(
 ): MarkStatus | null {
   if (isScopeSaving(saving, scope)) return { kind: "saving", text: "Salvando…" };
 
-  const problem = problems.find((candidate) => candidate.scope === scope);
-
-  return problem === undefined ? null : { kind: "problem", text: problemText(problem) };
+  return markProblem(scope, problems);
 }

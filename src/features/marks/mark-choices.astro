@@ -27,6 +27,9 @@ const PRESSED_CLASSES: Record<CountryState, string> = {
   not_interested: "aria-pressed:bg-skip aria-pressed:text-ink",
 };
 
+const BUSY_SPINNER_CLASS =
+  "hidden size-5 rounded-full border-[2.5px] border-current border-t-transparent group-aria-busy:block motion-safe:animate-spin motion-reduce:opacity-60";
+
 const SWATCH_CLASSES: Record<CountryState, string> = {
   visited: "bg-primary text-on-primary",
   want: "bg-want text-white",
@@ -57,7 +60,8 @@ const SWATCH_CLASSES: Record<CountryState, string> = {
       >
         {isTiles ? (
           <>
-            <Icon name={STATE_ICONS[countryState]} size="size-5" />
+            <Icon name={STATE_ICONS[countryState]} size="size-5" class="group-aria-busy:hidden" />
+            <span aria-hidden="true" class={BUSY_SPINNER_CLASS} />
             {TILE_LABELS[countryState]}
           </>
         ) : (
@@ -68,7 +72,8 @@ const SWATCH_CLASSES: Record<CountryState, string> = {
                 SWATCH_CLASSES[countryState],
               ]}
             >
-              <Icon name={STATE_ICONS[countryState]} size="size-5" />
+              <Icon name={STATE_ICONS[countryState]} size="size-5" class="group-aria-busy:hidden" />
+              <span aria-hidden="true" class={BUSY_SPINNER_CLASS} />
             </span>
             <span class="flex flex-col gap-0.5">
               <span class="text-base">{STATE_LABELS[countryState]}</span>

@@ -1,11 +1,10 @@
 import { COUNTRY_STATES } from "@/features/marks/colors";
 import type { CountryState } from "@/features/marks/colors";
-import { markStatusText } from "@/features/marks/mark-status";
+import { busyChoice } from "@/features/marks/busy-choice";
+import type { TappedChoice } from "@/features/marks/busy-choice";
+import { markProblem } from "@/features/marks/mark-status";
 import type { MarksStore } from "@/features/marks/marks-store";
 import { planTripLinkPath } from "@/paths";
-
-const SAVING_TEXT_CLASS = "text-mute";
-const PROBLEM_TEXT_CLASS = "text-negative-text";
 
 function parseCountryState(value: string | undefined): CountryState | undefined {
   return COUNTRY_STATES.find((countryState) => countryState === value);
@@ -24,16 +23,23 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
   const dismissButton = status?.querySelector<HTMLButtonElement>("[data-status-dismiss]") ?? null;
   const planTripLink = root.querySelector<HTMLAnchorElement>("a[data-plan-trip]");
   let shownCode: string | null = null;
+  let tapped: TappedChoice | null = null;
 
   const render = () => {
     if (shownCode === null) return;
 
     const { marks, saving, problems } = store.getState();
     const shownState = marks[shownCode];
-    const markStatus = markStatusText(shownCode, saving, problems);
+    const problem = markProblem(shownCode, problems);
+    const busyState = busyChoice(tapped, shownCode, saving);
+
+    if (busyState === undefined) tapped = null;
 
     for (const choice of choices) {
       choice.setAttribute("aria-pressed", choice.dataset.state === shownState ? "true" : "false");
+
+      if (choice.dataset.state === busyState) choice.setAttribute("aria-busy", "true");
+      else choice.removeAttribute("aria-busy");
     }
 
     if (clearButton !== null) clearButton.hidden = shownState === undefined;
@@ -45,11 +51,8 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
 
     if (status === null || statusText === null || dismissButton === null) return;
 
-    status.hidden = markStatus === null;
-    statusText.textContent = markStatus?.text ?? "";
-    dismissButton.hidden = markStatus?.kind !== "problem";
-    status.classList.toggle(SAVING_TEXT_CLASS, markStatus?.kind !== "problem");
-    status.classList.toggle(PROBLEM_TEXT_CLASS, markStatus?.kind === "problem");
+    status.hidden = problem === null;
+    statusText.textContent = problem?.text ?? "";
   };
 
   root.addEventListener("click", (event) => {
@@ -59,6 +62,8 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
     if (button === null || shownCode === null || !root.contains(button)) return;
 
     const choice = parseCountryState(button.dataset.state);
+
+    tapped = choice === undefined ? null : { code: shownCode, state: choice };
 
     if (choice !== undefined && marks[shownCode] === choice) clear(shownCode);
     else if (choice !== undefined) mark(shownCode, choice);
