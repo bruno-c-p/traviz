@@ -1,4 +1,5 @@
 import { reloadWhenStale } from "@/features/app-shell/resume-reload";
+import { mountUpdateBanner } from "@/features/app-shell/update-banner";
 import { startViewRouter } from "@/features/app-shell/view-router";
 import { keepClerkSession, startAccountButton } from "@/features/auth";
 import { mountListView } from "@/features/country-list";
@@ -41,6 +42,7 @@ export function startApp() {
   });
 
   reloadInstalledAppWhenStale();
+  mountUpdateBanner(document.querySelector<HTMLElement>("[data-update-banner]"));
   startAccountButton();
   keepClerkSession();
 }

@@ -6,10 +6,12 @@ import { sourceDirectory } from "@/shared/testing/repo-files";
 
 process.env["TURSO_DATABASE_URL"] ??= "file::memory:";
 
+const { handleAppVersion } = await import("@/features/app-shell/server");
 const { handleMarkChange, handleMarksRead } = await import("@/features/marks/server");
 const { handleShareCreate } = await import("@/features/sharing/server");
 
 const handlers = new Map([
+  ["handleAppVersion", handleAppVersion],
   ["handleMarkChange", handleMarkChange],
   ["handleMarksRead", handleMarksRead],
   ["handleShareCreate", handleShareCreate],

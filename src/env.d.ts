@@ -7,6 +7,7 @@ declare namespace App {
 interface ImportMetaEnv {
   readonly PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
   readonly TRAVIZ_NODE_SERVER?: boolean;
+  readonly TRAVIZ_BUILD_ID?: string;
 }
 
 interface ImportMeta {

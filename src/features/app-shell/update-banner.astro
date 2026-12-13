@@ -1,0 +1,20 @@
+---
+import { APP_VERSION } from "@/features/app-shell/app-version";
+---
+
+<div
+  data-update-banner
+  data-app-version={APP_VERSION}
+  hidden
+  role="status"
+  class="fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-canvas py-2.5 pr-2.5 pl-4 text-ink shadow-float ring-1 ring-line md:top-auto md:bottom-24"
+>
+  <p class="flex-1 text-sm font-medium">Tem uma nova versão do Traviz.</p>
+  <button
+    type="button"
+    data-update-banner-reload
+    class="shrink-0 rounded-full bg-active px-4 py-2 text-sm font-semibold text-on-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+  >
+    Atualizar
+  </button>
+</div>
