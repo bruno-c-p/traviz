@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { markStatusText } from "@/features/marks/mark-status";
+import { markProblem, markStatusText } from "@/features/marks/mark-status";
 
 test("a country with a pending save reads as saving, even with an older problem", () => {
   expect(markStatusText("DEU", ["DEU"], [{ scope: "DEU", reason: "unavailable" }])).toEqual({
@@ -31,4 +31,12 @@ test("the snapshot scope never reads as saving and has its own text", () => {
     kind: "problem",
     text: "Não foi possível carregar suas marcações mais recentes.",
   });
+});
+
+test("a problem reads the same with or without a pending save", () => {
+  expect(markProblem("DEU", [{ scope: "DEU", reason: "unavailable" }])).toEqual({
+    kind: "problem",
+    text: "Não foi possível salvar",
+  });
+  expect(markProblem("DEU", [{ scope: "FRA", reason: "unavailable" }])).toBeNull();
 });
