@@ -4,7 +4,6 @@ import {
   PROBLEM_STATUS_CLASS,
   PROBLEM_TEXT_CLASS,
   ROW_HEIGHT,
-  SAVING_STATUS_CLASS,
   barTransform,
   chipClass,
   countClass,
@@ -21,7 +20,7 @@ import {
   toggledFilters,
 } from "@/features/country-list/list-model";
 import type { ListRow, ListSelection } from "@/features/country-list/list-model";
-import { COUNTRY_STATES, markStatusText } from "@/features/marks";
+import { COUNTRY_STATES, busyChoice, markProblem } from "@/features/marks";
 import type { CountryState, MarksStore, MarksStoreState } from "@/features/marks";
 import { setText } from "@/shared/set-text";
 
@@ -103,18 +102,11 @@ function showState(view: RowView, state: CountryState | undefined) {
   for (const button of view.buttons) setPressed(button, button.dataset.state === state);
 }
 
-function statusElement(view: RowView, status: NonNullable<ReturnType<typeof markStatusText>>) {
+function statusElement(view: RowView, status: NonNullable<ReturnType<typeof markProblem>>) {
   const paragraph = document.createElement("p");
 
   paragraph.setAttribute("role", "status");
   paragraph.dataset.rowStatus = "";
-
-  if (status.kind === "saving") {
-    paragraph.className = SAVING_STATUS_CLASS;
-    paragraph.textContent = status.text;
-
-    return paragraph;
-  }
 
   const text = document.createElement("span");
   const dismiss = document.createElement("button");
@@ -135,9 +127,16 @@ function statusElement(view: RowView, status: NonNullable<ReturnType<typeof mark
   return paragraph;
 }
 
+function showBusy(view: RowView, busyState: CountryState | undefined) {
+  for (const button of view.buttons) {
+    if (button.dataset.state === busyState) button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+  }
+}
+
 function showStatus(view: RowView, state: MarksStoreState) {
-  const status = markStatusText(view.row.code, state.saving, state.problems);
-  const statusKey = status === null ? "" : `${status.kind}:${status.text}`;
+  const status = markProblem(view.row.code, state.problems);
+  const statusKey = status?.text ?? "";
 
   if (view.statusKey === statusKey || view.textBox === null) return;
 
@@ -170,6 +169,19 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
   }));
 
   const viewsByCode = new Map(views.map((view) => [view.row.code, view]));
+  const tappedChoices = new Map<string, CountryState>();
+
+  const showSaving = (view: RowView, state: MarksStoreState) => {
+    const code = view.row.code;
+    const tappedState = tappedChoices.get(code);
+    const tapped = tappedState === undefined ? null : { code, state: tappedState };
+    const busyState = busyChoice(tapped, code, state.saving);
+
+    if (busyState === undefined) tappedChoices.delete(code);
+
+    showBusy(view, busyState);
+    showStatus(view, state);
+  };
 
   const sections: SectionView[] = [
     ...card.querySelectorAll<HTMLElement>("[data-list-section]"),
@@ -210,7 +222,7 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
 
     adoptRow(view, element);
     showState(view, store.getState().marks[view.row.code]);
-    showStatus(view, store.getState());
+    showSaving(view, store.getState());
 
     return element;
   };
@@ -391,7 +403,7 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
     const state = store.getState();
 
     for (const view of views) {
-      if (view.element !== null) showStatus(view, state);
+      if (view.element !== null) showSaving(view, state);
     }
   };
 
@@ -408,6 +420,7 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
 
     if (state === undefined || code === undefined) return false;
 
+    tappedChoices.set(code, state);
     toggleMark(code, state);
 
     return true;
