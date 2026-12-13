@@ -101,6 +101,7 @@ function inlineScripts(): Plugin {
 }
 
 const usesNode = process.env.TRAVIZ_ADAPTER === "node";
+const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36);
 
 export default defineConfig({
   srcDir: "./src",
@@ -112,7 +113,10 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   vite: {
     plugins: [tailwindcss(), serverOnlyGuard(), inlineScripts()],
-    define: { "import.meta.env.TRAVIZ_NODE_SERVER": JSON.stringify(usesNode) },
+    define: {
+      "import.meta.env.TRAVIZ_NODE_SERVER": JSON.stringify(usesNode),
+      "import.meta.env.TRAVIZ_BUILD_ID": JSON.stringify(buildId),
+    },
     ssr: { noExternal: ["server-only"] },
     build: {
       assetsInlineLimit: (filePath) => /\.(?:m?js|svg)$/.test(filePath),
