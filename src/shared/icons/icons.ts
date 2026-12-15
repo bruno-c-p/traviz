@@ -10,7 +10,6 @@ export const ICON_NAMES = [
   "circle-backslash",
   "plus",
   "minus",
-  "cursor-arrow",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -27,20 +26,12 @@ const ICON_CLASSES: Record<IconName, string> = {
   "circle-backslash": "icon-circle-backslash",
   plus: "icon-plus",
   minus: "icon-minus",
-  "cursor-arrow": "icon-cursor-arrow",
 };
 
 export function iconClass(name: IconName, sizeClass: string): string {
   return `icon ${ICON_CLASSES[name]} ${sizeClass}`;
 }
 
-export const INLINE_ICON_NAMES = [
-  "envelope-closed",
-  "exit",
-  "desktop",
-  "sun",
-  "moon",
-  "exclamation-triangle",
-] as const;
+export const INLINE_ICON_NAMES = ["envelope-closed", "exit", "desktop", "sun", "moon"] as const;
 
 export type InlineIconName = (typeof INLINE_ICON_NAMES)[number];

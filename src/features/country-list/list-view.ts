@@ -213,7 +213,6 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
 
     const group = element.querySelector<HTMLElement>("[data-code]");
 
-    setText(element.querySelector("[data-row-code]"), view.row.code);
     setText(element.querySelector("[data-row-name]"), view.row.name);
     group?.setAttribute("aria-label", `Marcar ${view.row.name}`);
     group?.setAttribute("data-code", view.row.code);

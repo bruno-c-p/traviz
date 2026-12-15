@@ -25,9 +25,6 @@ const tiles = [
     aria-label="Lugares visitados"
     class="flex min-w-0 flex-[2_1_420px] flex-col justify-center gap-4 rounded-[28px] bg-ink-deep p-6 text-white md:p-7"
   >
-    <span class="font-mono text-xs uppercase tracking-wider text-primary-neutral">
-      Lugares visitados
-    </span>
     <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <span class="flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
         <span
@@ -57,11 +54,6 @@ const tiles = [
         class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
         aria-hidden="true"></span>
     </span>
-    <span
-      data-stat="excluded-text"
-      hidden={model.excluded === 0}
-      class="-mt-1 text-[13px] text-primary-neutral">{model.excludedText}</span
-    >
   </section>
   <div class="grid min-w-0 flex-[1_1_260px] grid-cols-2 gap-3 md:grid-cols-1">
     {
@@ -88,7 +80,7 @@ const tiles = [
 </div>
 
 <section aria-labelledby="continents-heading" class="flex flex-col gap-3">
-  <h2 id="continents-heading" class="font-mono text-xs uppercase tracking-wider text-mute">
+  <h2 id="continents-heading" class="sr-only">
     Por continente
   </h2>
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -112,9 +104,6 @@ const tiles = [
               />
             ))}
           </div>
-          <p data-stat="summary" class="text-[13px] text-body">
-            {continent.summary}
-          </p>
         </article>
       ))
     }

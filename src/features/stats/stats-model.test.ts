@@ -26,7 +26,6 @@ test("the seeded marks read 30 de 243 · 12,3%, with 7 left out", () => {
 
   expect(model.visited).toBe(30);
   expect(model.totalText).toBe("de 243 · 12,3%");
-  expect(model.excludedText).toBe("7 sem interesse fora da conta");
   expect(model.want).toBe(12);
   expect(model.excluded).toBe(7);
   expect(model.reachableWidth).toBeCloseTo(97.2);
@@ -69,12 +68,11 @@ test("not interested places, territories included, leave the total", () => {
 
   expect(model.visited).toBe(1);
   expect(model.excluded).toBe(19);
-  expect(model.excludedText).toBe("19 sem interesse fora da conta");
   expect(model.totalText).toBe(`de 231 · ${((1 / 231) * 100).toFixed(1).replace(".", ",")}%`);
   expect(model.reachableWidth).toBeCloseTo((231 / 250) * 100);
 });
 
-test("each continent counts its own visited, wished and unmarked places", () => {
+test("each continent counts its own visited places and the share of each mark", () => {
   const africa = CONTINENT_POOLS[0]?.countries ?? [];
 
   const marks: Marks = {
@@ -87,7 +85,6 @@ test("each continent counts its own visited, wished and unmarked places", () => 
 
   expect(first?.continent).toBe("África");
   expect(first?.countText).toBe(`1 / ${africa.length}`);
-  expect(first?.summary).toBe(`1 na lista de desejos · ${africa.length - 3} sem marcação`);
   expect(first?.shares.map((share) => share.toFixed(4))).toEqual(
     Array.from({ length: 3 }, () => (100 / africa.length).toFixed(4)),
   );

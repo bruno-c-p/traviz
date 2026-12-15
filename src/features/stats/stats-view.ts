@@ -9,7 +9,6 @@ function stat(root: ParentNode, name: string): HTMLElement | null {
 
 function renderContinent(card: HTMLElement, continent: ContinentStats) {
   setText(stat(card, "count"), continent.countText);
-  setText(stat(card, "summary"), continent.summary);
 
   card.querySelectorAll<HTMLElement>('[data-stat="share"]').forEach((bar, index) => {
     bar.style.width = `${continent.shares[index] ?? 0}%`;
@@ -21,11 +20,9 @@ function renderStats(host: HTMLElement, model: StatsModel) {
   setText(stat(host, "total"), model.totalText);
   setText(stat(host, "want"), String(model.want));
   setText(stat(host, "not-interested"), String(model.excluded));
-  setText(stat(host, "excluded-text"), model.excludedText);
   stat(host, "reachable")?.style.setProperty("width", `${model.reachableWidth}%`);
   stat(host, "bar")?.style.setProperty("transform", `translateX(${model.visitedOffset}%)`);
   stat(host, "excluded-bar")?.toggleAttribute("hidden", model.excluded === 0);
-  stat(host, "excluded-text")?.toggleAttribute("hidden", model.excluded === 0);
 
   const cards = host.querySelectorAll<HTMLElement>("[data-stat-continent]");
 

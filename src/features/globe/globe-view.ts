@@ -57,7 +57,6 @@ function moveSearchToTopBar(host: HTMLElement) {
 export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
   const card = host.querySelector<HTMLElement>("[data-country-card]");
-  const hint = host.querySelector<HTMLElement>("[data-globe-hint]");
   const sheetWrapper = host.querySelector<HTMLElement>("[data-country-sheet]");
   const selection = createSelectionStore();
 
@@ -93,7 +92,6 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     const country = countriesByCode.get(selection.getState().selectedCode ?? "");
 
     setHidden(card, country === undefined);
-    setHidden(hint, country !== undefined);
 
     if (country !== undefined) {
       for (const panel of panels) showCountry(panel, country);
