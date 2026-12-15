@@ -23,8 +23,7 @@ function logWriteError(cause: unknown): void {
 }
 
 export function handleShareCreate(request: Request, userId: string | null): Promise<Response> {
-  return answerShareCreate(request, {
-    getUserId: () => Promise.resolve(userId),
+  return answerShareCreate(request, userId, {
     readMarks: async (ownerId) => (await loadUserMarks(ownerId)) ?? { ok: false, ownerId },
     saveShare: (share) => insertShare(turso, share),
     createId: createShareId,

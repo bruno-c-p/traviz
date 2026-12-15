@@ -95,8 +95,8 @@ const seedPlan = [
   ["not_interested", 7],
 ] as const satisfies SeedPlan<Marks[string]>;
 
-const visitedCounter = `/(?<!\\d)${visitedCount}\\s*(of|de|\\/)\\s*\\d/.test(document.body.innerText)`;
-const visitedFilter = `/Visitado\\s*${visitedCount}(?!\\d)/.test(document.querySelector('[data-list-filters]')?.innerText ?? "")`;
+const visitedCounter = `Array.from(document.querySelectorAll('[data-progress="visited"],[data-stat="visited"]')).some((count) => count.textContent?.trim() === "${visitedCount}")`;
+const visitedFilter = `document.querySelector('[data-list-filters] [data-filter="visited"] [data-count]')?.textContent?.trim() === "${visitedCount}"`;
 
 const landingOnScreen = `document.querySelector('a[href="${signInPath()}"]') !== null && document.body.innerText.trim() !== ""`;
 
@@ -174,7 +174,7 @@ async function signIn(
 
   if ((await landedPath(page)) === listPath()) return;
 
-  const ticket = await Promise.resolve(createSignInToken(userId));
+  const ticket = createSignInToken(userId);
 
   await page.navigate(`${origin}${signInPath()}`, timeoutMs);
   await page
@@ -360,10 +360,7 @@ function checkSignInMode(hasClerkKeys: boolean, kinds: Record<Side, TreeKind>): 
 async function measuredUserId(): Promise<string> {
   if (signInMode === "fixed-user") return FIXED_USER_ID;
 
-  return (
-    (await Promise.resolve(findSeededUserId())) ??
-    fail("the dev test user does not exist. Run bun run setup first.")
-  );
+  return findSeededUserId() ?? fail("the dev test user does not exist. Run bun run setup first.");
 }
 
 async function prepare() {

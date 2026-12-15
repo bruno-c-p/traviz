@@ -374,14 +374,13 @@ test("check:gates fails on a category below error, a CI without setup-bun and a 
       '"categories": { "correctness": "error", "suspicious": "warn" }',
     ),
   );
-  expectFailure(
-    "no workflow step sets up bun with oven-sh/setup-bun",
-    edit(
-      ".github/workflows/ci.yml",
+  expectFailure("no workflow step sets up bun with oven-sh/setup-bun", [
+    ".github/workflows/ci.yml",
+    repoFile(".github/workflows/ci.yml").replaceAll(
       "      - uses: oven-sh/setup-bun@v2\n        with:\n          bun-version: 1.4.3\n",
       "",
     ),
-  );
+  ]);
   expectFailure("action.yml uses continue-on-error", [
     "action.yml",
     "runs:\n  using: composite\n  steps:\n    - run: bun install\n      continue-on-error: true\n",
