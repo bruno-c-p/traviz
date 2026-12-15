@@ -1,4 +1,5 @@
 import type { MarksStore } from "@/features/marks";
+import { hasUnsavedMarks } from "@/features/marks/core";
 import {
   SHARE_PROBLEM_TEXT,
   createLinkLabel,
@@ -61,12 +62,6 @@ async function requestShare(ownerId: string | null): Promise<ShareCreateResult> 
   return decodeShareCreateResult(await response.text());
 }
 
-function isSaving(store: MarksStore): boolean {
-  const { saving } = store.getState();
-
-  return saving === "all" || saving.length > 0;
-}
-
 function showLink(elements: ShareElements, shareId: string) {
   if (elements.urlField.dataset.shareId === shareId) return;
 
@@ -121,7 +116,7 @@ export function mountShareSection(section: HTMLElement, store: MarksStore) {
   }
 
   const shareSection = createShareSection({
-    isSaving: () => isSaving(store),
+    isSaving: () => hasUnsavedMarks(store.getState().saving),
     create: () => requestShare(store.getState().ownerId),
     show: (view) => showView(elements, view),
   });

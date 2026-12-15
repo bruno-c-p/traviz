@@ -14,14 +14,12 @@ async function fetchLatestVersion(): Promise<string | null> {
   return response.ok ? parseAppVersion(await response.text()) : null;
 }
 
-export function mountUpdateBanner(host: HTMLElement | null) {
+export function mountUpdateBanner(host: HTMLElement | null, reload: () => void) {
   const currentVersion = host?.dataset.appVersion;
 
   if (host === null || currentVersion === undefined) return;
 
-  host.querySelector("[data-update-banner-reload]")?.addEventListener("click", () => {
-    window.location.reload();
-  });
+  host.querySelector("[data-update-banner-reload]")?.addEventListener("click", reload);
 
   watchForNewVersion({
     currentVersion,

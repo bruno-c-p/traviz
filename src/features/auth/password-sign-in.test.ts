@@ -34,6 +34,7 @@ type Reply = {
   readonly signInStatus?: string;
   readonly signUpStatus?: string;
   readonly missingFields?: readonly string[];
+  readonly navigatesBeforeError?: boolean;
 };
 
 function createGate() {
@@ -77,7 +78,9 @@ function createHarness() {
     }) => {
       const outcome = await answer(name);
 
-      if (outcome.error === null) options.navigate({ decorateUrl });
+      if (outcome.error === null || replies.get(name)?.navigatesBeforeError === true) {
+        options.navigate({ decorateUrl });
+      }
 
       return outcome;
     };
@@ -258,6 +261,16 @@ describe("signing in", () => {
     await harness.flow.submitCredentials(EMAIL, PASSWORD);
 
     expect(harness.destinations).toEqual([]);
+    expect(harness.flow.view()).toMatchObject({ errorMessage: GENERIC_ERROR, isBusy: false });
+  });
+
+  test("a finalize that starts to leave and then fails frees the form again", async () => {
+    const harness = createHarness();
+
+    harness.reply("signIn.password", { signInStatus: "complete" });
+    harness.reply("signIn.finalize", { error: { message: "offline" }, navigatesBeforeError: true });
+    await harness.flow.submitCredentials(EMAIL, PASSWORD);
+
     expect(harness.flow.view()).toMatchObject({ errorMessage: GENERIC_ERROR, isBusy: false });
   });
 

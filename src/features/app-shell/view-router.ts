@@ -8,6 +8,8 @@ import {
   viewsToPrefetch,
 } from "@/features/app-shell/navigation";
 import type { ViewName } from "@/features/app-shell/navigation";
+import { createLatestRequest } from "@/shared/latest-request";
+import type { RequestTicket } from "@/shared/latest-request";
 import type { MountedView } from "@/shared/view";
 
 export type ViewMounts = Record<ViewName, (host: HTMLElement) => MountedView>;
@@ -47,6 +49,7 @@ export function startViewRouter(mounts: ViewMounts) {
   const mounted = new Map<ViewName, MountedView>();
   const scrollTops = new Map<ViewName, number>();
   const loads = new Map<ViewName, Promise<boolean>>();
+  const navigations = createLatestRequest();
   let activeView: ViewName | null = null;
 
   if (panel === null || globeSlot === null) return;
@@ -155,8 +158,12 @@ export function startViewRouter(mounts: ViewMounts) {
     show(view);
   };
 
-  const navigateWhenLoaded = async (link: ViewLink) => {
-    if (await loadView(link.view)) navigate(link);
+  const navigateWhenLoaded = async (link: ViewLink, ticket: RequestTicket) => {
+    const isLoaded = await loadView(link.view);
+
+    if (!ticket.isLatest()) return;
+
+    if (isLoaded) navigate(link);
     else window.location.assign(link.href);
   };
 
@@ -175,8 +182,14 @@ export function startViewRouter(mounts: ViewMounts) {
 
     if (link === null || !isPlainClick(event) || link.view === activeView) return;
 
-    if (hosts.has(link.view)) navigate(link);
-    else void loadView(link.view);
+    if (!hosts.has(link.view)) {
+      void loadView(link.view);
+
+      return;
+    }
+
+    navigations.supersede();
+    navigate(link);
   });
 
   document.addEventListener("click", (event) => {
@@ -185,11 +198,12 @@ export function startViewRouter(mounts: ViewMounts) {
     if (link === null || !isPlainClick(event)) return;
 
     event.preventDefault();
-    void navigateWhenLoaded(link);
+    void navigateWhenLoaded(link, navigations.begin());
   });
 
   window.addEventListener("popstate", () => {
     const view = viewForPath(window.location.pathname);
+    const ticket = navigations.begin();
 
     if (view === null) {
       window.location.reload();
@@ -198,6 +212,8 @@ export function startViewRouter(mounts: ViewMounts) {
     }
 
     void loadView(view).then((isLoaded) => {
+      if (!ticket.isLatest()) return;
+
       if (isLoaded) show(view);
       else window.location.reload();
     });

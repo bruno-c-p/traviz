@@ -24,18 +24,36 @@ export function preloadLazyScript(root: ParentNode, name: string) {
   document.head.append(link);
 }
 
-export function activateLazyScript(root: ParentNode, name: string) {
-  const template = lazyScriptTemplate(root, name);
-  const source = template?.dataset.src;
+export function needsLazyScript(failedScripts: readonly boolean[]): boolean {
+  return failedScripts.every((hasFailed) => hasFailed);
+}
 
-  if (template === null || source === undefined) return;
+export function activateLazyScript(page: Document, name: string) {
+  const scripts = [
+    ...page.querySelectorAll<HTMLScriptElement>(`script[data-lazy-script="${name}"]`),
+  ];
 
-  const script = document.createElement("script");
+  if (!needsLazyScript(scripts.map((script) => script.dataset.failed !== undefined))) return;
+
+  const source = lazyScriptTemplate(page, name)?.dataset.src ?? scripts[0]?.getAttribute("src");
+
+  if (source === undefined || source === null) return;
+
+  for (const failed of scripts) failed.remove();
+
+  const script = page.createElement("script");
 
   script.type = "module";
   script.src = source;
   script.dataset.lazyScript = name;
-  template.replaceWith(script);
+  script.addEventListener(
+    "error",
+    () => {
+      script.dataset.failed = "";
+    },
+    { once: true },
+  );
+  page.head.append(script);
 }
 
 export const GLOBE_ENGINE_SCRIPT_NAME = "globe-engine";

@@ -17,3 +17,5 @@ export { mountMarkControls } from "@/features/marks/mark-controls";
 export { MARKS_SNAPSHOT_ID, startMarksSession } from "@/features/marks/start-marks-session";
 
 export { replayEarlyTaps, takeEarlyTaps } from "@/features/marks/early-taps";
+
+export { waitForSavesInBrowser } from "@/features/marks/wait-for-saves";

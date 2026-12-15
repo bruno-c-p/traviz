@@ -129,6 +129,7 @@ export function createGestureTracker(handlers: GestureHandlers) {
       gesture = null;
 
       if (ended.moved || ended.pinched || isCancelled) {
+        lastTap = null;
         handlers.release(releaseVelocity(ended.samples, time));
       } else {
         endWithTap(point, time);
