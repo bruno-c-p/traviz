@@ -11,8 +11,8 @@ export const SHARE_IMAGE_HEIGHT = 630;
 
 const PALETTE = GLOBE_PALETTES.light;
 const CANVAS = PALETTE.space;
-const INK = "#0e0f0c";
-const MUTE = "#5e615c";
+const INK = PALETTE.selected;
+const MUTE = PALETTE.label;
 const LEFT = 80;
 const GLOBE = { x: 870, y: 315, radius: 282 };
 
@@ -54,7 +54,7 @@ function globeSvg(marks: Marks): string {
 
   return [
     `<path d="${sphere}" fill="${PALETTE.water}"/>`,
-    `<g stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round">${countries.join("")}</g>`,
+    `<g stroke="${PALETTE.border}" stroke-width="0.8" stroke-linejoin="round">${countries.join("")}</g>`,
   ].join("");
 }
 

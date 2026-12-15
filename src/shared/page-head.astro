@@ -1,4 +1,6 @@
 ---
+import { COLOR_TOKENS } from "@/shared/design-tokens";
+
 type Props = { title: string; isInstallable?: boolean };
 
 const { title, isInstallable = true } = Astro.props;
@@ -6,8 +8,8 @@ const { title, isInstallable = true } = Astro.props;
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#f4f6f1" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0f110d" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content={COLOR_TOKENS.light.canvas} media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content={COLOR_TOKENS.dark.canvas} media="(prefers-color-scheme: dark)" />
 <title>{title}</title>
 <meta name="application-name" content="traviz" />
 {

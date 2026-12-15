@@ -14,7 +14,7 @@ export type ViewMounts = Record<ViewName, (host: HTMLElement) => MountedView>;
 
 const INACTIVE_CLASS = "view-inactive";
 const PANEL_BEHIND_GLOBE_CLASSES = ["invisible", "pointer-events-none"];
-const TOP_BAR_FILL_CLASS = "bg-canvas-soft";
+const TOP_BAR_FILL_CLASS = "bg-canvas";
 const IDLE_FALLBACK_MS = 200;
 
 function whenIdle(callback: () => void) {

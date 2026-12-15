@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { GLOBE_PALETTES } from "@/features/globe/server";
 import { renderSharePng } from "@/features/sharing/services/share-image";
 import {
   SHARE_IMAGE_HEIGHT,
@@ -35,8 +36,8 @@ describe("the share image", () => {
   });
 
   test("paints the facing marked countries in their state's colour", () => {
-    expect(fillCount(svg, "#9fe870")).toBe(2 + 2);
-    expect(fillCount(svg, "#b9bdb5")).toBe(1 + 1);
+    expect(fillCount(svg, GLOBE_PALETTES.light.states.visited)).toBe(2 + 2);
+    expect(fillCount(svg, GLOBE_PALETTES.light.states.not_interested)).toBe(1 + 1);
   });
 
   test("says country for a single visit", () => {

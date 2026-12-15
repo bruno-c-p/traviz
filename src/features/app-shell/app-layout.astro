@@ -26,16 +26,16 @@ const { view, marks } = Astro.props;
     {view === "globe" && <script is:inline set:html={WEB_FONTS_AFTER_LOAD_SCRIPT} />}
     <script is:inline set:html={EARLY_TAPS_SCRIPT} />
   </head>
-  <body class="bg-canvas-soft font-sans text-ink">
+  <body class="bg-canvas font-sans text-ink">
     <TopBar view={view} />
     <TabBar view={view} />
     <UpdateBanner />
-    <div class="fixed inset-0 overflow-hidden bg-canvas-soft">
+    <div class="fixed inset-0 overflow-hidden bg-canvas">
       <div data-globe-slot class="absolute inset-0"><slot name="globe" /></div>
       <div
         data-panel-scroll
         class:list={[
-          "absolute inset-0 z-10 overflow-y-auto bg-canvas-soft pb-32 md:top-[76px] md:pb-12",
+          "absolute inset-0 z-10 overflow-y-auto bg-canvas pb-16 md:top-16 md:pb-12",
           view === "globe" && "invisible pointer-events-none",
         ]}
       >

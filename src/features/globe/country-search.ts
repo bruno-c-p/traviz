@@ -9,12 +9,12 @@ import { searchGlobeCountries } from "@/features/globe/globe-countries";
 import type { GlobeCountry } from "@/features/globe/globe-countries";
 import { cn } from "@/shared/cn";
 
-const OPTION_CLASS = "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3";
-const ACTIVE_OPTION_CLASS = "bg-canvas-soft";
-const EMPTY_OPTION_CLASS = "px-3 py-3 text-sm text-body";
-const CODE_CLASS = "w-9 shrink-0 font-mono text-xs text-mute";
-const NAME_CLASS = "min-w-0 flex-1 truncate text-[15px] font-medium text-ink";
-const CONTINENT_CLASS = "shrink-0 text-xs text-mute";
+const OPTION_CLASS = "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3";
+const ACTIVE_OPTION_CLASS = "bg-ink/5";
+const EMPTY_OPTION_CLASS = "px-3 py-3 text-sm text-ink/80";
+const CODE_CLASS = "w-8 shrink-0 font-mono text-xs text-ink/60";
+const NAME_CLASS = "min-w-0 flex-1 truncate text-sm font-normal text-ink";
+const CONTINENT_CLASS = "shrink-0 text-xs text-ink/60";
 
 function textSpan(className: string, text: string): HTMLSpanElement {
   const span = document.createElement("span");

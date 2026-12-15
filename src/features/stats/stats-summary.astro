@@ -9,102 +9,80 @@ type Props = { marks: Promise<MarksSnapshot | null> };
 const snapshot = await Astro.props.marks;
 const model = statsModel(CONTINENT_POOLS, snapshot?.ok === true ? snapshot.marks : {});
 
-const tiles = [
-  { stat: "want", label: "Quero ir", value: model.want, color: STATE_COLORS.want },
+const secondaryStats = [
+  { stat: "want", label: "quero ir", value: model.want, color: STATE_COLORS.want },
   {
     stat: "not-interested",
-    label: "Sem interesse",
+    label: "sem interesse",
     value: model.excluded,
     color: STATE_COLORS.not_interested,
   },
 ];
 ---
 
-<div class="flex flex-wrap gap-4">
-  <section
-    aria-label="Lugares visitados"
-    class="flex min-w-0 flex-[2_1_420px] flex-col justify-center gap-4 rounded-[28px] bg-ink-deep p-6 text-white md:p-7"
-  >
-    <span class="font-mono text-xs uppercase tracking-wider text-primary-neutral">
-      Lugares visitados
-    </span>
-    <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <span class="flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
-        <span
-          data-stat="visited"
-          class="text-7xl font-bold tracking-tight text-primary md:text-8xl">{model.visited}</span
-        >
-        <span data-stat="total" class="text-lg text-primary-neutral md:text-xl"
-          >{model.totalText}</span
-        >
-      </span>
-    </span>
-    <span class="flex h-2.5 gap-1">
+<section aria-label="Lugares visitados" class="flex flex-col gap-4 border-b border-line pb-8">
+  <span class="flex flex-wrap items-baseline gap-x-3 tabular-nums">
+    <span data-stat="visited" class="text-2xl font-semibold tracking-tight text-ink"
+      >{model.visited}</span
+    >
+    <span data-stat="total" class="text-base text-ink/60">{model.totalText}</span>
+  </span>
+  <span class="flex h-2 gap-1">
+    <span
+      data-stat="reachable"
+      class="block overflow-hidden rounded-full bg-line transition-[width] duration-300 ease-out"
+      style={`width:${model.reachableWidth}%`}
+    >
       <span
-        data-stat="reachable"
-        class="block overflow-hidden rounded-full bg-ink-deep-soft transition-[width] duration-300 ease-out"
-        style={`width:${model.reachableWidth}%`}
-      >
-        <span
-          data-stat="bar"
-          class="block h-full rounded-full transition-transform duration-300 ease-out"
-          style={`transform:translateX(${model.visitedOffset}%);background-color:${STATE_COLORS.visited}`}
-        ></span>
-      </span>
-      <span
-        data-stat="excluded-bar"
-        hidden={model.excluded === 0}
-        class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
-        aria-hidden="true"></span>
+        data-stat="bar"
+        class="block h-full rounded-full transition-transform duration-300 ease-out"
+        style={`transform:translateX(${model.visitedOffset}%);background-color:${STATE_COLORS.visited}`}
+      ></span>
     </span>
     <span
-      data-stat="excluded-text"
+      data-stat="excluded-bar"
       hidden={model.excluded === 0}
-      class="-mt-1 text-[13px] text-primary-neutral">{model.excludedText}</span
-    >
-  </section>
-  <div class="grid min-w-0 flex-[1_1_260px] grid-cols-2 gap-3 md:grid-cols-1">
+      class="block flex-1 rounded-full"
+      style={`background-color:${STATE_COLORS.not_interested}`}
+      aria-hidden="true"></span>
+  </span>
+  <span class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/60">
     {
-      tiles.map((tile) => (
-        <div class="flex flex-col justify-between gap-2 rounded-3xl bg-canvas p-4 shadow-card md:flex-row md:items-center md:px-5">
-          <span class="order-2 flex items-center gap-2 text-sm font-medium text-body md:order-1">
-            <span
-              aria-hidden="true"
-              class="size-2.5 shrink-0 rounded-full ring-1 ring-ink/10"
-              style={`background-color:${tile.color}`}
-            />
-            {tile.label}
-          </span>
+      secondaryStats.map((secondaryStat) => (
+        <span class="flex items-center gap-2">
           <span
-            data-stat={tile.stat}
-            class="order-1 text-3xl font-bold tabular-nums tracking-tight text-ink md:order-2"
-          >
-            {tile.value}
+            aria-hidden="true"
+            class="size-2 shrink-0 rounded-full"
+            style={`background-color:${secondaryStat.color}`}
+          />
+          <span>
+            <span data-stat={secondaryStat.stat} class="font-semibold tabular-nums text-ink">
+              {secondaryStat.value}
+            </span>{" "}
+            {secondaryStat.label}
           </span>
-        </div>
+        </span>
       ))
     }
-  </div>
-</div>
+  </span>
+</section>
 
-<section aria-labelledby="continents-heading" class="flex flex-col gap-3">
-  <h2 id="continents-heading" class="font-mono text-xs uppercase tracking-wider text-mute">
-    Por continente
-  </h2>
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<section aria-labelledby="continents-heading" class="flex flex-col gap-4">
+  <h2 id="continents-heading" class="text-lg font-semibold text-ink">Por continente</h2>
+  <div class="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
     {
       model.continents.map((continent) => (
         <article
           data-stat-continent={continent.continent}
-          class="flex flex-col gap-3.5 rounded-3xl bg-canvas p-5 shadow-card"
+          class="flex flex-col gap-2 border-t border-line py-4"
         >
           <div class="flex items-baseline justify-between gap-3">
-            <h3 class="text-lg font-semibold text-ink">{continent.continent}</h3>
-            <span data-stat="count" class="font-mono text-[13px] tabular-nums text-mute">
+            <h3 class="text-base font-semibold text-ink">{continent.continent}</h3>
+            <span data-stat="count" class="text-sm tabular-nums text-ink/60">
               {continent.countText}
             </span>
           </div>
-          <div class="flex h-2.5 overflow-hidden rounded-full bg-land">
+          <div class="flex h-2 overflow-hidden rounded-full bg-line">
             {COUNTRY_STATES.map((countryState, index) => (
               <div
                 data-stat="share"
@@ -112,9 +90,6 @@ const tiles = [
               />
             ))}
           </div>
-          <p data-stat="summary" class="text-[13px] text-body">
-            {continent.summary}
-          </p>
         </article>
       ))
     }

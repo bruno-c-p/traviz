@@ -6,7 +6,7 @@ type Props = { class?: string };
 const { class: className } = Astro.props;
 
 const DANGER_BUTTON_CLASS =
-  "pressable min-h-11 rounded-full bg-negative px-5 text-sm font-semibold text-white hover:bg-negative-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
+  "pressable min-h-12 rounded-full bg-ink px-6 text-sm font-semibold text-canvas hover:bg-ink/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
 ---
 
 <section
@@ -16,20 +16,20 @@ const DANGER_BUTTON_CLASS =
 >
   <h2
     id="danger-zone-heading"
-    class="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-negative-text"
+    class="flex items-center gap-2 text-sm font-semibold text-ink"
   >
-    <InlineIcon name="exclamation-triangle" class="size-3.5" />
+    <InlineIcon name="exclamation-triangle" class="size-4" />
     Zona de perigo
   </h2>
-  <p class="text-sm leading-relaxed text-body">
+  <p class="text-sm text-ink/60">
     Apaga todas as marcações para sempre. Não dá para desfazer.
   </p>
   <div
     data-reset-confirmation
     hidden
-    class="flex origin-top flex-col gap-3 rounded-2xl bg-negative-pale p-4 transition-[opacity,scale] duration-200 ease-out starting:opacity-0 motion-safe:starting:scale-[0.98]"
+    class="flex origin-top flex-col gap-3 rounded-lg border border-ink p-4 transition-[opacity,scale] duration-200 ease-out starting:opacity-0 motion-safe:starting:scale-[0.98]"
   >
-    <p class="text-sm font-medium text-negative-darkest">
+    <p class="text-sm font-semibold text-ink">
       Tem certeza? Todas as marcações serão apagadas para sempre.
     </p>
     <div class="flex flex-wrap gap-2">
@@ -39,15 +39,19 @@ const DANGER_BUTTON_CLASS =
       <button
         type="button"
         data-reset-cancel
-        class="pressable min-h-11 rounded-full bg-canvas px-5 text-sm font-semibold text-ink hover:bg-land focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        class="pressable min-h-12 rounded-full border border-line px-6 text-sm font-semibold text-ink hover:bg-ink/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         Cancelar
       </button>
     </div>
   </div>
-  <button type="button" data-reset-ask class:list={[DANGER_BUTTON_CLASS, "self-start"]}>
+  <button
+    type="button"
+    data-reset-ask
+    class="pressable min-h-12 self-start rounded-full border border-line px-6 text-sm font-semibold text-ink hover:bg-ink/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+  >
     Apagar todos os dados
   </button>
   <div data-reset-status class="contents"></div>
-  <p data-reset-done role="status" hidden class="text-sm text-body">Todos os dados foram apagados.</p>
+  <p data-reset-done role="status" hidden class="text-sm text-ink/60">Todos os dados foram apagados.</p>
 </section>

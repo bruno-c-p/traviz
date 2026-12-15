@@ -18,7 +18,7 @@ const options = continentOptions(LIST_ROWS, snapshot?.ok === true ? snapshot.mar
 <nav
   aria-label="Continentes"
   data-list-sidebar
-  class="hidden w-[280px] shrink-0 flex-col gap-1 rounded-3xl bg-canvas p-2.5 shadow-card md:sticky md:top-2 md:order-first md:flex"
+  class="hidden w-3xs shrink-0 flex-col gap-1 md:sticky md:top-0 md:order-first md:flex"
 >
   {
     options.map((option) => (
@@ -32,11 +32,11 @@ const options = continentOptions(LIST_ROWS, snapshot?.ok === true ? snapshot.mar
           <span data-label class={sidebarLabelClass(option.continent === null)}>
             {option.label}
           </span>
-          <span data-count class="font-mono text-xs tabular-nums text-mute">
+          <span data-count class="text-xs tabular-nums text-ink/60">
             {`${option.visited} / ${option.total}`}
           </span>
         </span>
-        <span class="block h-1.5 overflow-hidden rounded-full bg-land">
+        <span class="block h-1 overflow-hidden rounded-full bg-line">
           <span
             data-bar
             class="block h-full rounded-full transition-transform duration-300 ease-out"

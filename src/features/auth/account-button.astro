@@ -13,10 +13,10 @@ const { class: className } = Astro.props;
   aria-haspopup="dialog"
   aria-expanded="false"
   class:list={[
-    "flex size-12 shrink-0 items-center justify-center rounded-full bg-ink-deep text-base font-semibold text-primary shadow-float pressable hover:bg-ink-deep-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
+    "flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-base font-semibold text-canvas pressable hover:bg-ink/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
     className,
   ]}
 >
-  <Icon name="person" size="size-5" class="in-data-account-initial:hidden" />
+  <Icon name="person" size="size-4" class="in-data-account-initial:hidden" />
   <span aria-hidden="true" class="after:content-(--account-initial)"></span>
 </button>

@@ -48,12 +48,12 @@ const VIEW_ORDER: readonly ViewName[] = NAVIGATION_ITEMS.map((item) => item.view
 export type NavPlacement = "top" | "tab";
 
 const LINK_CLASSES: Record<NavPlacement, string> = {
-  top: "flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
-  tab: "flex min-h-14 flex-col items-center justify-center gap-1 rounded-[18px] text-xs font-semibold pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+  top: "flex min-h-8 items-center gap-2 rounded-full px-3 text-sm font-semibold pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
+  tab: "flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
 };
 
-const ACTIVE_LINK_CLASS = "bg-active text-on-active";
-const IDLE_LINK_CLASS = "text-body hover:bg-canvas-soft hover:text-ink";
+const ACTIVE_LINK_CLASS = "bg-ink text-canvas";
+const IDLE_LINK_CLASS = "text-ink/60 hover:bg-ink/10 hover:text-ink";
 
 export function navLinkClass(placement: NavPlacement, isActive: boolean): string {
   return `${LINK_CLASSES[placement]} ${isActive ? ACTIVE_LINK_CLASS : IDLE_LINK_CLASS}`;

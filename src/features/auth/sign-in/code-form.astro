@@ -13,9 +13,9 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
 ---
 
 <form data-sign-in-step="code" hidden class="flex flex-col gap-3">
-  <div class="mb-2 flex items-start gap-3 rounded-2xl bg-primary-pale p-4">
-    <InlineIcon name="envelope-closed" class="mt-0.5 size-5 text-on-primary-pale" />
-    <p class="min-w-0 text-[15px] leading-relaxed text-on-primary-pale">
+  <div class="mb-2 flex items-start gap-3 rounded-lg border border-line p-4">
+    <InlineIcon name="envelope-closed" class="mt-1 size-4 text-ink" />
+    <p class="min-w-0 text-sm text-ink">
       Enviamos um código de {CODE_LENGTH} dígitos para{" "}<span
         data-code-email
         class="font-semibold wrap-anywhere"></span>. Digite-o para{" "}<span data-code-reason
@@ -34,7 +34,7 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
     required
     placeholder={"0".repeat(CODE_LENGTH)}
     data-sign-in-field="code"
-    class:list={["tracking-[0.3em]", INPUT_CLASS]}
+    class:list={["", INPUT_CLASS]}
   />
   <p id="code-error" data-sign-in-error role="alert" hidden class={ERROR_CLASS}></p>
   <p data-code-resent role="status" hidden class={HINT_CLASS}>Enviamos um novo código.</p>

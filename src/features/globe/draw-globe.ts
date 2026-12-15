@@ -26,8 +26,6 @@ const SELECTED_MARKER_RADIUS = 5;
 const SELECTED_MARKER_RING_WIDTH = 2.5;
 const MARKER_LABEL_GAP = SELECTED_MARKER_RADIUS + SELECTED_MARKER_RING_WIDTH;
 const WIDTH_MAX_ZOOM = 6;
-const HALO_SPREAD = 0.12;
-const HAZE_START = 0.82;
 
 const LABEL_LINE_HEIGHT = 1.1;
 const LABEL_MAX_WIDTH_EMS = 6;
@@ -85,7 +83,7 @@ function fillCircle(
   context: CanvasRenderingContext2D,
   [x, y]: [number, number],
   radius: number,
-  fill: string | CanvasGradient,
+  fill: string,
 ) {
   context.beginPath();
   context.arc(x, y, radius, 0, 2 * Math.PI);
@@ -93,34 +91,10 @@ function fillCircle(
   context.fill();
 }
 
-function radialFade(
-  context: CanvasRenderingContext2D,
-  [x, y]: [number, number],
-  [innerRadius, outerRadius]: [number, number],
-  [innerColor, outerColor]: [string, string],
-) {
-  const gradient = context.createRadialGradient(x, y, innerRadius, x, y, outerRadius);
-
-  gradient.addColorStop(0, innerColor);
-  gradient.addColorStop(1, outerColor);
-
-  return gradient;
-}
-
 function drawSphere({ context, view, width, height, palette }: GlobeFrame) {
-  const center = view.projection.translate();
-  const { radius } = view;
-  const haloRadius = radius * (1 + HALO_SPREAD);
-
   context.fillStyle = palette.space;
   context.fillRect(0, 0, width, height);
-  fillCircle(
-    context,
-    center,
-    haloRadius,
-    radialFade(context, center, [radius, haloRadius], [palette.halo, palette.clear]),
-  );
-  fillCircle(context, center, radius, palette.water);
+  fillCircle(context, view.projection.translate(), view.radius, palette.water);
 }
 
 type CountryPart = GlobeScene["countries"][number]["parts"][number];
@@ -277,18 +251,6 @@ function drawMarkers(
   );
 }
 
-function drawHaze({ context, view, palette }: GlobeFrame) {
-  const center = view.projection.translate();
-  const { radius } = view;
-
-  fillCircle(
-    context,
-    center,
-    radius,
-    radialFade(context, center, [radius * HAZE_START, radius], [palette.clear, palette.haze]),
-  );
-}
-
 function roundLabelSize(size: number): number {
   return Math.round(size * LABEL_SIZE_STEPS_PER_PIXEL) / LABEL_SIZE_STEPS_PER_PIXEL;
 }
@@ -420,6 +382,5 @@ export function drawGlobe(frame: GlobeFrame) {
   drawSphere(frame);
   drawCountries(frame);
   drawMarkers(frame, placed);
-  drawHaze(frame);
   drawLabels(frame, placed);
 }

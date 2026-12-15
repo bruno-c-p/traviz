@@ -13,34 +13,27 @@ const announcement = tallyAnnouncement(
 );
 ---
 
-<section aria-labelledby="landing-title" class="relative lg:grid lg:grid-cols-12 lg:gap-x-(--gutter)">
+<section aria-labelledby="landing-title" class="relative lg:grid lg:grid-cols-12 lg:gap-x-8">
   <div
-    class="flex flex-col gap-6 pt-24 md:grid md:grid-cols-2 md:gap-x-(--gutter) lg:sticky lg:top-0 lg:col-span-4 lg:flex lg:h-svh lg:min-h-[46rem] lg:gap-5 lg:self-start lg:pt-22 lg:pb-6"
+    class="flex flex-col gap-6 pt-8 md:grid md:grid-cols-2 md:gap-x-8 lg:sticky lg:top-0 lg:col-span-4 lg:flex lg:h-svh lg:gap-6 lg:self-start lg:pt-8 lg:pb-6"
   >
-    <div class="flex flex-col items-start gap-5 md:self-center lg:self-auto">
+    <div class="flex flex-col items-start gap-4 md:self-center lg:self-auto">
       <h1
         id="landing-title"
-        class="-ml-[0.04em] text-[clamp(2.75rem,1.2rem+3.3vw,4.25rem)] leading-[0.95] font-bold tracking-[-0.045em] text-balance text-ink"
+        class="text-2xl font-semibold tracking-tight text-balance text-ink"
       >
         Conte o mundo.
       </h1>
-      <p class="max-w-[22rem] text-[17px] leading-[1.5] text-body lg:min-h-[4lh]">
+      <p class="max-w-xs text-base text-ink/60">
         Marque os países onde você já esteve, os que quer conhecer e os que dispensa. O Traviz guarda
         tudo num globo, numa lista e nos seus totais.
       </p>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <ActionLink href={signInPath()} label="Comece seu mapa" tone="primary" />
-        <p class="text-[13px] text-mute">Entre com seu e-mail e uma senha.</p>
-      </div>
+      <ActionLink href={signInPath()} label="Comece seu mapa" tone="primary" />
     </div>
     <div
-      class="mx-auto aspect-square w-full max-w-[22rem] md:max-w-none lg:aspect-auto lg:min-h-0 lg:flex-1"
+      class="mx-auto aspect-square w-full max-w-sm md:max-w-none lg:aspect-auto lg:min-h-0 lg:flex-1"
     >
       <div class="relative size-full">
-        <div
-          class="absolute top-1/2 left-1/2 aspect-square h-[88%] max-w-full -translate-1/2 rounded-full bg-land"
-        >
-        </div>
         <div data-globe aria-hidden="true" class="absolute inset-0"></div>
       </div>
     </div>
@@ -48,8 +41,8 @@ const announcement = tallyAnnouncement(
       <TallySummary size="large" />
     </div>
   </div>
-  <div class="pt-10 pb-6 lg:col-span-8 lg:pt-24 lg:pb-28">
-    <p id="wall-hint" class="mb-6 max-w-[56ch] text-[15px] leading-[1.75] text-body">
+  <div class="pt-8 pb-6 lg:col-span-8 lg:pt-8 lg:pb-16">
+    <p id="wall-hint" class="mb-6 max-w-xl text-sm text-ink/60">
       Os 195 países, de A a Z. Toque num nome uma vez para <StateChip state="visited" />, duas
       para{" "}<StateChip state="want" />, três para <StateChip state="not_interested" /> e mais
       uma para limpar. As marcações feitas aqui ficam só nesta página.
@@ -58,7 +51,8 @@ const announcement = tallyAnnouncement(
     <p class="sr-only" aria-live="polite" data-announcer>{announcement}</p>
   </div>
   <div
-    class="sticky bottom-0 z-10 -mx-(--gutter) border-t border-line bg-canvas-soft/95 px-(--gutter) py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm lg:hidden"
+    class="sticky bottom-0 z-10 -mx-4 border-t border-line bg-canvas px-4 py-3 md:-mx-8 md:px-8 lg:hidden"
+    style="padding-bottom:max(12px, env(safe-area-inset-bottom))"
   >
     <TallySummary size="compact" />
   </div>

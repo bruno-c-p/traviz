@@ -19,8 +19,8 @@ const { marks, isActive } = Astro.props;
 
 <div data-view="globe" class:list={["absolute inset-0", !isActive && "view-inactive"]}>
   <div class="absolute inset-0">
-    <div data-globe-host class="h-full w-full bg-land"></div>
-    <ZoomControls class="fixed bottom-24 right-6 z-30 hidden md:flex" />
+    <div data-globe-host class="h-full w-full bg-canvas"></div>
+    <ZoomControls class="fixed bottom-6 right-6 z-30 hidden md:flex" />
   </div>
   {
     !isActive && (
@@ -30,20 +30,20 @@ const { marks, isActive } = Astro.props;
     )
   }
 
-  <div class="fixed inset-x-4 top-4 z-40 flex items-center gap-2.5 md:hidden">
+  <div class="fixed inset-x-4 top-4 z-40 flex items-center gap-3 md:hidden">
     <CountrySearch class="min-w-0 flex-1" listboxId="globe-search-results-mobile" />
     <AccountButton />
   </div>
 
-  <div data-globe-top-tools class="fixed right-[82px] top-4 z-40 hidden md:block">
-    <CountrySearch class="w-48 lg:w-64" listboxId="globe-search-results" />
+  <div data-globe-top-tools class="fixed right-16 top-2 z-40 mr-4 hidden md:block">
+    <CountrySearch class="w-3xs" listboxId="globe-search-results" />
   </div>
 
-  <MapLegend class="fixed bottom-10 left-6 z-30 hidden md:flex" />
+  <MapLegend class="fixed bottom-6 left-6 z-30 hidden md:flex" />
 
   <aside
     aria-label="Detalhes do globo"
-    class="fixed right-6 top-[88px] z-30 hidden max-h-[calc(100dvh-112px)] w-[340px] flex-col gap-4 overflow-y-auto md:flex lg:w-[380px]"
+    class="pointer-events-none fixed top-16 right-6 bottom-16 z-30 hidden w-xs flex-col gap-3 overflow-y-auto md:flex lg:w-sm *:pointer-events-auto"
   >
     <CountryCard />
     <GlobeHint />
@@ -52,7 +52,7 @@ const { marks, isActive } = Astro.props;
 
   <div
     class="fixed inset-x-4 z-30 md:hidden"
-    style="bottom:calc(max(1rem, env(safe-area-inset-bottom)) + 84px)"
+    style="bottom:calc(max(4px, env(safe-area-inset-bottom)) + 64px)"
   >
     <ProgressCard variant="peek" marks={marks} />
   </div>

@@ -15,11 +15,11 @@ const THEME_ICONS: Record<ThemeChoice, InlineIconName> = {
   data-theme-picker
   role="radiogroup"
   aria-label="Tema"
-  class="grid grid-cols-3 gap-1 rounded-full bg-canvas-soft p-1"
+  class="grid grid-cols-3 gap-1 rounded-full border border-line p-1"
 >
   {
     THEME_CHOICES.map((option) => (
-      <label class="pressable flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-body hover:text-ink has-checked:bg-canvas has-checked:text-ink has-checked:shadow-card has-focus-visible:ring-2 has-focus-visible:ring-ink">
+      <label class="pressable flex min-h-8 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-ink/60 hover:text-ink has-checked:bg-ink has-checked:text-canvas has-focus-visible:ring-2 has-focus-visible:ring-ink">
         <input type="radio" name="theme" value={option} class="sr-only" />
         <InlineIcon name={THEME_ICONS[option]} class="size-4" />
         {THEME_LABELS[option]}

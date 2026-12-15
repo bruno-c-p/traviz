@@ -20,16 +20,15 @@ const sections = continentsOf(LIST_ROWS).map((continent) => {
 });
 ---
 
-<div data-list-card class="overflow-clip rounded-3xl bg-canvas shadow-card">
+<div data-list-card class="overflow-clip rounded-lg border border-line bg-canvas">
   {
     sections.map((section) => (
       <div data-list-section={section.continent}>
         <div
-          class="sticky top-0 z-10 flex items-center gap-2 bg-canvas-soft/95 px-5 font-mono text-xs uppercase tracking-wider text-mute"
-          style="height:40px"
+          class="sticky top-0 z-10 flex h-8 items-center gap-2 bg-canvas px-4 text-xs text-ink/60"
         >
-          <span class="text-ink">{section.continent}</span>
-          <span data-count>{section.total}</span>
+          <span class="font-semibold text-ink">{section.continent}</span>
+          <span data-count class="tabular-nums">{section.total}</span>
         </div>
         {section.rows.map((row) => (
           <CountryRow
@@ -47,7 +46,7 @@ const sections = continentsOf(LIST_ROWS).map((continent) => {
     ))
   }
   <div data-list-results></div>
-  <p data-list-empty hidden class="px-6 py-12 text-center text-[15px] text-body"></p>
+  <p data-list-empty hidden class="px-6 py-12 text-center text-sm text-ink/60"></p>
 </div>
 <template data-row-template>
   <CountryRow code="" name="" isTerritory={true} state={undefined} isDeferred={true} />

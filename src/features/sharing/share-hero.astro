@@ -16,41 +16,35 @@ const dateText = shareDateText(share.createdAt);
 
 <section
   aria-labelledby="share-title"
-  class="grid gap-10 pt-24 pb-12 md:grid-cols-2 md:items-center md:gap-8 lg:min-h-[min(48rem,100svh)] lg:pt-28"
+  class="grid gap-8 py-8 md:grid-cols-2 md:items-center md:py-16"
 >
-  <div class="flex flex-col items-start gap-6">
-    <p class="font-mono text-xs tracking-[0.08em] text-mute uppercase">
+  <div class="flex flex-col items-start gap-4">
+    <p class="text-sm text-ink/60">
       Mapa compartilhado{dateText !== "" && <> · {dateText}</>}
     </p>
     <h1
       id="share-title"
-      class="-ml-[0.04em] flex flex-col text-[clamp(2.75rem,1.2rem+3.3vw,4.25rem)] leading-[0.95] font-bold tracking-[-0.045em] text-balance text-ink"
+      class="text-2xl font-semibold tracking-tight text-balance text-ink"
     >
-      <span class="font-mono text-[1.6em] font-medium tracking-[-0.06em] tabular-nums"
-        >{counts.visited}</span
-      >
-      <span>{counts.visited === 1 ? "país visitado." : "países visitados."}</span>
+      <span class="tabular-nums">{counts.visited}</span>{" "}
+      {counts.visited === 1 ? "país visitado." : "países visitados."}
     </h1>
-    <ul class="flex flex-wrap gap-2 text-[15px]" aria-label="Marcações deste mapa">
+    <ul class="flex flex-wrap gap-2 text-sm" aria-label="Marcações deste mapa">
       {
         COUNTRY_STATES.map((state) => (
           <li class:list={[STATE_CHIP_CLASS, STATE_FILLS[state], "py-1"]}>
-            {STATE_LABELS[state]} <span class="font-mono tabular-nums">{counts[state]}</span>
+            {STATE_LABELS[state]} <span class="tabular-nums">{counts[state]}</span>
           </li>
         ))
       }
     </ul>
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3 pt-2">
       <ActionLink href={welcomePath()} label="Faça seu próprio mapa" tone="primary" />
-      <ActionLink href={shareImageLinkPath(share.id, true)} label="Baixar imagem" tone="quiet" />
+      <ActionLink href={shareImageLinkPath(share.id, true)} label="Baixar imagem" tone="secondary" />
     </div>
   </div>
-  <div class="mx-auto aspect-square w-full max-w-[26rem] md:max-w-none">
+  <div class="mx-auto aspect-square w-full max-w-sm md:max-w-md">
     <div class="relative size-full">
-      <div
-        class="absolute top-1/2 left-1/2 aspect-square h-[88%] max-w-full -translate-1/2 rounded-full bg-land"
-      >
-      </div>
       <div
         data-globe
         data-center={shareCenter(share.marks).join(",")}

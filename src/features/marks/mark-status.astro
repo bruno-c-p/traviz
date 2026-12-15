@@ -10,14 +10,14 @@ const { class: className } = Astro.props;
   role="status"
   data-mark-status
   hidden
-  class:list={["flex min-w-0 items-center gap-1 text-negative-text", className]}
+  class:list={["flex min-w-0 items-center gap-1 text-ink", className]}
 >
   <span data-status-text class="min-w-0 truncate"></span>
   <button
     type="button"
     data-status-dismiss
     aria-label="Dispensar"
-    class="pressable flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-canvas-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+    class="pressable flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
   >
     <Icon name="cross-2" size="size-3" />
   </button>

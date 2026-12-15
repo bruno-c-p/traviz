@@ -4,7 +4,6 @@ import {
   BUSY_SPINNER_CLASS,
   COUNTRY_STATES,
   STATE_LABELS,
-  STATE_SHORT_LABELS,
 } from "@/features/marks";
 import type { CountryState } from "@/features/marks";
 import Icon from "@/shared/icons/icon.astro";
@@ -32,19 +31,19 @@ const STATE_ICONS: Record<CountryState, IconName> = {
   class:list={[isDeferred && "[content-visibility:auto]"]}
   style={`height:${ROW_HEIGHT}px;contain-intrinsic-size:auto ${ROW_HEIGHT}px`}
 >
-  <div class="flex h-full items-center gap-3 border-t border-canvas-soft bg-canvas px-4 sm:px-5">
-    <span data-row-code class="hidden w-10 shrink-0 font-mono text-xs text-mute sm:inline"
+  <div class="flex h-full items-center gap-3 border-t border-line bg-canvas pr-2 pl-4">
+    <span data-row-code class="hidden w-8 shrink-0 font-mono text-xs text-ink/60 lg:inline"
       >{code}</span
     >
     <div data-row-text class="flex min-w-0 flex-1 flex-col">
-      <span data-row-name class="truncate text-[15px] font-medium text-ink">{name}</span>
+      <span data-row-name class="truncate text-sm text-ink">{name}</span>
     </div>
     {
       isTerritory && (
         <span
           data-row-territory
           title="Território, fora da contagem dos 195 países"
-          class="hidden shrink-0 rounded-full bg-canvas-soft px-2 py-1 font-mono text-[10px] uppercase leading-none tracking-wide text-mute lg:inline"
+          class="hidden shrink-0 text-xs text-ink/60 lg:inline"
         >
           Território
         </span>
@@ -54,7 +53,7 @@ const STATE_ICONS: Record<CountryState, IconName> = {
       role="group"
       aria-label={`Marcar ${name}`}
       data-code={code}
-      class="flex shrink-0 gap-0.5 rounded-full bg-canvas-soft p-1"
+      class="flex shrink-0 gap-1"
     >
       {
         COUNTRY_STATES.map((countryState) => (
@@ -68,16 +67,13 @@ const STATE_ICONS: Record<CountryState, IconName> = {
           >
             <Icon
               name={STATE_ICONS[countryState]}
-              size="size-[15px]"
-              class="group-aria-busy:invisible sm:hidden"
+              size="size-4"
+              class="group-aria-busy:invisible"
             />
-            <span aria-hidden="true" class="hidden group-aria-busy:invisible sm:inline">
-              {STATE_SHORT_LABELS[countryState]}
-            </span>
             <span
               aria-hidden="true"
               class:list={[
-                "absolute inset-0 m-auto hidden size-[15px] border-2 group-aria-busy:block",
+                "absolute inset-0 m-auto hidden size-4 border-2 group-aria-busy:block",
                 BUSY_SPINNER_CLASS,
               ]}
             />

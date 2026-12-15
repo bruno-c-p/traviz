@@ -10,42 +10,42 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
 <dialog
   data-account-menu
   aria-labelledby="account-menu-heading"
-  class="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[calc(100dvh-3rem)] w-full max-w-none overflow-y-auto rounded-t-[28px] border-0 bg-canvas p-0 text-ink shadow-card transition-[opacity,translate] duration-200 ease-out backdrop:bg-black/40 starting:opacity-0 motion-safe:starting:translate-y-3 md:inset-x-auto md:top-[76px] md:right-6 md:bottom-auto md:max-h-[calc(100dvh-100px)] md:w-[380px] md:rounded-3xl md:motion-safe:starting:-translate-y-2"
+  class="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none overflow-y-auto rounded-t-lg border border-line bg-canvas p-0 text-ink transition-[opacity,translate] duration-200 ease-out backdrop:bg-ink/40 starting:opacity-0 motion-safe:starting:translate-y-3 md:inset-x-auto md:top-16 md:right-6 md:bottom-auto md:w-sm md:rounded-lg md:motion-safe:starting:-translate-y-2"
 >
   <div
-    class="flex flex-col gap-6 px-5 pt-5"
-    style="padding-bottom:max(1.25rem, env(safe-area-inset-bottom))"
+    class="flex flex-col gap-6 px-4 pt-4"
+    style="padding-bottom:max(16px, env(safe-area-inset-bottom))"
   >
     <div class="flex items-center justify-between gap-3">
-      <h2 id="account-menu-heading" class="text-xl font-bold tracking-tight text-ink">Conta</h2>
+      <h2 id="account-menu-heading" class="text-lg font-semibold tracking-tight text-ink">Conta</h2>
       <button
         type="button"
         data-account-menu-close
         aria-label="Fechar"
-        class="pressable -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-body hover:bg-canvas-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        class="pressable -mr-2 flex size-8 shrink-0 items-center justify-center rounded-full text-ink/60 hover:bg-ink/10 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
-        <Icon name="cross-2" size="size-5" />
+        <Icon name="cross-2" size="size-4" />
       </button>
     </div>
 
     <section aria-label="Conectado como" class="flex flex-col gap-3">
       <div
-        class="flex items-center justify-between gap-3 rounded-full bg-canvas-soft py-1.5 pl-4 pr-1.5"
+        class="flex items-center justify-between gap-3"
       >
-        <span data-account-email class="min-w-0 truncate text-sm font-medium text-ink"></span>
+        <span data-account-email class="min-w-0 truncate text-sm text-ink"></span>
         <button
           type="button"
           data-sign-out
-          class="pressable flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-canvas px-4 text-sm font-semibold text-ink hover:bg-land focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink disabled:cursor-not-allowed disabled:opacity-60"
+          class="pressable flex min-h-8 shrink-0 items-center gap-2 rounded-full border border-line px-3 text-sm font-semibold text-ink hover:bg-ink/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
           <InlineIcon name="exit" class="size-4" />
           <span data-sign-out-label>{SIGN_OUT_LABEL}</span>
         </button>
       </div>
-      <p class="text-sm leading-relaxed text-body">
+      <p class="text-sm text-ink/60">
         Suas marcações ficam salvas nesta conta. Entre em qualquer aparelho para continuar de onde parou.
       </p>
-      <p data-sign-out-failed role="alert" hidden class="text-sm text-negative-text">
+      <p data-sign-out-failed role="alert" hidden class="text-sm text-ink">
         Não foi possível sair. Verifique sua conexão e tente de novo.
       </p>
     </section>
@@ -54,10 +54,10 @@ import InlineIcon from "@/shared/icons/inline-icon.astro";
     <ShareSection />
 
     <section class="flex flex-col gap-3">
-      <h3 class="font-mono text-xs uppercase tracking-wider text-mute">Tema</h3>
+      <h3 class="text-sm font-semibold text-ink">Tema</h3>
       <ThemePicker />
     </section>
 
-    <DangerZone class="border-t border-line pt-5" />
+    <DangerZone class="border-t border-line pt-6" />
   </div>
 </dialog>

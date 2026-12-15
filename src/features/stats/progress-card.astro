@@ -14,53 +14,40 @@ const model = progressModel(countries, hasMarks ? snapshot.marks : {});
 const isPeek = variant === "peek";
 const Container = isPeek ? "a" : "section";
 
+const CARD_CLASS = "flex flex-col gap-3 rounded-lg border border-line bg-canvas p-4 text-ink";
+
 const containerProps = isPeek
   ? {
       href: statsPath(),
       "data-view-link": "stats",
       "aria-label": hasMarks ? model.summary : "Ver todas as estatísticas",
-      class:
-        "flex flex-col gap-2.5 rounded-3xl bg-ink-deep px-5 py-4 text-white shadow-float pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
+      class: `${CARD_CLASS} pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2`,
     }
-  : {
-      "aria-label": "Lugares visitados",
-      class: "flex flex-col gap-3.5 rounded-3xl bg-ink-deep p-5 text-white",
-    };
+  : { "aria-label": "Lugares visitados", class: CARD_CLASS };
 ---
 
 <Container data-progress-card={variant} {...containerProps}>
-  {
-    !isPeek && (
-      <span class="font-mono text-xs uppercase tracking-wider text-primary-neutral">
-        Lugares visitados
-      </span>
-    )
-  }
-  <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-    <span class="flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
-      <span
-        data-progress="visited"
-        class:list={["font-bold tracking-tight text-primary", isPeek ? "text-3xl" : "text-5xl"]}
+  <span class="flex items-baseline justify-between gap-3 tabular-nums">
+    <span class="flex items-baseline gap-2">
+      <span data-progress="visited" class="text-xl font-semibold tracking-tight"
         >{model.visited}</span
       >
-      <span
-        data-progress="total"
-        class:list={["text-primary-neutral", isPeek ? "text-[15px]" : "text-lg"]}
+      <span data-progress="total" class="text-sm text-ink/60"
         >{progressTotalText(model, variant)}</span
       >
     </span>
     {
       isPeek && (
-        <span data-progress="percent" class="font-mono text-[13px] text-primary-neutral">
+        <span data-progress="percent" class="text-sm text-ink/60">
           {model.percentText}
         </span>
       )
     }
   </span>
-  <span class:list={["flex gap-1", isPeek ? "h-1.5" : "h-2"]}>
+  <span class="flex h-2 gap-1">
     <span
       data-progress="reachable"
-      class="block overflow-hidden rounded-full bg-ink-deep-soft transition-[width] duration-300 ease-out"
+      class="block overflow-hidden rounded-full bg-line transition-[width] duration-300 ease-out"
       style={`width:${model.reachableWidth}%`}
     >
       <span
@@ -72,34 +59,35 @@ const containerProps = isPeek
     <span
       data-progress="excluded-bar"
       hidden={model.excluded === 0}
-      class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
+      class="block flex-1 rounded-full"
+      style={`background-color:${STATE_COLORS.not_interested}`}
       aria-hidden="true"></span>
   </span>
   {
     !isPeek && (
-      <>
-        <span class="grid grid-cols-2 gap-3 pt-1">
-          <span class="flex flex-col gap-0.5">
-            <span data-progress="want" class="text-2xl font-bold tabular-nums">
+      <span class="flex items-center justify-between gap-3 text-sm text-ink/60">
+        <span class="flex gap-4">
+          <span>
+            <span data-progress="want" class="font-semibold tabular-nums text-ink">
               {model.want}
-            </span>
-            <span class="text-[13px] text-primary-neutral">quero ir</span>
+            </span>{" "}
+            quero ir
           </span>
-          <span class="flex flex-col gap-0.5">
-            <span data-progress="excluded" class="text-2xl font-bold tabular-nums">
+          <span>
+            <span data-progress="excluded" class="font-semibold tabular-nums text-ink">
               {model.excluded}
-            </span>
-            <span class="text-[13px] text-primary-neutral">sem interesse</span>
+            </span>{" "}
+            sem interesse
           </span>
         </span>
         <a
           href={statsPath()}
           data-view-link="stats"
-          class="self-start rounded-md text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="rounded-sm font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
-          Ver todas as estatísticas
+          Estatísticas
         </a>
-      </>
+      </span>
     )
   }
 </Container>

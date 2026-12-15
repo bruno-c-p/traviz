@@ -7,22 +7,16 @@ export const COUNTRY_STATES: readonly CountryState[] = ["visited", "want", "not_
 export type StateColorKey = CountryState | "unmarked";
 
 export const STATE_COLORS: Record<StateColorKey, string> = {
-  visited: "var(--color-primary)",
+  visited: "var(--color-visited)",
   want: "var(--color-want)",
-  not_interested: "var(--color-skip)",
-  unmarked: "var(--color-land)",
+  not_interested: "color-mix(in oklab, var(--color-ink) 30%, var(--color-canvas))",
+  unmarked: "var(--color-line)",
 };
 
 export const STATE_LABELS: Record<CountryState, string> = {
   visited: "Visitado",
   want: "Quero ir",
   not_interested: "Sem interesse",
-};
-
-export const STATE_SHORT_LABELS: Record<CountryState, string> = {
-  visited: "Visitado",
-  want: "Quero",
-  not_interested: "Pular",
 };
 
 export const STATE_HINTS: Record<CountryState, string> = {

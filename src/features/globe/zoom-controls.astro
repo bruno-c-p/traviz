@@ -6,18 +6,18 @@ type Props = { class?: string };
 const { class: className } = Astro.props;
 
 const ZOOM_BUTTON_CLASS =
-  "flex size-11 items-center justify-center rounded-xl text-ink pressable hover:bg-canvas-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
+  "flex size-8 items-center justify-center rounded-sm text-ink pressable hover:bg-ink/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
 ---
 
 <div
   role="group"
   aria-label="Zoom"
-  class:list={["flex-col gap-1 rounded-2xl bg-canvas p-1 shadow-float", className]}
+  class:list={["flex-col gap-1 rounded-md border border-line bg-canvas p-1", className]}
 >
   <button type="button" data-zoom="in" aria-label="Aproximar" class={ZOOM_BUTTON_CLASS}>
-    <Icon name="plus" size="size-[18px]" />
+    <Icon name="plus" size="size-4" />
   </button>
   <button type="button" data-zoom="out" aria-label="Afastar" class={ZOOM_BUTTON_CLASS}>
-    <Icon name="minus" size="size-[18px]" />
+    <Icon name="minus" size="size-4" />
   </button>
 </div>

@@ -17,7 +17,7 @@ const counts = stateCounts(LIST_ROWS, marks, null);
   role="group"
   aria-label="Continente"
   data-list-chips
-  class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden"
+  class="-mx-4 flex gap-2 overflow-x-auto px-4 md:hidden"
 >
   {
     options.map((option) => (
@@ -35,13 +35,13 @@ const counts = stateCounts(LIST_ROWS, marks, null);
     ))
   }
 </div>
-<div role="group" aria-label="Filtrar por marcação" data-list-filters class="flex flex-wrap gap-2">
+<div role="group" aria-label="Filtrar por marcação" data-list-filters class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
   {
     LIST_FILTERS.map((filter) => (
       <button type="button" data-filter={filter.value} aria-pressed="false" class={filterClass(false)}>
         <span
           aria-hidden="true"
-          class="size-2.5 rounded-full ring-1 ring-ink/15"
+          class="size-2 rounded-full ring-1 ring-ink/10"
           style={`background-color:${STATE_COLORS[filter.value]}`}
         />
         {filter.label}

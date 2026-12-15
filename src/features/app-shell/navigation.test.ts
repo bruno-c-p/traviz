@@ -35,11 +35,11 @@ test("attribute values parse to a view or a placement", () => {
 });
 
 test("the selected link gets the active colours and the others the idle ones", () => {
-  expect(navLinkClass("tab", true)).toContain("bg-active text-on-active");
-  expect(navLinkClass("tab", true)).not.toContain("text-body");
-  expect(navLinkClass("top", false)).toContain("text-body hover:bg-canvas-soft hover:text-ink");
-  expect(navLinkClass("top", false)).toContain("min-h-10");
-  expect(navLinkClass("tab", false)).toContain("min-h-14");
+  expect(navLinkClass("tab", true)).toContain("bg-ink text-canvas");
+  expect(navLinkClass("tab", true)).not.toContain("text-ink/60");
+  expect(navLinkClass("top", false)).toContain("text-ink/60 hover:bg-ink/10 hover:text-ink");
+  expect(navLinkClass("top", false)).toContain("min-h-8");
+  expect(navLinkClass("tab", false)).toContain("min-h-12");
 });
 
 test("the views missing from the document are prefetched in tab order", () => {

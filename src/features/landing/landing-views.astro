@@ -18,19 +18,19 @@ const islands = WALL_COUNTRIES.filter((country) => ISLAND_CODES.includes(country
 const rows = listRows(WALL_COUNTRIES, SAMPLE_MARKS);
 
 const ROW_CLASS =
-  "grid gap-x-(--gutter) gap-y-4 border-t border-ink py-8 md:grid-cols-12 md:items-start";
+  "grid gap-x-8 gap-y-4 border-t border-line py-8 md:grid-cols-12 md:items-start";
 
 const NAME_CLASS =
-  "text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-none font-bold tracking-[-0.04em] md:col-span-4 lg:col-span-3";
+  "text-lg font-semibold md:col-span-4 lg:col-span-3";
 
-const TEXT_CLASS = "max-w-[34ch] text-[17px] leading-[1.5] text-body md:col-span-8 lg:col-span-4";
+const TEXT_CLASS = "max-w-sm text-base text-ink/60 md:col-span-8 lg:col-span-4";
 const SPECIMEN_CLASS = "md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-8";
 ---
 
 <section aria-labelledby="views-title" class="pt-8 pb-8 lg:pt-12">
   <h2
     id="views-title"
-    class="mb-12 max-w-[18ch] text-[clamp(2.25rem,1.2rem+3vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.045em] text-balance"
+    class="mb-8 max-w-lg text-xl font-semibold tracking-tight text-balance"
   >
     As mesmas marcações, três jeitos de ver
   </h2>
@@ -50,12 +50,12 @@ const SPECIMEN_CLASS = "md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-
                   type="button"
                   data-pick={code}
                   data-island
-                  class="group flex h-10 items-center gap-2.5 rounded-full px-3 text-[15px] text-ink transition-colors duration-200 ease-out hover:bg-land focus-visible:bg-land focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                  class="group flex h-8 items-center gap-2 rounded-full px-3 text-sm text-ink transition-colors duration-200 ease-out hover:bg-ink/10 focus-visible:bg-ink/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                 >
                   <span
                     aria-hidden="true"
                     data-dot
-                    class="size-4 rounded-full shadow-[0_0_0_3px_var(--color-canvas-soft),0_1px_4px_3px_rgb(14_15_12/0.18)] transition-[background-color,scale] duration-300 ease-out group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
+                    class="size-3 rounded-full ring-2 ring-canvas transition-[background-color,scale] duration-300 ease-out group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
                     style={{ backgroundColor: STATE_COLORS[state ?? "unmarked"] }}
                   />
                   {name}<span data-state-label class="sr-only">{stateSuffix(state)}</span>
@@ -96,15 +96,15 @@ const SPECIMEN_CLASS = "md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-
       </dd>
       <dd class={SPECIMEN_CLASS}>
         <div class="flex flex-col gap-3">
-          <p class="font-mono text-[15px] text-body tabular-nums">
+          <p class="text-sm text-ink/60 tabular-nums">
             <span
               data-count="visited"
-              class="text-[32px] leading-none font-medium tracking-[-0.04em] text-ink"
+              class="text-xl font-semibold text-ink"
               >{tally.visited}</span
             >{" "}
             / {WALL_COUNTRIES.length} visitados
           </p>
-          <div aria-hidden="true" class="flex h-3 overflow-hidden rounded-full bg-line">
+          <div aria-hidden="true" class="flex h-2 overflow-hidden rounded-full bg-line">
             {
               COUNTRY_STATES.map((state) => (
                 <span

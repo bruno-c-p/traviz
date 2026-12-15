@@ -3,7 +3,7 @@ import type { MarksStore, MarksStoreState } from "@/features/marks/marks-store";
 import { iconClass } from "@/shared/icons/icons";
 
 const DISMISS_BUTTON_CLASS =
-  "pressable flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-canvas-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
+  "pressable flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
 
 function statusLine(className: string) {
   const line = document.createElement("p");
@@ -15,7 +15,7 @@ function statusLine(className: string) {
 }
 
 function problemLine(text: string, sizeClass: string, dismiss: () => void) {
-  const line = statusLine(`flex min-w-0 items-center gap-1 text-negative-text ${sizeClass}`);
+  const line = statusLine(`flex min-w-0 items-center gap-1 text-ink ${sizeClass}`);
   const label = document.createElement("span");
   const button = document.createElement("button");
   const icon = document.createElement("span");
@@ -52,7 +52,7 @@ export function mountMarkStatusLine(
 
     if (status === null) host.replaceChildren();
     else if (status.kind === "saving") {
-      const line = statusLine(`text-mute ${sizeClass}`);
+      const line = statusLine(`text-ink/60 ${sizeClass}`);
 
       line.textContent = status.text;
       host.replaceChildren(line);
