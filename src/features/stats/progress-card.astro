@@ -29,13 +29,6 @@ const containerProps = isPeek
 ---
 
 <Container data-progress-card={variant} {...containerProps}>
-  {
-    !isPeek && (
-      <span class="font-mono text-xs uppercase tracking-wider text-primary-neutral">
-        Lugares visitados
-      </span>
-    )
-  }
   <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
     <span class="flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
       <span
@@ -75,31 +68,4 @@ const containerProps = isPeek
       class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
       aria-hidden="true"></span>
   </span>
-  {
-    !isPeek && (
-      <>
-        <span class="grid grid-cols-2 gap-3 pt-1">
-          <span class="flex flex-col gap-0.5">
-            <span data-progress="want" class="text-2xl font-bold tabular-nums">
-              {model.want}
-            </span>
-            <span class="text-[13px] text-primary-neutral">quero ir</span>
-          </span>
-          <span class="flex flex-col gap-0.5">
-            <span data-progress="excluded" class="text-2xl font-bold tabular-nums">
-              {model.excluded}
-            </span>
-            <span class="text-[13px] text-primary-neutral">sem interesse</span>
-          </span>
-        </span>
-        <a
-          href={statsPath()}
-          data-view-link="stats"
-          class="-my-2.5 self-start rounded-md py-2.5 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          Ver todas as estatísticas
-        </a>
-      </>
-    )
-  }
 </Container>

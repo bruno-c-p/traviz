@@ -11,7 +11,6 @@ export type ContinentStats = {
   readonly continent: string;
   readonly countText: string;
   readonly shares: readonly number[];
-  readonly summary: string;
 };
 
 export type StatsModel = {
@@ -20,7 +19,6 @@ export type StatsModel = {
   readonly reachableWidth: number;
   readonly visitedOffset: number;
   readonly excluded: number;
-  readonly excludedText: string;
   readonly want: number;
   readonly continents: readonly ContinentStats[];
 };
@@ -48,7 +46,6 @@ function continentStats(pool: ContinentCodes, marks: Marks): ContinentStats {
     continent: pool.continent,
     countText: `${tally.visited} / ${tallyTotal(tally)}`,
     shares: COUNTRY_STATES.map((countryState) => tallyShare(tally, countryState)),
-    summary: `${tally.want} quero ir · ${tally.unmarked} sem marcação`,
   };
 }
 
@@ -64,7 +61,6 @@ export function statsModel(pools: readonly ContinentCodes[], marks: Marks): Stat
     reachableWidth: progress.reachableWidth,
     visitedOffset: progress.visitedOffset,
     excluded: progress.excluded,
-    excludedText: `${progress.excluded} sem interesse fora da conta`,
     want: progress.want,
     continents: pools.map((pool) => continentStats(pool, marks)),
   };

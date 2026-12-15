@@ -68,7 +68,6 @@ export function mountGlobeView(
 ): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
   const card = host.querySelector<HTMLElement>("[data-country-card]");
-  const hint = host.querySelector<HTMLElement>("[data-globe-hint]");
   const sheetWrapper = host.querySelector<HTMLElement>("[data-country-sheet]");
   const selection = createSelectionStore();
 
@@ -105,7 +104,6 @@ export function mountGlobeView(
     const focusedBeforeRender = document.activeElement;
 
     setHidden(card, country === undefined);
-    setHidden(hint, country !== undefined);
 
     if (card !== null) moveFocusOffHiddenControl(card, focusedBeforeRender, shownSearchInput());
 

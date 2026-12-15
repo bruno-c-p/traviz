@@ -5,7 +5,6 @@ import CountryCard from "@/features/globe/country-card.astro";
 import CountrySearch from "@/features/globe/country-search.astro";
 import CountrySheet from "@/features/globe/country-sheet.astro";
 import GlobeEngineScript from "@/features/globe/globe-engine-script.astro";
-import GlobeHint from "@/features/globe/globe-hint.astro";
 import LazyScript from "@/features/globe/lazy-script.astro";
 import MapLegend from "@/features/globe/map-legend.astro";
 import ZoomControls from "@/features/globe/zoom-controls.astro";
@@ -50,7 +49,6 @@ const { marks, isActive } = Astro.props;
     class="fixed right-6 top-[88px] z-30 hidden max-h-[calc(100dvh-112px)] w-[340px] flex-col gap-4 overflow-y-auto md:flex lg:w-[380px]"
   >
     <CountryCard />
-    <GlobeHint />
     <ProgressCard variant="panel" marks={marks} />
   </aside>
 

@@ -26,9 +26,6 @@ const { code, name, isTerritory, state, isDeferred } = Astro.props;
   style={`height:${ROW_HEIGHT}px;contain-intrinsic-size:auto ${ROW_HEIGHT}px`}
 >
   <div class="flex h-full items-center gap-3 border-t border-canvas-soft bg-canvas px-4 sm:px-5">
-    <span data-row-code class="hidden w-10 shrink-0 font-mono text-xs text-mute sm:inline md:hidden lg:inline"
-      >{code}</span
-    >
     <div data-row-text class="flex min-w-0 flex-1 flex-col">
       <span data-row-name class="truncate text-[15px] font-medium text-ink">{name}</span>
     </div>
