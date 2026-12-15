@@ -19,6 +19,7 @@ export type CountrySheet = {
   readonly show: () => void;
   readonly hide: () => void;
   readonly close: () => void;
+  readonly isOpen: () => boolean;
 };
 
 function isAboveSheet(sheet: HTMLElement, event: MouseEvent): boolean {
@@ -143,5 +144,6 @@ export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): Cou
       reset();
     },
     close,
+    isOpen: () => sheet.open,
   };
 }

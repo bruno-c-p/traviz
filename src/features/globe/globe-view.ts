@@ -170,7 +170,14 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isShown && selection.getState().selectedCode !== null) {
+    const isSheetHandlingEscape = sheet?.isOpen() === true;
+
+    if (
+      event.key === "Escape" &&
+      isShown &&
+      !isSheetHandlingEscape &&
+      selection.getState().selectedCode !== null
+    ) {
       clearSelection();
     }
   });
