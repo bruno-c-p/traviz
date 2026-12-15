@@ -151,7 +151,7 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run perf`                  | A/B a production build of HEAD against `--baseline <ref>` (default `main`) in a throttled Chrome                                                           |
 | `bun run db:migrate`            | Create the `marks` and `shares` tables                                                                                                                     |
 | `bun run gen:countries`         | Regenerate `src/features/countries/countries.generated.ts`, the globe outlines and the globe's centres and labels. `--check` fails when one is out of date |
-| `bun run gen:fonts`             | Regenerate the Geist Mono and Instrument Sans subsets in `src/shared/styles` and the share image font module. `--check` fails when one is out of date      |
+| `bun run gen:fonts`             | Regenerate the core and extended web font files in `src/shared/styles` and the share image fonts. `--check` fails when one is out of date                  |
 | `bun run lint`                  | Lint with Oxlint                                                                                                                                           |
 | `bun run format`                | Format with Oxfmt                                                                                                                                          |
 | `bun run fix`                   | Apply every lint autofix, then format                                                                                                                      |

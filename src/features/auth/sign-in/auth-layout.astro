@@ -3,12 +3,14 @@ import "@/features/auth/sign-in.css";
 import { THEME_SCRIPT } from "@/features/theme/core";
 import BrandMark from "@/shared/brand-mark.astro";
 import PageHead from "@/shared/page-head.astro";
+import SansCoreFontPreload from "@/shared/sans-core-font-preload.astro";
 ---
 
 <!doctype html>
 <html lang="pt-BR" data-web-fonts>
   <head>
     <PageHead title="traviz" />
+    <SansCoreFontPreload />
     <script is:inline set:html={THEME_SCRIPT} />
   </head>
   <body class="bg-canvas-soft font-sans text-ink">

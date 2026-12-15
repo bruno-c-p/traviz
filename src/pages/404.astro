@@ -4,12 +4,14 @@ import PaintLabel from "@/features/landing/paint-label.astro";
 import { THEME_SCRIPT } from "@/features/theme/core";
 import { homePath } from "@/paths";
 import PageHead from "@/shared/page-head.astro";
+import SansCoreFontPreload from "@/shared/sans-core-font-preload.astro";
 ---
 
 <!doctype html>
 <html lang="pt-BR" data-web-fonts>
   <head>
     <PageHead title="Fora do mapa · Traviz" isInstallable={false} />
+    <SansCoreFontPreload />
     <script is:inline set:html={THEME_SCRIPT} />
   </head>
   <body class="bg-canvas-soft font-sans text-ink">
