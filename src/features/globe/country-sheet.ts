@@ -19,10 +19,15 @@ export type CountrySheet = {
   readonly show: () => void;
   readonly hide: () => void;
   readonly close: () => void;
+  readonly isOpen: () => boolean;
 };
 
+function isAboveSheet(sheet: HTMLElement, event: MouseEvent): boolean {
+  return event.target === sheet && event.clientY < sheet.getBoundingClientRect().top;
+}
+
 export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): CountrySheet | null {
-  const sheet = wrapper.querySelector<HTMLElement>("[data-sheet-panel]");
+  const sheet = wrapper.querySelector<HTMLDialogElement>("dialog[data-sheet-panel]");
   const backdrop = wrapper.querySelector<HTMLElement>("[data-sheet-backdrop]");
 
   if (sheet === null || backdrop === null) return null;
@@ -87,7 +92,7 @@ export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): Cou
   };
 
   sheet.addEventListener("pointerdown", (event) => {
-    if (drag !== null || isClosing) return;
+    if (drag !== null || isClosing || isAboveSheet(sheet, event)) return;
 
     drag = {
       pointerId: event.pointerId,
@@ -117,18 +122,28 @@ export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): Cou
 
   sheet.addEventListener("pointerup", endDrag);
   sheet.addEventListener("pointercancel", endDrag);
-  backdrop.addEventListener("click", close);
+  sheet.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    close();
+  });
+  sheet.addEventListener("click", (event) => {
+    if (isAboveSheet(sheet, event)) close();
+  });
 
   return {
     show: () => {
       wrapper.hidden = false;
+
+      if (!sheet.open && wrapper.checkVisibility()) sheet.showModal();
     },
     hide: () => {
       if (wrapper.hidden) return;
 
+      sheet.close();
       wrapper.hidden = true;
       reset();
     },
     close,
+    isOpen: () => sheet.open,
   };
 }

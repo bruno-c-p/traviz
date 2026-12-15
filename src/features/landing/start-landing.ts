@@ -7,6 +7,7 @@ import { renderLanding } from "@/features/landing/render-landing";
 import type { WallEntry } from "@/features/landing/render-landing";
 import { nextWallIndex } from "@/features/landing/wall-keys";
 import { signInPath } from "@/paths";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 import { onIntent } from "@/shared/intent";
 
 function readWall(wall: HTMLElement): WallEntry[] {
@@ -91,7 +92,16 @@ export function startLanding() {
   const wall = readWall(wallElement);
   const store = createLandingStore();
 
-  store.subscribe((state, previous) => renderLanding(wall, previous, state));
+  store.subscribe((state, previous) => {
+    const focusedBeforeRender = document.activeElement;
+
+    renderLanding(wall, previous, state);
+    moveFocusOffHiddenControl(
+      document.body,
+      focusedBeforeRender,
+      wall.find((entry) => entry.button.tabIndex === 0)?.button,
+    );
+  });
   bindPicks(store);
   bindWallKeys(
     wallElement,
