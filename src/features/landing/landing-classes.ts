@@ -1,9 +1,9 @@
 import type { CountryState, StateColorKey } from "@/features/marks/core";
 
 export const STATE_FILLS: Record<CountryState, string> = {
-  visited: "bg-visited text-ink",
-  want: "bg-want text-canvas",
-  not_interested: "bg-ink/30 text-ink",
+  visited: "state-visited",
+  want: "state-want",
+  not_interested: "state-not_interested",
 };
 
 export const NAME_PAINT_CLASS = "absolute inset-0 rounded-sm px-1";

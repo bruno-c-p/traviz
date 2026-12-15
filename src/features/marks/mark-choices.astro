@@ -23,15 +23,15 @@ const TILE_LABELS: Record<CountryState, string> = {
 };
 
 const PRESSED_CLASSES: Record<CountryState, string> = {
-  visited: "aria-pressed:bg-visited aria-pressed:text-ink",
-  want: "aria-pressed:bg-want aria-pressed:text-canvas",
-  not_interested: "aria-pressed:bg-ink/30 aria-pressed:text-ink",
+  visited: "aria-pressed:state-visited",
+  want: "aria-pressed:state-want",
+  not_interested: "aria-pressed:state-not_interested",
 };
 
 const SWATCH_CLASSES: Record<CountryState, string> = {
-  visited: "bg-visited text-ink",
-  want: "bg-want text-canvas",
-  not_interested: "bg-ink/30 text-ink",
+  visited: "state-visited",
+  want: "state-want",
+  not_interested: "state-not_interested",
 };
 ---
 
