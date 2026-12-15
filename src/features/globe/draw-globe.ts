@@ -13,6 +13,8 @@ import type { Box } from "@/features/globe/globe-labels";
 import { placeMarkers } from "@/features/globe/globe-markers";
 import type { GlobeMarker, PlacedMarker } from "@/features/globe/globe-markers";
 import { GLOBE_PLACES } from "@/features/globe/globe-places";
+import { deviceBounds, paintThroughCache } from "@/features/globe/globe-layer-cache";
+import type { LayerCache } from "@/features/globe/globe-layer-cache";
 import { partVisibility, tracesHorizon, unitVector } from "@/features/globe/globe-scene";
 import type { GlobeScene, GlobeView, Vector } from "@/features/globe/globe-scene";
 import type { GlobePalette } from "@/features/globe/globe-palette";
@@ -64,8 +66,11 @@ export type GlobeFrame = {
   selectedOutline: MultiLineString | null;
   fontFamily: string;
   labelLayouts: LabelLayouts;
+  layers: GlobeLayers;
   palette: GlobePalette;
 };
+
+export type GlobeLayers = { backdrop: LayerCache; haze: LayerCache };
 
 type LabelStyle = { size: number; opacity: number; letterSpacing: number; halo: number };
 
@@ -107,20 +112,44 @@ function radialFade(
   return gradient;
 }
 
-function drawSphere({ context, view, width, height, palette }: GlobeFrame) {
+function layerKey({ context, view }: GlobeFrame, colors: string[]): string {
+  const [centerX, centerY] = view.projection.translate();
+
+  return [
+    context.canvas.width,
+    context.canvas.height,
+    context.getTransform().a,
+    centerX,
+    centerY,
+    view.radius,
+    ...colors,
+  ].join(" ");
+}
+
+function drawSphere(frame: GlobeFrame) {
+  const { context, view, width, height, palette } = frame;
   const center = view.projection.translate();
   const { radius } = view;
   const haloRadius = radius * (1 + HALO_SPREAD);
+  const { width: pixelWidth, height: pixelHeight } = context.canvas;
 
-  context.fillStyle = palette.space;
-  context.fillRect(0, 0, width, height);
-  fillCircle(
+  paintThroughCache(
     context,
-    center,
-    haloRadius,
-    radialFade(context, center, [radius, haloRadius], [palette.halo, palette.clear]),
+    frame.layers.backdrop,
+    layerKey(frame, [palette.space, palette.halo, palette.clear, palette.water]),
+    { x: 0, y: 0, width: pixelWidth, height: pixelHeight },
+    (layer) => {
+      layer.fillStyle = palette.space;
+      layer.fillRect(0, 0, width, height);
+      fillCircle(
+        layer,
+        center,
+        haloRadius,
+        radialFade(layer, center, [radius, haloRadius], [palette.halo, palette.clear]),
+      );
+      fillCircle(layer, center, radius, palette.water);
+    },
   );
-  fillCircle(context, center, radius, palette.water);
 }
 
 type CountryPart = GlobeScene["countries"][number]["parts"][number];
@@ -277,15 +306,24 @@ function drawMarkers(
   );
 }
 
-function drawHaze({ context, view, palette }: GlobeFrame) {
+function drawHaze(frame: GlobeFrame) {
+  const { context, view, palette } = frame;
   const center = view.projection.translate();
   const { radius } = view;
 
-  fillCircle(
+  paintThroughCache(
     context,
-    center,
-    radius,
-    radialFade(context, center, [radius * HAZE_START, radius], [palette.clear, palette.haze]),
+    frame.layers.haze,
+    layerKey(frame, [palette.clear, palette.haze]),
+    deviceBounds(center, radius, context.getTransform().a, context.canvas),
+    (layer) => {
+      fillCircle(
+        layer,
+        center,
+        radius,
+        radialFade(layer, center, [radius * HAZE_START, radius], [palette.clear, palette.haze]),
+      );
+    },
   );
 }
 
