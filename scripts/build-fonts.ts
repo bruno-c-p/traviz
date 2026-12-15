@@ -103,7 +103,7 @@ async function webFontOutputs({ family, sourcePath, fileName, cssFileName, range
   const css = `@font-face {
   font-family: "${family}";
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: ${MIN_WEIGHT} ${MAX_WEIGHT};
   src: url("./${fileName}") format("woff2-variations");
   unicode-range: ${unicodeRange};
