@@ -65,9 +65,19 @@ describe("country search state", () => {
     expect(pressSearchKey(typeQuery("zzzz"), "Enter", 0).chosenIndex).toBeNull();
   });
 
-  test("Escape closes the list, keeps the query and lets the key reach the page", () => {
+  test("Escape closes an open list, keeps the query and keeps the key from the page", () => {
     expect(pressSearchKey(typeQuery("uni"), "Escape", 3)).toEqual({
       state: { query: "uni", isOpen: false, activeIndex: 0 },
+      chosenIndex: null,
+      isHandled: true,
+    });
+  });
+
+  test("Escape with the list already closed lets the key reach the page", () => {
+    const closed = { ...typeQuery("uni"), isOpen: false };
+
+    expect(pressSearchKey(closed, "Escape", 3)).toEqual({
+      state: closed,
       chosenIndex: null,
       isHandled: false,
     });

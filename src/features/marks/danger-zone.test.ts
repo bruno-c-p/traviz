@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createDangerZone } from "@/features/marks/danger-zone";
+import { createDangerZone, showsResetDone } from "@/features/marks/danger-zone";
 import type { DangerZoneView } from "@/features/marks/danger-zone";
 
 function createHarness() {
@@ -78,4 +78,13 @@ test("closing the menu forgets the confirmation and the reset message", () => {
   harness.dangerZone.forget();
 
   expect(harness.dangerZone.view()).toEqual({ isConfirming: false, isResetDone: false });
+});
+
+test("the reset message waits until the reset is saved, and stays hidden if it failed", () => {
+  const confirmed: DangerZoneView = { isConfirming: false, isResetDone: true };
+
+  expect(showsResetDone(confirmed, true, false)).toBe(false);
+  expect(showsResetDone(confirmed, false, false)).toBe(true);
+  expect(showsResetDone(confirmed, false, true)).toBe(false);
+  expect(showsResetDone({ isConfirming: true, isResetDone: false }, false, false)).toBe(false);
 });

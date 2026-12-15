@@ -11,3 +11,5 @@ export { EARLY_TAPS_SCRIPT } from "@/features/marks/early-taps";
 export { mountDangerZone } from "@/features/marks/mount-danger-zone";
 
 export { mountMarkStatusLine } from "@/features/marks/mark-status-line";
+
+export { hasUnsavedMarks, waitForSavesInBrowser } from "@/features/marks/wait-for-saves";

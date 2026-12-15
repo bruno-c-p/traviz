@@ -1,5 +1,6 @@
 import { EXIT_MS, afterExit } from "@/features/globe/sheet-exit";
 import { dragOffset, isDismissingDrag, isDragStart } from "@/features/globe/sheet-drag";
+import { createLatestRequest } from "@/shared/latest-request";
 
 const EXIT_ANIMATION: KeyframeAnimationOptions = {
   duration: EXIT_MS,
@@ -35,8 +36,11 @@ export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): Cou
   let drag: SheetDrag | null = null;
   let isClosing = false;
   let exitAnimations: Animation[] = [];
+  const exits = createLatestRequest();
 
   const reset = () => {
+    exits.supersede();
+
     for (const animation of exitAnimations) animation.cancel();
 
     exitAnimations = [];
@@ -65,7 +69,11 @@ export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): Cou
     const sheetExit = sheet.animate(sheetKeyframes, EXIT_ANIMATION);
 
     exitAnimations = [backdropExit, sheetExit];
-    afterExit(sheetExit.finished, window, onExit);
+    const exit = exits.begin();
+
+    afterExit(sheetExit.finished, window, () => {
+      if (exit.isLatest()) onExit();
+    });
   };
 
   const endDrag = (event: PointerEvent) => {
@@ -132,6 +140,8 @@ export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): Cou
 
   return {
     show: () => {
+      if (isClosing) reset();
+
       wrapper.hidden = false;
 
       if (!sheet.open && wrapper.checkVisibility()) sheet.showModal();
@@ -139,9 +149,13 @@ export function mountCountrySheet(wrapper: HTMLElement, onExit: () => void): Cou
     hide: () => {
       if (wrapper.hidden) return;
 
+      const wasClosing = isClosing;
+
       sheet.close();
       wrapper.hidden = true;
       reset();
+
+      if (wasClosing) onExit();
     },
     close,
     isOpen: () => sheet.open,

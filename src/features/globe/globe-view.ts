@@ -3,6 +3,7 @@ import { mountCountrySheet } from "@/features/globe/country-sheet";
 import { decodeCountryRows } from "@/features/countries";
 import { countryMeta } from "@/features/globe/globe-countries";
 import type { GlobeCountry } from "@/features/globe/globe-countries";
+import { escapeClearsSelection } from "@/features/globe/globe-escape";
 import { GLOBE_ENGINE_EVENT } from "@/features/globe/globe-engine-contract";
 import type { GlobeEngine, RunningGlobe } from "@/features/globe/globe-engine-contract";
 import type { GlobeStores } from "@/features/globe/globe-stores";
@@ -91,6 +92,7 @@ export function mountGlobeView(
 
   let globe: RunningGlobe | null = null;
   let isStarting = false;
+  let isAwaitingEngine = false;
   let isShown = false;
   let shownMarks: Marks | null = null;
 
@@ -152,9 +154,13 @@ export function mountGlobeView(
       return;
     }
 
-    document.addEventListener(GLOBE_ENGINE_EVENT, startEngineWhenShown, { once: true });
+    if (!isAwaitingEngine) {
+      isAwaitingEngine = true;
+      document.addEventListener(GLOBE_ENGINE_EVENT, startEngineWhenShown, { once: true });
+    }
+
     requestAnimationFrame(() =>
-      setTimeout(() => activateLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME), 0),
+      setTimeout(() => activateLazyScript(document, GLOBE_ENGINE_SCRIPT_NAME), 0),
     );
   };
 
@@ -181,14 +187,15 @@ export function mountGlobeView(
   });
 
   document.addEventListener("keydown", (event) => {
-    const isSheetHandlingEscape = sheet?.isOpen() === true;
+    const press = {
+      key: event.key,
+      wasHandled: event.defaultPrevented,
+      isInsideModal:
+        sheet?.isOpen() === true ||
+        (event.target instanceof Element && event.target.closest("dialog:modal") !== null),
+    };
 
-    if (
-      event.key === "Escape" &&
-      isShown &&
-      !isSheetHandlingEscape &&
-      selection.getState().selectedCode !== null
-    ) {
+    if (escapeClearsSelection(press, isShown, selection.getState().selectedCode !== null)) {
       clearSelection();
     }
   });

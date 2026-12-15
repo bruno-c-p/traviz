@@ -9,21 +9,26 @@ import { applyMarkChangePath, readMarksPath } from "@/paths";
 
 export type PostText = (path: string, body: string) => Promise<string>;
 
-export function createMarksTransport(postText: PostText): MarksTransport {
+export function createMarksTransport(postChange: PostText, postRead: PostText): MarksTransport {
   return {
     applyMarkChange: async (expectedOwnerId, change) =>
       decodeMarkChangeResult(
-        await postText(applyMarkChangePath(), encodeMarkChangeRequest({ expectedOwnerId, change })),
+        await postChange(
+          applyMarkChangePath(),
+          encodeMarkChangeRequest({ expectedOwnerId, change }),
+        ),
       ),
     readMarks: async (expectedOwnerId) =>
-      decodeMarksSnapshot(await postText(readMarksPath(), encodeOwner(expectedOwnerId))) ?? {
+      decodeMarksSnapshot(await postRead(readMarksPath(), encodeOwner(expectedOwnerId))) ?? {
         ok: false,
         ownerId: expectedOwnerId,
       },
   };
 }
 
-const REQUEST_TIMEOUT_MS = 20_000;
+export const SAVE_DEADLINE_MS = 8_000;
+
+const READ_TIMEOUT_MS = 20_000;
 
 type SendRequest = (path: string, init: RequestInit) => Promise<Response>;
 
@@ -41,7 +46,12 @@ export function createPostWithFetch(send: SendRequest, timeoutMs: number): PostT
   };
 }
 
-export const postWithFetch: PostText = createPostWithFetch(
+export const postChangeWithFetch: PostText = createPostWithFetch(
   (path, init) => fetch(path, init),
-  REQUEST_TIMEOUT_MS,
+  SAVE_DEADLINE_MS,
+);
+
+export const postReadWithFetch: PostText = createPostWithFetch(
+  (path, init) => fetch(path, init),
+  READ_TIMEOUT_MS,
 );

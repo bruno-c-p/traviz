@@ -10,11 +10,16 @@ import {
   replayEarlyTaps,
   startMarksSession,
   takeEarlyTaps,
+  waitForSavesInBrowser,
   tappedChoices,
 } from "@/features/marks";
 import { mountStatsView } from "@/features/stats";
 
 const INSTALLED_QUERY = "(display-mode: standalone)";
+
+function reloadAfterSaves() {
+  void waitForSavesInBrowser(marksStore).then(() => window.location.reload());
+}
 
 function reloadInstalledAppWhenStale() {
   if (!window.matchMedia(INSTALLED_QUERY).matches) return;
@@ -28,7 +33,7 @@ function reloadInstalledAppWhenStale() {
 
       return () => document.removeEventListener("visibilitychange", listener);
     },
-    reload: () => window.location.reload(),
+    reload: reloadAfterSaves,
   });
 }
 
@@ -49,7 +54,7 @@ export function startApp() {
   });
 
   reloadInstalledAppWhenStale();
-  mountUpdateBanner(document.querySelector<HTMLElement>("[data-update-banner]"));
+  mountUpdateBanner(document.querySelector<HTMLElement>("[data-update-banner]"), reloadAfterSaves);
   startAccountButton();
   keepClerkSession();
 }

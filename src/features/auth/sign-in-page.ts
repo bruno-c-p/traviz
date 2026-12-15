@@ -100,7 +100,8 @@ function showCodeDetails(view: SignInView) {
   const accountEmail = document.querySelector<HTMLInputElement>("[data-account-email]");
 
   setText("[data-code-email]", view.emailAddress);
-  setText("[data-code-reason]", CODE_REASONS[view.codePurpose]);
+
+  if (view.step === "code") setText("[data-code-reason]", CODE_REASONS[view.codePurpose]);
 
   if (resent) resent.hidden = !view.wasCodeResent;
 

@@ -6,7 +6,7 @@ import {
   createAccountSection,
 } from "@/features/auth/account-section";
 import type { AccountSectionView } from "@/features/auth/account-section";
-import { mountDangerZone, mountMarkStatusLine } from "@/features/marks/core";
+import { mountDangerZone, mountMarkStatusLine, waitForSavesInBrowser } from "@/features/marks/core";
 import { mountShareSection } from "@/features/sharing";
 import { chooseTheme, subscribeTheme, themeChoice } from "@/features/theme";
 import { mountThemePicker } from "@/features/theme/core";
@@ -31,7 +31,10 @@ function mountAccountSection(dialog: HTMLElement, host: AccountMenuHost) {
   };
 
   const section = createAccountSection({
-    signOut: () => host.session.signOut(signInPath(), () => host.marks.getState().endSession()),
+    signOut: async () => {
+      await waitForSavesInBrowser(host.marks);
+      await host.session.signOut(signInPath(), () => host.marks.getState().endSession());
+    },
     show,
   });
 
