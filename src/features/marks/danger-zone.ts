@@ -8,6 +8,14 @@ export type DangerZoneDependencies = {
   readonly show: (view: DangerZoneView) => void;
 };
 
+export function showsResetDone(
+  view: DangerZoneView,
+  isResetSaving: boolean,
+  hasResetProblem: boolean,
+): boolean {
+  return view.isResetDone && !isResetSaving && !hasResetProblem;
+}
+
 const IDLE: DangerZoneView = { isConfirming: false, isResetDone: false };
 
 export function createDangerZone({ resetAll, show }: DangerZoneDependencies) {

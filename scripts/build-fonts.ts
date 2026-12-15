@@ -7,12 +7,17 @@ const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 type CodePointRange = { first: number; last: number };
 
-const MIN_WEIGHT = 400;
-const MAX_WEIGHT = 700;
 const PRINTABLE_ASCII = { first: 0x20, last: 0x7e };
 const MIDDLE_DOT = { first: 0xb7, last: 0xb7 };
 const LATIN_1_LETTERS = { first: 0xc0, last: 0xff };
 const PORTUGUESE_TEXT_CHARACTERS = "ÀÁÂÃÅÇÉÊÍÓÔÕÚàáâãçéêíóôõúü±·–—‘’“”…≥";
+
+const LETTERS_AND_DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const UI_PUNCTUATION = " %(),-./:?·“”…";
+const EMAIL_CHARACTERS = "@_+";
+const UI_ACCENTED_LETTERS = "ÁÅÍáâãçéêíóôõú";
+const UPPERCASE_UI_ACCENTED_LETTERS = "ÁÂÃÅÇÉÊÍÓÔÕÚ";
+const SHARE_LINK_CHARACTERS = "=_-";
 
 function rangesOf(characters: string): CodePointRange[] {
   const codePoints = [
@@ -54,13 +59,49 @@ function charactersIn(ranges: readonly CodePointRange[]): string {
     .join("");
 }
 
+function withoutCharacters(characters: string, removed: string): string {
+  return Array.from(characters)
+    .filter((character) => !removed.includes(character))
+    .join("");
+}
+
+const INSTRUMENT_SANS_CORE = charactersIn(
+  rangesOf(
+    LETTERS_AND_DIGITS +
+      UI_PUNCTUATION +
+      EMAIL_CHARACTERS +
+      UI_ACCENTED_LETTERS +
+      UPPERCASE_UI_ACCENTED_LETTERS,
+  ),
+);
+
+const GEIST_MONO_CORE = charactersIn(
+  rangesOf(LETTERS_AND_DIGITS + " %,./:?·" + SHARE_LINK_CHARACTERS + UPPERCASE_UI_ACCENTED_LETTERS),
+);
+
+type SubsetOptionsWithFeatures = NonNullable<Parameters<typeof subsetFont>[2]> & {
+  keepFeatures: string[];
+};
+
+type WeightRange = { min: number; max: number };
+
 type WebFont = {
   family: string;
   sourcePath: string;
-  fileName: string;
+  baseName: string;
   cssFileName: string;
-  ranges: readonly CodePointRange[];
+  coreCharacters: string;
+  extendedCharacters: string;
+  weights: WeightRange;
+  features: readonly string[];
 };
+
+const geistMonoCharacters = charactersIn([PRINTABLE_ASCII, MIDDLE_DOT, LATIN_1_LETTERS]);
+
+const instrumentSansCharacters = charactersIn([
+  PRINTABLE_ASCII,
+  ...rangesOf(PORTUGUESE_TEXT_CHARACTERS),
+]);
 
 const webFonts: WebFont[] = [
   {
@@ -69,9 +110,12 @@ const webFonts: WebFont[] = [
       import.meta
         .resolve("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"),
     ),
-    fileName: "geist-mono-subset.woff2",
+    baseName: "geist-mono",
     cssFileName: "geist-mono.generated.css",
-    ranges: [PRINTABLE_ASCII, MIDDLE_DOT, LATIN_1_LETTERS],
+    coreCharacters: GEIST_MONO_CORE,
+    extendedCharacters: withoutCharacters(geistMonoCharacters, GEIST_MONO_CORE),
+    weights: { min: 400, max: 700 },
+    features: [],
   },
   {
     family: "Instrument Sans Variable",
@@ -79,47 +123,74 @@ const webFonts: WebFont[] = [
       import.meta
         .resolve("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"),
     ),
-    fileName: "instrument-sans-subset.woff2",
+    baseName: "instrument-sans",
     cssFileName: "instrument-sans.generated.css",
-    ranges: [PRINTABLE_ASCII, ...rangesOf(PORTUGUESE_TEXT_CHARACTERS)],
+    coreCharacters: INSTRUMENT_SANS_CORE,
+    extendedCharacters: withoutCharacters(instrumentSansCharacters, INSTRUMENT_SANS_CORE),
+    weights: { min: 400, max: 700 },
+    features: ["kern", "liga", "tnum"],
   },
 ];
 
-function unicodeRangeOf(ranges: readonly CodePointRange[]): string {
-  return ranges
+function unicodeRangeOf(characters: string): string {
+  return rangesOf(characters)
     .map(({ first, last }) => (first === last ? `U+${hex(first)}` : `U+${hex(first)}-${hex(last)}`))
     .join(", ");
 }
 
-async function webFontOutputs({ family, sourcePath, fileName, cssFileName, ranges }: WebFont) {
-  const subsetText = charactersIn(ranges);
-  const unicodeRange = unicodeRangeOf(ranges);
+async function webFontOutputs({
+  family,
+  sourcePath,
+  baseName,
+  cssFileName,
+  coreCharacters,
+  extendedCharacters,
+  weights,
+  features,
+}: WebFont) {
+  const source = fs.readFileSync(sourcePath);
 
-  const font = await subsetFont(fs.readFileSync(sourcePath), subsetText, {
+  const subsetOptions: SubsetOptionsWithFeatures = {
     targetFormat: "woff2",
-    variationAxes: { wght: { min: MIN_WEIGHT, max: MAX_WEIGHT } },
-  });
+    variationAxes: { wght: weights },
+    keepFeatures: [...features],
+  };
 
-  const css = `@font-face {
+  const parts = await Promise.all(
+    [
+      { fileName: `${baseName}-core.woff2`, characters: coreCharacters },
+      { fileName: `${baseName}-extended.woff2`, characters: extendedCharacters },
+    ].map(async ({ fileName, characters }) => ({
+      fileName,
+      characters,
+      font: await subsetFont(source, characters, subsetOptions),
+    })),
+  );
+
+  const css = parts
+    .map(
+      ({ fileName, characters }) => `@font-face {
   font-family: "${family}";
   font-style: normal;
   font-display: optional;
-  font-weight: ${MIN_WEIGHT} ${MAX_WEIGHT};
+  font-weight: ${weights.min} ${weights.max};
   src: url("./${fileName}") format("woff2-variations");
-  unicode-range: ${unicodeRange};
+  unicode-range: ${unicodeRangeOf(characters)};
 }
-`;
+`,
+    )
+    .join("");
 
   return [
-    {
+    ...parts.map(({ fileName, characters, font }) => ({
       relativePath: `src/shared/styles/${fileName}`,
       content: font,
-      summary: `${font.length} bytes, ${subsetText.length} characters, weights ${MIN_WEIGHT} to ${MAX_WEIGHT}`,
-    },
+      summary: `${font.length} bytes, ${Array.from(characters).length} characters, weights ${weights.min} to ${weights.max}, features ${features.join(" ") || "none"}`,
+    })),
     {
       relativePath: `src/shared/styles/${cssFileName}`,
       content: formatCss(`src/shared/styles/${cssFileName}`, css),
-      summary: unicodeRange,
+      summary: "core and extended faces",
     },
   ];
 }

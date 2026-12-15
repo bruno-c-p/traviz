@@ -3,6 +3,18 @@
   font-style: normal;
   font-display: optional;
   font-weight: 400 700;
-  src: url("./geist-mono-subset.woff2") format("woff2-variations");
-  unicode-range: U+0020-007E, U+00B7, U+00C0-00FF;
+  src: url("./geist-mono-core.woff2") format("woff2-variations");
+  unicode-range:
+    U+0020, U+0025, U+002C-003A, U+003D, U+003F, U+0041-005A, U+005F, U+0061-007A, U+00B7,
+    U+00C1-00C3, U+00C5, U+00C7, U+00C9-00CA, U+00CD, U+00D3-00D5, U+00DA;
+}
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 400 700;
+  src: url("./geist-mono-extended.woff2") format("woff2-variations");
+  unicode-range:
+    U+0021-0024, U+0026-002B, U+003B-003C, U+003E, U+0040, U+005B-005E, U+0060, U+007B-007E, U+00C0,
+    U+00C4, U+00C6, U+00C8, U+00CB-00CC, U+00CE-00D2, U+00D6-00D9, U+00DB-00FF;
 }

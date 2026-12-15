@@ -71,6 +71,20 @@ describe("globe gestures", () => {
     expect(slow.events).not.toContain("doubleTap");
   });
 
+  test("a tap, a drag and a tap in the same spot are two taps, not a double tap", () => {
+    const gestures = recordGestures();
+    const spot = { x: 100, y: 100 };
+
+    gestures.tap(spot, 0);
+    gestures.tracker.down(1, spot, 60);
+    gestures.tracker.move(1, { x: 140, y: 100 }, 80);
+    gestures.tracker.move(1, spot, 100);
+    gestures.tracker.up(1, spot, 110, false);
+    gestures.tap(spot, 150);
+
+    expect(gestures.events).not.toContain("doubleTap");
+  });
+
   test("a drag pans by the pointer movement and glides on release instead of tapping", () => {
     const gestures = recordGestures();
 

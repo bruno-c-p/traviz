@@ -1,4 +1,4 @@
-import { createDangerZone } from "@/features/marks/danger-zone";
+import { createDangerZone, showsResetDone } from "@/features/marks/danger-zone";
 import type { DangerZoneView } from "@/features/marks/danger-zone";
 import { mountMarkStatusLine } from "@/features/marks/mark-status-line";
 import type { MarksStore } from "@/features/marks/marks-store";
@@ -18,16 +18,16 @@ export function mountDangerZone(section: HTMLElement, store: MarksStore) {
   const hasResetProblem = () =>
     store.getState().problems.some((problem) => problem.scope === RESET_SCOPE);
 
-  const show = ({ isConfirming, isResetDone }: DangerZoneView) => {
+  const show = (view: DangerZoneView) => {
     const focusedBeforeRender = document.activeElement;
 
-    confirmation.hidden = !isConfirming;
-    askButton.hidden = isConfirming;
-    done.hidden = !isResetDone || hasResetProblem();
+    confirmation.hidden = !view.isConfirming;
+    askButton.hidden = view.isConfirming;
+    done.hidden = !showsResetDone(view, store.getState().saving === "all", hasResetProblem());
     moveFocusOffHiddenControl(
       section,
       focusedBeforeRender,
-      isConfirming ? cancelButton : askButton,
+      view.isConfirming ? cancelButton : askButton,
     );
   };
 

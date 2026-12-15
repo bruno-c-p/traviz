@@ -1,18 +1,23 @@
-export type SignInStep = "credentials" | "code" | "new-password";
-
 export type CodePurpose = "sign-up" | "new-device" | "reset" | "set-password";
 
 export type SignInField = "email" | "password" | "code";
 
-export type SignInView = {
-  readonly step: SignInStep;
-  readonly codePurpose: CodePurpose;
+export type SignInStage =
+  | { readonly step: "credentials" }
+  | { readonly step: "code"; readonly codePurpose: CodePurpose }
+  | { readonly step: "new-password" };
+
+type SignInDetails = {
   readonly emailAddress: string;
   readonly isBusy: boolean;
   readonly wasCodeResent: boolean;
   readonly errorMessage: string | null;
   readonly errorField: SignInField | null;
 };
+
+export type SignInView = SignInStage & SignInDetails;
+
+export type SignInStep = SignInStage["step"];
 
 type ApiProblem = {
   readonly code: string;
@@ -135,9 +140,9 @@ const FIELDS_BY_PARAMETER = new Map<string, SignInField>([
   ["code", "code"],
 ]);
 
-const INITIAL_VIEW: SignInView = {
-  step: "credentials",
-  codePurpose: "sign-up",
+const CREDENTIALS: SignInStage = { step: "credentials" };
+
+const INITIAL_DETAILS: SignInDetails = {
   emailAddress: "",
   isBusy: false,
   wasCodeResent: false,
@@ -183,12 +188,14 @@ function verifyCode(
 }
 
 export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSignInDependencies) {
-  let view = INITIAL_VIEW;
+  let stage = CREDENTIALS;
+  let details = INITIAL_DETAILS;
   let isLeaving = false;
 
-  const update = (changes: Partial<SignInView>) => {
-    view = { ...view, ...changes };
-    show(view);
+  const update = (changes: Partial<SignInDetails>, nextStage: SignInStage = stage) => {
+    stage = nextStage;
+    details = { ...details, ...changes };
+    show({ ...stage, ...details });
   };
 
   const navigate = ({ decorateUrl }: { readonly decorateUrl: DecorateUrl }) => {
@@ -201,7 +208,7 @@ export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSig
 
     if (sent.error !== null) return sent.error;
 
-    update({ step: "code", codePurpose: purpose });
+    update({}, { step: "code", codePurpose: purpose });
 
     return null;
   }
@@ -217,7 +224,7 @@ export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSig
 
     if (status !== "needs_new_password") return INCOMPLETE;
 
-    update({ step: "new-password" });
+    update({}, { step: "new-password" });
 
     return null;
   }
@@ -263,7 +270,11 @@ export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSig
   }
 
   async function submitCode(attempts: PasswordAttempts, code: string) {
-    const purpose = view.codePurpose;
+    const shown = stage;
+
+    if (shown.step !== "code") return INCOMPLETE;
+
+    const purpose = shown.codePurpose;
     const verified = await verifyCode(purpose, attempts, { code });
 
     if (verified.error !== null) return verified.error;
@@ -283,9 +294,9 @@ export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSig
   async function run(
     step: SignInStep,
     action: (attempts: PasswordAttempts) => Promise<FlowError | null>,
-    changes: Partial<SignInView> = {},
+    changes: Partial<SignInDetails> = {},
   ) {
-    if (view.isBusy || view.step !== step) return;
+    if (details.isBusy || stage.step !== step) return;
 
     update({ ...changes, ...NO_ERROR, isBusy: true, wasCodeResent: false });
 
@@ -293,11 +304,13 @@ export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSig
       .then(action)
       .catch((): FlowError => ({ message: GENERIC_ERROR }));
 
+    if (error !== null) isLeaving = false;
+
     update({ isBusy: isLeaving, ...(error === null ? NO_ERROR : describeError(error)) });
   }
 
   return {
-    view: () => view,
+    view: (): SignInView => ({ ...stage, ...details }),
     submitCredentials: async (emailAddress: string, password: string) => {
       await run(
         "credentials",
@@ -307,7 +320,7 @@ export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSig
     },
     forgotPassword: async (emailAddress: string) => {
       if (emailAddress.trim() === "") {
-        if (!view.isBusy) update({ errorMessage: MISSING_EMAIL_ERROR, errorField: "email" });
+        if (!details.isBusy) update({ errorMessage: MISSING_EMAIL_ERROR, errorField: "email" });
 
         return;
       }
@@ -323,22 +336,26 @@ export function createPasswordSignIn({ loadAttempts, goHome, show }: PasswordSig
       let wasSent = false;
 
       await run("code", async (attempts) => {
-        const sent = await sendCode(view.codePurpose, attempts);
+        const shown = stage;
+
+        if (shown.step !== "code") return INCOMPLETE;
+
+        const sent = await sendCode(shown.codePurpose, attempts);
 
         wasSent = sent.error === null;
 
         return sent.error;
       });
 
-      if (wasSent && view.step === "code") update({ wasCodeResent: true });
+      if (wasSent && stage.step === "code") update({ wasCodeResent: true });
     },
     submitNewPassword: async (password: string) => {
       await run("new-password", (attempts) => submitNewPassword(attempts, password));
     },
     restart: () => {
-      if (view.isBusy) return;
+      if (details.isBusy) return;
 
-      update({ ...NO_ERROR, step: "credentials", wasCodeResent: false });
+      update({ ...NO_ERROR, wasCodeResent: false }, CREDENTIALS);
     },
   };
 }

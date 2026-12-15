@@ -4,6 +4,7 @@ import { clerkSession } from "@/features/auth/clerk-session";
 import { marksStore } from "@/features/marks";
 import { accountMenuFragmentPath } from "@/paths";
 import { onIntent } from "@/shared/intent";
+import { createLatestRequest } from "@/shared/latest-request";
 
 const BUTTON_SELECTOR = "[data-account-button]";
 
@@ -46,10 +47,13 @@ export function startAccountButton() {
     console.error("The account menu could not load.", cause);
   });
 
+  const opens = createLatestRequest();
+
   const openMenu = async () => {
+    const request = opens.begin();
     const dialog = await loadMenu();
 
-    if (dialog === null || dialog.open) return;
+    if (!request.isLatest() || dialog === null || dialog.open) return;
 
     dialog.showModal();
     showExpanded(true);
@@ -60,6 +64,14 @@ export function startAccountButton() {
 
   document.addEventListener("click", (event) => {
     if (isOnAccountButton(event)) void openMenu();
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!isOnAccountButton(event)) opens.supersede();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") opens.supersede();
   });
 
   onIntent(document, BUTTON_SELECTOR, () => void loadMenu());
