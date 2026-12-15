@@ -40,7 +40,7 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore, tapped: 
       else choice.removeAttribute("aria-busy");
     }
 
-    if (clearButton !== null) clearButton.hidden = shownState === undefined;
+    clearButton?.classList.toggle("invisible", shownState === undefined);
 
     if (planTripLink !== null) {
       planTripLink.hidden = shownState !== "want";

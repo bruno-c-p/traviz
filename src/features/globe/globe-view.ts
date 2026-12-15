@@ -56,15 +56,6 @@ function shownSearchInput(roots: readonly (HTMLElement | null)[]): HTMLInputElem
     .find((input) => input.checkVisibility());
 }
 
-function moveSearchToTopBar(host: HTMLElement, slot: HTMLElement | null) {
-  const tools = host.querySelector<HTMLElement>("[data-globe-top-tools]");
-
-  if (tools === null || slot === null) return;
-
-  slot.append(...tools.children);
-  tools.remove();
-}
-
 export function mountGlobeView(
   host: HTMLElement,
   marksStore: MarksStore,
@@ -164,11 +155,14 @@ export function mountGlobeView(
     );
   };
 
-  for (const search of host.querySelectorAll<HTMLElement>("[data-country-search]")) {
+  const searches = [host, topBarToolsSlot].flatMap((root) =>
+    root === null ? [] : [...root.querySelectorAll<HTMLElement>("[data-country-search]")],
+  );
+
+  for (const search of searches) {
     mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
   }
 
-  moveSearchToTopBar(host, topBarToolsSlot);
   preloadLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
 
   if (sheetWrapper !== null) document.body.append(sheetWrapper);

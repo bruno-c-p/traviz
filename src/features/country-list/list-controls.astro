@@ -1,5 +1,10 @@
 ---
-import { chipClass, countClass, filterClass } from "@/features/country-list/list-classes";
+import {
+  chipClass,
+  countClass,
+  filterClass,
+  fullCountStyle,
+} from "@/features/country-list/list-classes";
 import { LIST_FILTERS, continentOptions, stateCounts } from "@/features/country-list/list-model";
 import { LIST_ROWS } from "@/features/country-list/list-rows-source";
 import { STATE_COLORS } from "@/features/marks";
@@ -29,7 +34,11 @@ const counts = stateCounts(LIST_ROWS, marks, null);
         class={chipClass(option.continent === null)}
       >
         {option.label}
-        <span data-count class={countClass(option.continent === null)}>
+        <span
+          data-count
+          class={countClass(option.continent === null)}
+          style={fullCountStyle(option.total)}
+        >
           {`${option.visited}/${option.total}`}
         </span>
       </button>

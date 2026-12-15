@@ -69,7 +69,9 @@ function renderTallies(wall: readonly WallEntry[], state: LandingState) {
     if (counted) count.textContent = String(total[counted]);
   }
 
-  for (const button of elements("[data-clear]")) button.hidden = total.unmarked === wall.length;
+  for (const button of elements("[data-clear]")) {
+    button.classList.toggle("invisible", total.unmarked === wall.length);
+  }
 
   for (const label of elements("[data-clear-label]")) {
     label.textContent = clearLabel(state.isSample);

@@ -30,8 +30,10 @@ const tally = tallyMarks(WALL_COUNTRIES, SAMPLE_MARKS);
     <button
       type="button"
       data-clear
-      hidden={tally.unmarked === WALL_COUNTRIES.length}
-      class="pressable relative isolate inline-flex h-9 shrink-0 items-center overflow-hidden rounded-full border border-line px-3.5 text-[13px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+      class:list={[
+        tally.unmarked === WALL_COUNTRIES.length && "invisible",
+        "pressable relative isolate inline-flex h-9 shrink-0 items-center overflow-hidden rounded-full border border-line px-3.5 text-[13px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+      ]}
     >
       <PaintLabel
         label={clearLabel(true)}
@@ -49,7 +51,7 @@ const tally = tallyMarks(WALL_COUNTRIES, SAMPLE_MARKS);
         <li class="flex items-center gap-1.5">
           <span class="size-2.5 rounded-[3px]" style={{ backgroundColor: STATE_COLORS[state] }} />
           {STATE_LABELS[state]}
-          <span data-count={state} class="font-mono text-ink tabular-nums">
+          <span data-count={state} class="min-w-[3ch] font-mono text-ink tabular-nums">
             {tally[state]}
           </span>
         </li>

@@ -90,7 +90,7 @@ export function startViewRouter(mounts: ViewMounts) {
     topBar?.classList.toggle(TOP_BAR_FILL_CLASS, view !== "globe");
     topBar
       ?.querySelector("[data-top-bar-globe-tools]")
-      ?.toggleAttribute("hidden", view !== "globe");
+      ?.classList.toggle("invisible", view !== "globe");
   };
 
   const show = (view: ViewName) => {
