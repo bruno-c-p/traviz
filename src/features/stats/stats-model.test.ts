@@ -5,6 +5,7 @@ import { CONTINENT_POOLS } from "@/features/stats/continent-pools";
 import {
   decodeContinentCodes,
   encodeContinentCodes,
+  placesBreakdownText,
   statsModel,
 } from "@/features/stats/stats-model";
 
@@ -111,4 +112,10 @@ test("the continent codes survive the wire, so the browser computes the same mod
     CONTINENT_POOLS.map((pool) => pool.continent),
   );
   expect(statsModel(decoded, marks)).toEqual(statsModel(CONTINENT_POOLS, marks));
+});
+
+test("the places breakdown splits the 250 places into countries and territories", () => {
+  expect(placesBreakdownText(CONTINENT_POOLS.flatMap((pool) => pool.countries))).toBe(
+    "250 lugares: 195 países e 55 territórios",
+  );
 });

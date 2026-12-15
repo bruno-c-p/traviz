@@ -1,23 +1,45 @@
 ---
-import { COUNTRY_STATES, STATE_COLORS } from "@/features/marks/core";
-import type { MarksSnapshot } from "@/features/marks";
+import { COUNTRY_STATES, STATE_COLORS, STATE_LABELS } from "@/features/marks/core";
+import type { CountryState, MarksSnapshot } from "@/features/marks";
+import StateSwatch from "@/features/marks/state-swatch.astro";
 import { CONTINENT_POOLS } from "@/features/stats/continent-pools";
-import { encodeContinentCodes, statsModel } from "@/features/stats/stats-model";
+import { listLinkPath } from "@/paths";
+import {
+  encodeContinentCodes,
+  placesBreakdownText,
+  statsModel,
+} from "@/features/stats/stats-model";
 
 type Props = { marks: Promise<MarksSnapshot | null> };
 
 const snapshot = await Astro.props.marks;
 const model = statsModel(CONTINENT_POOLS, snapshot?.ok === true ? snapshot.marks : {});
 
-const tiles = [
-  { stat: "want", label: "Quero ir", value: model.want, color: STATE_COLORS.want },
+const tiles: readonly {
+  stat: string;
+  state: CountryState;
+  label: string;
+  value: number;
+  href: string;
+}[] = [
+  {
+    stat: "want",
+    state: "want",
+    label: STATE_LABELS.want,
+    value: model.want,
+    href: listLinkPath({ states: ["want"] }),
+  },
   {
     stat: "not-interested",
-    label: "Sem interesse",
+    state: "not_interested",
+    label: STATE_LABELS.not_interested,
     value: model.excluded,
-    color: STATE_COLORS.not_interested,
+    href: listLinkPath({ states: ["not_interested"] }),
   },
 ];
+
+const LINK_CARD_CLASS =
+  "pressable transition-shadow duration-150 hover:shadow-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
 ---
 
 <div class="flex flex-wrap gap-4">
@@ -54,17 +76,23 @@ const tiles = [
         class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
         aria-hidden="true"></span>
     </span>
+    <span class="-mt-1 text-[13px] text-primary-neutral">
+      {placesBreakdownText(CONTINENT_POOLS.flatMap((pool) => pool.countries))}
+    </span>
   </section>
   <div class="grid min-w-0 flex-[1_1_260px] grid-cols-2 gap-3 md:grid-cols-1">
     {
       tiles.map((tile) => (
-        <div class="flex flex-col justify-between gap-2 rounded-3xl bg-canvas p-4 shadow-card md:flex-row md:items-center md:px-5">
+        <a
+          href={tile.href}
+          data-view-link="list"
+          class:list={[
+            "flex flex-col justify-between gap-2 rounded-3xl bg-canvas p-4 shadow-card md:flex-row md:items-center md:px-5",
+            LINK_CARD_CLASS,
+          ]}
+        >
           <span class="order-2 flex items-center gap-2 text-sm font-medium text-body md:order-1">
-            <span
-              aria-hidden="true"
-              class="size-2.5 shrink-0 rounded-full ring-1 ring-ink/10"
-              style={`background-color:${tile.color}`}
-            />
+            <StateSwatch state={tile.state} />
             {tile.label}
           </span>
           <span
@@ -73,7 +101,7 @@ const tiles = [
           >
             {tile.value}
           </span>
-        </div>
+        </a>
       ))
     }
   </div>
@@ -86,9 +114,11 @@ const tiles = [
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {
       model.continents.map((continent) => (
-        <article
+        <a
+          href={listLinkPath({ continent: continent.continent })}
+          data-view-link="list"
           data-stat-continent={continent.continent}
-          class="flex flex-col gap-3.5 rounded-3xl bg-canvas p-5 shadow-card"
+          class:list={["flex flex-col gap-3.5 rounded-3xl bg-canvas p-5 shadow-card", LINK_CARD_CLASS]}
         >
           <div class="flex items-baseline justify-between gap-3">
             <h3 class="text-lg font-semibold text-ink">{continent.continent}</h3>
@@ -104,7 +134,7 @@ const tiles = [
               />
             ))}
           </div>
-        </article>
+        </a>
       ))
     }
   </div>

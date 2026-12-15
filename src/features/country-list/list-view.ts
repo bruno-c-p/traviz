@@ -14,14 +14,18 @@ import {
 import { decodeCountryRows } from "@/features/countries";
 import {
   continentOptions,
+  continentsOf,
   listLayout,
   parseListFilter,
+  parseListLink,
+  selectionFromLink,
   stateCounts,
   toggledFilters,
 } from "@/features/country-list/list-model";
 import type { ListRow, ListSelection } from "@/features/country-list/list-model";
 import { COUNTRY_STATES, busyChoice, markProblem } from "@/features/marks";
 import type { CountryState, MarksStore, MarksStoreState } from "@/features/marks";
+import { listLinkPath } from "@/paths";
 import { setText } from "@/shared/set-text";
 
 const MATERIALIZE_CHUNK = 40;
@@ -197,6 +201,7 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
   let selection: ListSelection = { continent: null, filters: new Set(), query: "" };
   let nextToMaterialize = 0;
   let isArranged = false;
+  let isShown = false;
 
   for (const element of card.querySelectorAll<HTMLElement>("[data-row]")) {
     const view = viewsByCode.get(
@@ -379,11 +384,36 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
     clearButton.hidden = selection.query === "";
   };
 
+  const writeSelectionToAddress = () => {
+    const path = listLinkPath({ continent: selection.continent, states: [...selection.filters] });
+
+    if (isShown && `${window.location.pathname}${window.location.search}` !== path) {
+      history.replaceState(history.state, "", path);
+    }
+  };
+
   const select = (changes: Partial<ListSelection>) => {
     selection = { ...selection, ...changes };
     renderSelection();
     renderCounts();
     renderLayout();
+    writeSelectionToAddress();
+  };
+
+  const selectFromAddress = () => {
+    const link = parseListLink(window.location.search);
+
+    if (link === null) {
+      writeSelectionToAddress();
+
+      return;
+    }
+
+    searchInput.value = "";
+    select({ ...selectionFromLink(link, continentsOf(rows)), query: "" });
+    chipButtons
+      .find(isSelectedContinent)
+      ?.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
   };
 
   const renderMarks = () => {
@@ -472,5 +502,13 @@ export function mountListView(host: HTMLElement, store: MarksStore) {
 
   if (searchInput.value !== "") select({ query: searchInput.value });
 
-  return { showView: () => {}, hideView: () => {} };
+  return {
+    showView: () => {
+      isShown = true;
+      selectFromAddress();
+    },
+    hideView: () => {
+      isShown = false;
+    },
+  };
 }

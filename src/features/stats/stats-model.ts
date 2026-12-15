@@ -65,3 +65,9 @@ export function statsModel(pools: readonly ContinentCodes[], marks: Marks): Stat
     continents: pools.map((pool) => continentStats(pool, marks)),
   };
 }
+
+export function placesBreakdownText(places: readonly { readonly kind: string }[]): string {
+  const territories = places.filter((place) => place.kind === "territory").length;
+
+  return `${places.length} lugares: ${places.length - territories} países e ${territories} territórios`;
+}
