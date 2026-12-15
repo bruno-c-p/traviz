@@ -1,6 +1,4 @@
 ---
-import InlineIcon from "@/shared/icons/inline-icon.astro";
-
 type Props = { class?: string };
 
 const { class: className } = Astro.props;
@@ -14,16 +12,7 @@ const DANGER_BUTTON_CLASS =
   aria-labelledby="danger-zone-heading"
   class:list={["flex flex-col gap-3", className]}
 >
-  <h2
-    id="danger-zone-heading"
-    class="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-negative-text"
-  >
-    <InlineIcon name="exclamation-triangle" class="size-3.5" />
-    Zona de perigo
-  </h2>
-  <p class="text-sm leading-relaxed text-body">
-    Apaga todas as marcações para sempre. Não dá para desfazer.
-  </p>
+  <h2 id="danger-zone-heading" class="sr-only">Apagar dados</h2>
   <div
     data-reset-confirmation
     hidden

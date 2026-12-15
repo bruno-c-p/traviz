@@ -47,9 +47,6 @@ const LINK_CARD_CLASS =
     aria-label="Lugares visitados"
     class="flex min-w-0 flex-[2_1_420px] flex-col justify-center gap-4 rounded-[28px] bg-ink-deep p-6 text-white md:p-7"
   >
-    <span class="font-mono text-xs uppercase tracking-wider text-primary-neutral">
-      Lugares visitados
-    </span>
     <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <span class="flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
         <span
@@ -79,9 +76,8 @@ const LINK_CARD_CLASS =
         class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-ink-deep-soft)_0_4px,transparent_4px_8px)]"
         aria-hidden="true"></span>
     </span>
-    <span class="-mt-1 flex flex-col gap-1 text-[13px] text-primary-neutral">
-      <span data-stat="excluded-text" hidden={model.excluded === 0}>{model.excludedText}</span>
-      <span>{placesBreakdownText(CONTINENT_POOLS.flatMap((pool) => pool.countries))}</span>
+    <span class="-mt-1 text-[13px] text-primary-neutral">
+      {placesBreakdownText(CONTINENT_POOLS.flatMap((pool) => pool.countries))}
     </span>
   </section>
   <div class="grid min-w-0 flex-[1_1_260px] grid-cols-2 gap-3 md:grid-cols-1">
@@ -112,7 +108,7 @@ const LINK_CARD_CLASS =
 </div>
 
 <section aria-labelledby="continents-heading" class="flex flex-col gap-3">
-  <h2 id="continents-heading" class="font-mono text-xs uppercase tracking-wider text-mute">
+  <h2 id="continents-heading" class="sr-only">
     Por continente
   </h2>
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -138,12 +134,6 @@ const LINK_CARD_CLASS =
               />
             ))}
           </div>
-          <span class="flex items-baseline justify-between gap-3 text-[13px]">
-            <span data-stat="summary" class="text-body">
-              {continent.summary}
-            </span>
-            <span class="shrink-0 font-semibold text-ink">Ver lista</span>
-          </span>
         </a>
       ))
     }

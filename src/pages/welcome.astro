@@ -1,9 +1,7 @@
 ---
-import LandingContinents from "@/features/landing/landing-continents.astro";
-import LandingFinale from "@/features/landing/landing-finale.astro";
+import LandingFooter from "@/features/landing/landing-footer.astro";
 import LandingHeader from "@/features/landing/landing-header.astro";
 import LandingHero from "@/features/landing/landing-hero.astro";
-import LandingViews from "@/features/landing/landing-views.astro";
 import "@/features/landing/landing.css";
 import { getCookieSuffix } from "@clerk/shared/keys";
 import { signedInHintScript } from "@/features/auth/core";
@@ -49,10 +47,8 @@ const description =
       <LandingHeader />
       <main class="px-(--gutter)">
         <LandingHero />
-        <LandingContinents />
-        <LandingViews />
-        <LandingFinale />
       </main>
+      <LandingFooter />
     </div>
     <script src="@/features/landing/landing-entry.ts"></script>
   </body>

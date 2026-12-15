@@ -19,8 +19,6 @@ export function renderProgressCards(
     setText(part(card, "visited"), String(model.visited));
     setText(part(card, "total"), progressTotalText(model, variant));
     setText(part(card, "percent"), model.percentText);
-    setText(part(card, "want"), String(model.want));
-    setText(part(card, "excluded"), String(model.excluded));
     part(card, "reachable")?.style.setProperty("width", `${model.reachableWidth}%`);
     part(card, "bar")?.style.setProperty("transform", `translateX(${model.visitedOffset}%)`);
     part(card, "excluded-bar")?.toggleAttribute("hidden", model.excluded === 0);

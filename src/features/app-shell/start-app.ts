@@ -10,10 +10,16 @@ import {
   replayEarlyTaps,
   startMarksSession,
   takeEarlyTaps,
+  waitForSavesInBrowser,
+  tappedChoices,
 } from "@/features/marks";
 import { mountStatsView } from "@/features/stats";
 
 const INSTALLED_QUERY = "(display-mode: standalone)";
+
+function reloadAfterSaves() {
+  void waitForSavesInBrowser(marksStore).then(() => window.location.reload());
+}
 
 function reloadInstalledAppWhenStale() {
   if (!window.matchMedia(INSTALLED_QUERY).matches) return;
@@ -27,7 +33,7 @@ function reloadInstalledAppWhenStale() {
 
       return () => document.removeEventListener("visibilitychange", listener);
     },
-    reload: () => window.location.reload(),
+    reload: reloadAfterSaves,
   });
 }
 
@@ -36,13 +42,19 @@ export function startApp() {
   replayEarlyTaps(marksStore.getState(), takeEarlyTaps(window));
 
   startViewRouter({
-    globe: (host) => mountGlobeView(host, marksStore),
-    list: (host) => mountListView(host, marksStore),
+    globe: (host) =>
+      mountGlobeView(
+        host,
+        marksStore,
+        tappedChoices,
+        document.querySelector<HTMLElement>("[data-top-bar-globe-tools]"),
+      ),
+    list: (host) => mountListView(host, marksStore, tappedChoices),
     stats: (host) => mountStatsView(host, marksStore),
   });
 
   reloadInstalledAppWhenStale();
-  mountUpdateBanner(document.querySelector<HTMLElement>("[data-update-banner]"));
+  mountUpdateBanner(document.querySelector<HTMLElement>("[data-update-banner]"), reloadAfterSaves);
   startAccountButton();
   keepClerkSession();
 }

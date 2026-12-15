@@ -1,6 +1,7 @@
 import { geoInterpolate } from "d3-geo";
 import { drawGlobe } from "@/features/globe/draw-globe";
-import type { LabelLayouts } from "@/features/globe/draw-globe";
+import type { GlobeLayers, LabelLayouts } from "@/features/globe/draw-globe";
+import { createLayerCache } from "@/features/globe/globe-layer-cache";
 import {
   clampCamera,
   easeInOutCubic,
@@ -55,6 +56,7 @@ export function createGlobe(
   let scene = buildScene(topology);
   let markers = buildMarkers(scene);
   const labelLayouts: LabelLayouts = new Map();
+  const layers: GlobeLayers = { backdrop: createLayerCache(), haze: createLayerCache() };
   const canvas = document.createElement("canvas");
   const context = context2d(canvas);
 
@@ -105,6 +107,7 @@ export function createGlobe(
       selectedOutline,
       fontFamily,
       labelLayouts,
+      layers,
       palette,
     });
     isLoaded = true;

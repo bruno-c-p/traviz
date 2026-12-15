@@ -50,7 +50,11 @@ export function pressSearchKey(
   }
 
   if (key === "Escape") {
-    return { state: { ...state, isOpen: false }, chosenIndex: null, isHandled: false };
+    return {
+      state: { ...state, isOpen: false },
+      chosenIndex: null,
+      isHandled: showsResults(state),
+    };
   }
 
   return { state, chosenIndex: null, isHandled: false };

@@ -53,9 +53,8 @@ function post(body: string, origin: string | null = ORIGIN): Request {
 
 const ownMarks: Marks = { FRA: "visited", JPN: "want", ATA: "not_interested" };
 
-function signedInAs(userId: string | null): ShareCreateDependencies {
+function dependencies(): ShareCreateDependencies {
   return {
-    getUserId: () => Promise.resolve(userId),
     readMarks: (ownerId) => Promise.resolve({ ok: true, ownerId, marks: ownMarks }),
     saveShare: (share) => insertShare(client, share),
     createId: () => SHARE_ID,
@@ -78,10 +77,9 @@ async function shareCount(): Promise<number> {
 
 describe("the create route", () => {
   test("the signed-in owner gets a link to a frozen copy of their own marks", async () => {
-    expect(await answer(answerShareCreate(post("owner=user_a"), signedInAs("user_a")))).toEqual([
-      200,
-      `status=ok&id=${SHARE_ID}`,
-    ]);
+    expect(await answer(answerShareCreate(post("owner=user_a"), "user_a", dependencies()))).toEqual(
+      [200, `status=ok&id=${SHARE_ID}`],
+    );
 
     expect(await readShare(client, SHARE_ID)).toEqual({
       id: SHARE_ID,
@@ -95,36 +93,34 @@ describe("the create route", () => {
   });
 
   test("marks sent in the body are ignored in favour of the stored ones", async () => {
-    await answerShareCreate(post("owner=user_a&FRA=want&USA=visited"), signedInAs("user_a"));
+    await answerShareCreate(post("owner=user_a&FRA=want&USA=visited"), "user_a", dependencies());
 
     expect((await readShare(client, SHARE_ID))?.marks).toEqual(ownMarks);
   });
 
   test("a request from another origin, or with none, is refused before anything is read", async () => {
-    let sessionReads = 0;
+    let marksReads = 0;
 
-    const dependencies = {
-      ...signedInAs("user_a"),
-      getUserId: () => {
-        sessionReads += 1;
+    const countingDependencies: ShareCreateDependencies = {
+      ...dependencies(),
+      readMarks: (ownerId) => {
+        marksReads += 1;
 
-        return Promise.resolve("user_a");
+        return Promise.resolve({ ok: true, ownerId, marks: ownMarks });
       },
     };
 
-    expect(
-      await answer(answerShareCreate(post("owner=user_a", "https://evil.test"), dependencies)),
-    ).toEqual([403, "status=rejected"]);
-    expect(await answer(answerShareCreate(post("owner=user_a", null), dependencies))).toEqual([
-      403,
-      "status=rejected",
-    ]);
-    expect(sessionReads).toBe(0);
+    const create = (origin: string | null) =>
+      answer(answerShareCreate(post("owner=user_a", origin), "user_a", countingDependencies));
+
+    expect(await create("https://evil.test")).toEqual([403, "status=rejected"]);
+    expect(await create(null)).toEqual([403, "status=rejected"]);
+    expect(marksReads).toBe(0);
     expect(await shareCount()).toBe(0);
   });
 
   test("a signed-out request is answered signed-out and stores nothing", async () => {
-    expect(await answer(answerShareCreate(post("owner=user_a"), signedInAs(null)))).toEqual([
+    expect(await answer(answerShareCreate(post("owner=user_a"), null, dependencies()))).toEqual([
       401,
       "status=signed-out",
     ]);
@@ -132,27 +128,26 @@ describe("the create route", () => {
   });
 
   test("a share asked for another account is refused", async () => {
-    expect(await answer(answerShareCreate(post("owner=user_a"), signedInAs("user_b")))).toEqual([
-      409,
-      "status=other-account",
-    ]);
+    expect(await answer(answerShareCreate(post("owner=user_a"), "user_b", dependencies()))).toEqual(
+      [409, "status=other-account"],
+    );
     expect(await shareCount()).toBe(0);
   });
 
   test("a request with no owner is rejected", async () => {
-    expect(await answer(answerShareCreate(post(""), signedInAs("user_a")))).toEqual([
+    expect(await answer(answerShareCreate(post(""), "user_a", dependencies()))).toEqual([
       400,
       "status=rejected",
     ]);
   });
 
   test("marks that cannot be read are answered unavailable and store nothing", async () => {
-    const dependencies: ShareCreateDependencies = {
-      ...signedInAs("user_a"),
+    const unreadable: ShareCreateDependencies = {
+      ...dependencies(),
       readMarks: (ownerId) => Promise.resolve({ ok: false, ownerId }),
     };
 
-    expect(await answer(answerShareCreate(post("owner=user_a"), dependencies))).toEqual([
+    expect(await answer(answerShareCreate(post("owner=user_a"), "user_a", unreadable))).toEqual([
       503,
       "status=unavailable",
     ]);
@@ -162,10 +157,9 @@ describe("the create route", () => {
   test("a database failure is answered unavailable", async () => {
     await client.execute("DROP TABLE shares");
 
-    expect(await answer(answerShareCreate(post("owner=user_a"), signedInAs("user_a")))).toEqual([
-      503,
-      "status=unavailable",
-    ]);
+    expect(await answer(answerShareCreate(post("owner=user_a"), "user_a", dependencies()))).toEqual(
+      [503, "status=unavailable"],
+    );
   });
 });
 

@@ -142,6 +142,23 @@ for (const document of documents) {
   }
 }
 
+const scriptRowPattern = /^\| `bun run ([\w:-]+)`/;
+
+const readmeScriptRows = new Set(
+  readFileSync(join(root, "README.md"), "utf8")
+    .split("\n")
+    .flatMap((line) => scriptRowPattern.exec(line)?.slice(1, 2) ?? []),
+);
+
+for (const script of packageScripts) {
+  checkedCount += 1;
+
+  if (!readmeScriptRows.has(script))
+    failures.push(
+      `README.md has no row for bun run ${script} in its Scripts table. Add one that says what it does.`,
+    );
+}
+
 console.log(`${documents.length} documents, ${checkedCount} references, ${failures.length} broken`);
 
 if (failures.length > 0) console.log(failures.join("\n"));

@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { clerkJSScriptUrl } from "@clerk/shared/loadClerkJsScript";
 import {
-  clerkScriptUrl,
   createClerkSession,
   RETRY_DELAYS_MS,
   LOAD_TIMEOUT_MS,
 } from "@/features/auth/clerk-session";
+import { clerkScriptUrl } from "@/features/auth/clerk-script-url";
 
 type FakeUser = { readonly primaryEmailAddress: { readonly emailAddress: string } | null };
 

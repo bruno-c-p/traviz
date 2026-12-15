@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from "bun:tes
 import { createClient, type Client } from "@libsql/client";
 import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { applyMarkChangeWith } from "@/features/marks/apply-mark-change";
+import { applyMarkChange } from "@/features/marks/apply-mark-change";
 import { markRowSchema } from "@/features/marks/schemas";
 import { createMarksTableSql } from "@/shared/server/marks-table";
 
@@ -27,10 +27,9 @@ function openDatabase(): Client {
 
 let loggedErrors: unknown[] = [];
 
-function signedInAs(userId: string | null) {
+function writer() {
   return {
     client,
-    getUserId: () => Promise.resolve(userId),
     logWriteError: (cause: unknown) => {
       loggedErrors.push(cause);
     },
@@ -72,7 +71,7 @@ afterAll(() => {
 describe("applyMarkChange", () => {
   test("a set change saves the mark and a second set replaces its state", async () => {
     expect(
-      await applyMarkChangeWith(signedInAs("user_a"), "user_a", {
+      await applyMarkChange(writer(), "user_a", {
         kind: "set",
         code: "FRA",
         state: "want",
@@ -80,7 +79,7 @@ describe("applyMarkChange", () => {
     ).toEqual({ ok: true });
 
     expect(
-      await applyMarkChangeWith(signedInAs("user_a"), "user_a", {
+      await applyMarkChange(writer(), "user_a", {
         kind: "set",
         code: "FRA",
         state: "visited",
@@ -90,29 +89,29 @@ describe("applyMarkChange", () => {
     expect(await storedMarks("user_a")).toEqual([{ code: "FRA", state: "visited" }]);
   });
 
-  test("a clear change removes only that country, and only for the session user", async () => {
+  test("a clear change removes only that country, and only for its owner", async () => {
     await seed("user_a", [
       ["DEU", "want"],
       ["FRA", "visited"],
     ]);
     await seed("user_b", [["FRA", "want"]]);
 
-    expect(
-      await applyMarkChangeWith(signedInAs("user_a"), "user_a", { kind: "clear", code: "FRA" }),
-    ).toEqual({ ok: true });
+    expect(await applyMarkChange(writer(), "user_a", { kind: "clear", code: "FRA" })).toEqual({
+      ok: true,
+    });
 
     expect(await storedMarks("user_a")).toEqual([{ code: "DEU", state: "want" }]);
     expect(await storedMarks("user_b")).toEqual([{ code: "FRA", state: "want" }]);
   });
 
-  test("a reset removes every mark of the session user and no one else's", async () => {
+  test("a reset removes every mark of its owner and no one else's", async () => {
     await seed("user_a", [
       ["DEU", "want"],
       ["FRA", "visited"],
     ]);
     await seed("user_b", [["BRA", "visited"]]);
 
-    expect(await applyMarkChangeWith(signedInAs("user_a"), "user_a", { kind: "reset" })).toEqual({
+    expect(await applyMarkChange(writer(), "user_a", { kind: "reset" })).toEqual({
       ok: true,
     });
 
@@ -120,53 +119,12 @@ describe("applyMarkChange", () => {
     expect(await storedMarks("user_b")).toEqual([{ code: "BRA", state: "visited" }]);
   });
 
-  test("a change from a tab still owned by user A is refused once the session is user B", async () => {
-    await seed("user_a", [["DEU", "want"]]);
-    await seed("user_b", [["BRA", "visited"]]);
-
-    expect(
-      await applyMarkChangeWith(signedInAs("user_b"), "user_a", {
-        kind: "set",
-        code: "FRA",
-        state: "want",
-      }),
-    ).toEqual({ ok: false, reason: "other-account" });
-    expect(await applyMarkChangeWith(signedInAs("user_b"), "user_a", { kind: "reset" })).toEqual({
-      ok: false,
-      reason: "other-account",
-    });
-
-    expect(await storedMarks("user_a")).toEqual([{ code: "DEU", state: "want" }]);
-    expect(await storedMarks("user_b")).toEqual([{ code: "BRA", state: "visited" }]);
-  });
-
-  test("a change with no session is refused as signed out and writes nothing", async () => {
-    await seed("user_a", [["DEU", "want"]]);
-
-    expect(await applyMarkChangeWith(signedInAs(null), "user_a", { kind: "reset" })).toEqual({
-      ok: false,
-      reason: "signed-out",
-    });
-
-    expect(await storedMarks("user_a")).toEqual([{ code: "DEU", state: "want" }]);
-  });
-
-  test("a change for an unknown country is rejected and writes nothing", async () => {
-    await seed("user_a", [["DEU", "want"]]);
-
-    expect(
-      await applyMarkChangeWith(signedInAs("user_a"), "user_a", { kind: "clear", code: "XXX" }),
-    ).toEqual({ ok: false, reason: "rejected" });
-
-    expect(await storedMarks("user_a")).toEqual([{ code: "DEU", state: "want" }]);
-  });
-
   test("a database error is reported as unavailable", async () => {
     client.close();
     client = openDatabase();
 
     expect(
-      await applyMarkChangeWith(signedInAs("user_a"), "user_a", {
+      await applyMarkChange(writer(), "user_a", {
         kind: "set",
         code: "FRA",
         state: "want",
@@ -180,7 +138,7 @@ describe("applyMarkChange", () => {
     client.close();
     client = createClient({ url: "http://127.0.0.1:1" });
 
-    expect(await applyMarkChangeWith(signedInAs("user_a"), "user_a", { kind: "reset" })).toEqual({
+    expect(await applyMarkChange(writer(), "user_a", { kind: "reset" })).toEqual({
       ok: false,
       reason: "unavailable",
     });

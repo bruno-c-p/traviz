@@ -3,6 +3,7 @@ import { mountCountrySheet } from "@/features/globe/country-sheet";
 import { decodeCountryRows } from "@/features/countries";
 import { countryMeta } from "@/features/globe/globe-countries";
 import type { GlobeCountry } from "@/features/globe/globe-countries";
+import { escapeClearsSelection } from "@/features/globe/globe-escape";
 import { GLOBE_ENGINE_EVENT } from "@/features/globe/globe-engine-contract";
 import type { GlobeEngine, RunningGlobe } from "@/features/globe/globe-engine-contract";
 import type { GlobeStores } from "@/features/globe/globe-stores";
@@ -13,9 +14,10 @@ import {
 } from "@/features/globe/lazy-script";
 import { createSelectionStore } from "@/features/globe/selected-country";
 import { mountMarkControls } from "@/features/marks";
-import type { Marks, MarksStore } from "@/features/marks";
+import type { Marks, MarksStore, TappedChoices } from "@/features/marks";
 import { renderProgressCards } from "@/features/stats";
 import type { MountedView } from "@/shared/view";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 import { setText } from "@/shared/set-text";
 
 type CountryPanel = {
@@ -29,12 +31,12 @@ function setHidden(element: HTMLElement | null, isHidden: boolean) {
   if (element !== null) element.hidden = isHidden;
 }
 
-function countryPanel(root: HTMLElement, marks: MarksStore): CountryPanel {
+function countryPanel(root: HTMLElement, marks: MarksStore, tapped: TappedChoices): CountryPanel {
   return {
     name: root.querySelector<HTMLElement>("[data-country-name]"),
     meta: root.querySelector<HTMLElement>("[data-country-meta]"),
     closeButton: root.querySelector<HTMLElement>("[data-country-close]"),
-    controls: mountMarkControls(root, marks),
+    controls: mountMarkControls(root, marks, tapped),
   };
 }
 
@@ -44,9 +46,18 @@ function showCountry(panel: CountryPanel, country: GlobeCountry) {
   panel.controls.showCountry(country.code, country.name);
 }
 
-function moveSearchToTopBar(host: HTMLElement) {
+function shownSearchInput(roots: readonly (HTMLElement | null)[]): HTMLInputElement | undefined {
+  return roots
+    .flatMap((root) =>
+      root === null
+        ? []
+        : [...root.querySelectorAll<HTMLInputElement>("[data-country-search] input")],
+    )
+    .find((input) => input.checkVisibility());
+}
+
+function moveSearchToTopBar(host: HTMLElement, slot: HTMLElement | null) {
   const tools = host.querySelector<HTMLElement>("[data-globe-top-tools]");
-  const slot = document.querySelector<HTMLElement>("[data-top-bar-globe-tools]");
 
   if (tools === null || slot === null) return;
 
@@ -54,10 +65,14 @@ function moveSearchToTopBar(host: HTMLElement) {
   tools.remove();
 }
 
-export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): MountedView {
+export function mountGlobeView(
+  host: HTMLElement,
+  marksStore: MarksStore,
+  tapped: TappedChoices,
+  topBarToolsSlot: HTMLElement | null,
+): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
   const card = host.querySelector<HTMLElement>("[data-country-card]");
-  const hint = host.querySelector<HTMLElement>("[data-globe-hint]");
   const sheetWrapper = host.querySelector<HTMLElement>("[data-country-sheet]");
   const selection = createSelectionStore();
 
@@ -70,13 +85,14 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   const countriesByCode = new Map(countries.map((country) => [country.code, country]));
   const clearSelection = () => selection.getState().clearSelection();
   const sheet = sheetWrapper === null ? null : mountCountrySheet(sheetWrapper, clearSelection);
-  const cardPanel = card === null ? null : countryPanel(card, marksStore);
-  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore);
+  const cardPanel = card === null ? null : countryPanel(card, marksStore, tapped);
+  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore, tapped);
 
   const panels = [cardPanel, sheetPanel].flatMap((panel) => (panel === null ? [] : [panel]));
 
   let globe: RunningGlobe | null = null;
   let isStarting = false;
+  let isAwaitingEngine = false;
   let isShown = false;
   let shownMarks: Marks | null = null;
 
@@ -91,9 +107,16 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
 
   const renderSelection = () => {
     const country = countriesByCode.get(selection.getState().selectedCode ?? "");
+    const focusedBeforeRender = document.activeElement;
 
     setHidden(card, country === undefined);
-    setHidden(hint, country !== undefined);
+
+    if (card !== null)
+      moveFocusOffHiddenControl(
+        card,
+        focusedBeforeRender,
+        shownSearchInput([host, topBarToolsSlot]),
+      );
 
     if (country !== undefined) {
       for (const panel of panels) showCountry(panel, country);
@@ -131,9 +154,13 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
       return;
     }
 
-    document.addEventListener(GLOBE_ENGINE_EVENT, startEngineWhenShown, { once: true });
+    if (!isAwaitingEngine) {
+      isAwaitingEngine = true;
+      document.addEventListener(GLOBE_ENGINE_EVENT, startEngineWhenShown, { once: true });
+    }
+
     requestAnimationFrame(() =>
-      setTimeout(() => activateLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME), 0),
+      setTimeout(() => activateLazyScript(document, GLOBE_ENGINE_SCRIPT_NAME), 0),
     );
   };
 
@@ -141,7 +168,7 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
   }
 
-  moveSearchToTopBar(host);
+  moveSearchToTopBar(host, topBarToolsSlot);
   preloadLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
 
   if (sheetWrapper !== null) document.body.append(sheetWrapper);
@@ -160,7 +187,15 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isShown && selection.getState().selectedCode !== null) {
+    const press = {
+      key: event.key,
+      wasHandled: event.defaultPrevented,
+      isInsideModal:
+        sheet?.isOpen() === true ||
+        (event.target instanceof Element && event.target.closest("dialog:modal") !== null),
+    };
+
+    if (escapeClearsSelection(press, isShown, selection.getState().selectedCode !== null)) {
       clearSelection();
     }
   });

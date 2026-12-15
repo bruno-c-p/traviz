@@ -5,11 +5,13 @@ import { applyMarkChangePath, readMarksPath } from "@/paths";
 function recordingPost(reply: string) {
   const posts: [string, string][] = [];
 
-  const transport = createMarksTransport((path, body) => {
+  const post = (path: string, body: string) => {
     posts.push([path, body]);
 
     return Promise.resolve(reply);
-  });
+  };
+
+  const transport = createMarksTransport(post, post);
 
   return { transport, posts };
 }
@@ -73,4 +75,26 @@ test("a request that answers in time is not aborted", async () => {
   const post = createPostWithFetch(() => Promise.resolve(new Response("ok")), 1000);
 
   expect(await post(applyMarkChangePath(), "owner=user_a")).toBe("ok");
+});
+
+test("a change goes through the change post and a read through the read post", async () => {
+  const used: string[] = [];
+
+  const transport = createMarksTransport(
+    () => {
+      used.push("change");
+
+      return Promise.resolve("saved");
+    },
+    () => {
+      used.push("read");
+
+      return Promise.resolve("");
+    },
+  );
+
+  await transport.applyMarkChange("user_a", { kind: "clear", code: "FRA" });
+  await transport.readMarks("user_a");
+
+  expect(used).toEqual(["change", "read"]);
 });

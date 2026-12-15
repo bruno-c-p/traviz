@@ -1,3 +1,4 @@
+import { createTappedChoices } from "@/features/marks/busy-choice";
 import type { CountryState, Marks } from "@/features/marks/colors";
 import {
   createMarksOwner,
@@ -12,7 +13,12 @@ import {
   type MarksSyncState,
   type SyncProblem,
 } from "@/features/marks/marks-sync";
-import { createMarksTransport, postWithFetch } from "@/features/marks/marks-transport";
+import {
+  SAVE_DEADLINE_MS,
+  createMarksTransport,
+  postChangeWithFetch,
+  postReadWithFetch,
+} from "@/features/marks/marks-transport";
 import { createStore } from "@/shared/store";
 
 export type SavingScopes = "all" | readonly string[];
@@ -30,8 +36,6 @@ export type MarksStoreState = {
   endSession: () => void;
   receiveSnapshot: (snapshot: MarksSnapshot) => void;
 };
-
-const SAVE_DEADLINE_MS = 8000;
 
 function savingScopes(state: MarksSyncState): SavingScopes {
   const unsaved = state.pending.filter((entry) => entry.phase !== "saved");
@@ -108,8 +112,12 @@ export function createBrowserMarksStore(
 }
 
 export const marksStore = createBrowserMarksStore(
-  createMarksTransport(postWithFetch),
+  createMarksTransport(postChangeWithFetch, postReadWithFetch),
   (callback, milliseconds) => {
     setTimeout(callback, milliseconds);
   },
 );
+
+export const tappedChoices = createTappedChoices();
+
+marksStore.subscribe((state) => tappedChoices.forgetSaved(state.saving));

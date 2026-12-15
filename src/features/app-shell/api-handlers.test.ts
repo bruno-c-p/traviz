@@ -52,3 +52,35 @@ test("every handler refuses a request from another origin with 403 before it rea
   for (const [name, handler] of handlers)
     expect([name, (await handler(foreignRequest(), "user_test")).status]).toEqual([name, 403]);
 });
+
+const sameOriginRequest = (body: string): Request =>
+  new Request("https://traviz.example/api/any", {
+    method: "POST",
+    headers: {
+      origin: "https://traviz.example",
+      host: "traviz.example",
+      "sec-fetch-site": "same-origin",
+      "content-type": "application/x-www-form-urlencoded",
+    },
+    body,
+  });
+
+const userHandlers = [...handlers].filter(([, handler]) => handler.length === 2);
+
+test("every handler that takes a user answers 401 when signed out and 409 for another owner", async () => {
+  expect(userHandlers.map(([name]) => name).sort()).toEqual([
+    "handleMarkChange",
+    "handleMarksRead",
+    "handleShareCreate",
+  ]);
+
+  for (const [name, handler] of userHandlers) {
+    const body = "owner=user_owner&kind=reset";
+
+    expect([name, (await handler(sameOriginRequest(body), null)).status]).toEqual([name, 401]);
+    expect([name, (await handler(sameOriginRequest(body), "user_other")).status]).toEqual([
+      name,
+      409,
+    ]);
+  }
+});
