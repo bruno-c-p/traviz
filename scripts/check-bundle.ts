@@ -38,7 +38,12 @@ const routesWithModuleScript: string[] = [
   accountMenuFragmentPath(),
 ];
 
-const routesWithLazyScript: string[] = [homePath(), globeFragmentPath()];
+const routesWithLazyScript: string[] = [
+  homePath(),
+  globeFragmentPath(),
+  welcomePath(),
+  sharePath(),
+];
 
 const sizeFields = ["firstLoadGzipBytes", "lazyGzipBytes", "htmlGzipBytes"] as const;
 

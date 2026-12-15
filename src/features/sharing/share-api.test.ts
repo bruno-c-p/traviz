@@ -6,7 +6,7 @@ import type { Marks } from "@/features/marks/core";
 import { answerShareCreate } from "@/features/sharing/share-api";
 import type { ShareCreateDependencies } from "@/features/sharing/share-api";
 import { createShareId, insertShare, readShare } from "@/features/sharing/services/shares";
-import { createSharesTableSql, createSharesUserIndexSql } from "@/shared/server/shares-table";
+import { createSharesTableSql } from "@/shared/server/shares-table";
 
 const ORIGIN = "https://traviz.test";
 const SHARE_ID = "AAAAAAAAAAAAAAAAAAAAAA";
@@ -29,7 +29,6 @@ beforeEach(async () => {
   mkdirSync(databaseDirectory, { recursive: true });
   client = createClient({ url: `file:${join(databaseDirectory, `shares-${databaseCount}.db`)}` });
   await client.execute(createSharesTableSql);
-  await client.execute(createSharesUserIndexSql);
 });
 
 afterEach(() => {

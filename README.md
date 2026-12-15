@@ -108,6 +108,7 @@ TURSO_AUTH_TOKEN=your_turso_auth_token
 | `CLERK_JWT_KEY`                | Optional. The JWT public key from Clerk's API Keys page, so the server verifies sessions without asking Clerk.                                             |
 | `ROTA_URL`                     | Optional. The address of Rota, such as `https://rota.example`. When set, a country marked Want to go shows a Plan a trip link that opens a new trip there. |
 | `TRAVIZ_FIXED_USER_ID`         | Local runs only: signs every request in as this user without Clerk. Refused unless the database URL is `file:`.                                            |
+| `TRAVIZ_DB_DELAY_MS`           | Local runs only: waits this many milliseconds before each page's marks read, to show the loading states. Refused unless the database URL is `file:`.       |
 | `TRAVIZ_ADAPTER`               | Build time only: `node` builds a standalone Node server into `dist` instead of the Vercel output.                                                          |
 
 Both Clerk keys are on the API Keys page of your Clerk dashboard. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be set when the app is built, not only when it runs.

@@ -7,9 +7,7 @@ import { z } from "zod";
 const { values: options } = parseArgs({ options: { root: { type: "string" } } });
 const root = resolve(options.root ?? join(import.meta.dirname, ".."));
 
-const markdownUnderDocs = globSync("docs/**/*.md", { cwd: root }).filter(
-  (document) => !document.startsWith("docs/plans/"),
-);
+const markdownUnderDocs = globSync("docs/**/*.md", { cwd: root });
 
 const documents = ["AGENTS.md", "README.md", ...markdownUnderDocs.sort()];
 
