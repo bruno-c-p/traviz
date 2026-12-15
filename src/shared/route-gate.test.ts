@@ -6,6 +6,7 @@ import {
   listPath,
   notFoundPath,
   readMarksPath,
+  sharePath,
   ROUTES,
   signInPath,
   statsPath,
@@ -259,8 +260,32 @@ describe("the gate over every route and both sign-in states", () => {
 
       expect({ pathname, letsBoth }).toEqual({
         pathname,
-        letsBoth: routeAccess(pathname) === "anyone",
+        letsBoth: ["anyone", "public"].includes(routeAccess(pathname)),
       });
     }
+  });
+});
+
+describe("a public route", () => {
+  test("renders signed out without reading the session, so its response carries no session cookie", async () => {
+    let authenticated = false;
+
+    const response = await gateRequest(
+      new Request(`https://traviz.example${sharePath()}?id=abc`),
+      () => {
+        authenticated = true;
+
+        return Promise.resolve({
+          kind: "resolved",
+          userId: "user_a",
+          headers: new Headers({ "set-cookie": "__session=fresh; Path=/" }),
+        });
+      },
+      (userId) => Promise.resolve(new Response(`page for ${String(userId)}`)),
+    );
+
+    expect(authenticated).toBe(false);
+    expect(await response.text()).toBe("page for null");
+    expect(response.headers.getSetCookie()).toEqual([]);
   });
 });

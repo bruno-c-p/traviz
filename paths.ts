@@ -45,7 +45,7 @@ export const shareLinkPath = (shareId: string): Route =>
 export const shareImageLinkPath = (shareId: string, isDownload = false): Route =>
   `${shareImagePath()}?id=${encodeURIComponent(shareId)}${isDownload ? "&download=1" : ""}` as Route;
 
-export type RouteAccess = "signedIn" | "signedOut" | "anyone";
+export type RouteAccess = "signedIn" | "signedOut" | "anyone" | "public";
 
 export type RouteContent = "html" | "image" | "redirect";
 
@@ -61,8 +61,8 @@ export const ROUTES: readonly { path: Route; access: RouteAccess; content?: Rout
   { path: signInPath(), access: "signedOut" },
   { path: applyMarkChangePath(), access: "anyone" },
   { path: readMarksPath(), access: "anyone" },
-  { path: sharePath(), access: "anyone" },
-  { path: shareImagePath(), access: "anyone", content: "image" },
+  { path: sharePath(), access: "public" },
+  { path: shareImagePath(), access: "public", content: "image" },
   { path: createSharePath(), access: "anyone" },
   { path: appVersionPath(), access: "anyone" },
   { path: planTripPath(), access: "signedIn", content: "redirect" },

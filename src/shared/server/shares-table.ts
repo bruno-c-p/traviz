@@ -6,6 +6,3 @@ export const createSharesTableSql = `
     created_at TEXT NOT NULL
   )
 `;
-
-export const createSharesUserIndexSql =
-  "CREATE INDEX IF NOT EXISTS shares_user_id ON shares (user_id)";

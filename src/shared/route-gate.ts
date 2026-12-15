@@ -46,6 +46,8 @@ export async function gateRequest(
   authenticate: (request: Request) => Promise<GateAuth>,
   render: (userId: string | null) => Promise<Response>,
 ): Promise<Response> {
+  if (routeAccess(new URL(request.url).pathname) === "public") return render(null);
+
   const auth = await authenticate(request);
 
   if (auth.kind === "redirect") return redirectTo(auth.location, auth.headers);

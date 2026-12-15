@@ -108,6 +108,7 @@ TURSO_AUTH_TOKEN=your_turso_auth_token
 | `CLERK_JWT_KEY`                | Optional. The JWT public key from Clerk's API Keys page, so the server verifies sessions without asking Clerk.                                             |
 | `ROTA_URL`                     | Optional. The address of Rota, such as `https://rota.example`. When set, a country marked Want to go shows a Plan a trip link that opens a new trip there. |
 | `TRAVIZ_FIXED_USER_ID`         | Local runs only: signs every request in as this user without Clerk. Refused unless the database URL is `file:`.                                            |
+| `TRAVIZ_DB_DELAY_MS`           | Local runs only: waits this many milliseconds before each page's marks read, to show the loading states. Refused unless the database URL is `file:`.       |
 | `TRAVIZ_ADAPTER`               | Build time only: `node` builds a standalone Node server into `dist` instead of the Vercel output.                                                          |
 
 Both Clerk keys are on the API Keys page of your Clerk dashboard. `PUBLIC_CLERK_PUBLISHABLE_KEY` must be set when the app is built, not only when it runs.
@@ -148,13 +149,13 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run verify:doctor`         | Check that this worktree can run the verify scripts: `.env.local`, the database, the Clerk user and Chrome                                                 |
 | `bun run verify:pixel-diff`     | Compare two screenshot folders pixel by pixel                                                                                                              |
 | `bun run perf`                  | A/B a production build of HEAD against `--baseline <ref>` (default `main`) in a throttled Chrome                                                           |
-| `bun run db:migrate`            | Create the `marks` table                                                                                                                                   |
+| `bun run db:migrate`            | Create the `marks` and `shares` tables                                                                                                                     |
 | `bun run gen:countries`         | Regenerate `src/features/countries/countries.generated.ts`, the globe outlines and the globe's centres and labels. `--check` fails when one is out of date |
 | `bun run gen:fonts`             | Regenerate the core and extended web font files in `src/shared/styles` and the share image fonts. `--check` fails when one is out of date                  |
 | `bun run lint`                  | Lint with Oxlint                                                                                                                                           |
 | `bun run format`                | Format with Oxfmt                                                                                                                                          |
 | `bun run fix`                   | Apply every lint autofix, then format                                                                                                                      |
-| `bun run typecheck`             | Type-check with `astro check` and `tsc --noEmit`                                                                                                           |
+| `bun run typecheck`             | Type-check with `astro check`, `tsc --noEmit`, and `tsc` over the DOM-free modules in `tsconfig.pure.json`                                                 |
 | `bun run check:docs`            | Check that the docs name only paths and scripts that exist                                                                                                 |
 | `bun run test`                  | Run the bun tests under `src`                                                                                                                              |
 | `bun run test:rules`            | Run the lint rule tests in `tools/oxlint` with Node 24                                                                                                     |

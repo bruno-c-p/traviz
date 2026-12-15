@@ -237,7 +237,6 @@ test("an existing dev test user is not created again", () => {
 for (const [name, value] of [
   ["CLERK_SECRET_KEY", "sk_live_shell"],
   ["PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_live_shell"],
-  ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_live_shell"],
 ] as const)
   test(`refuses a live ${name} in the process environment before any Clerk call`, () => {
     const run = runSetup({ environment: { [name]: value } });
@@ -468,33 +467,6 @@ test("writes a pulled publishable key under the name Astro reads, whatever the C
   expect(run.exitCode).toBe(0);
   expect(run.envLocal).toContain("PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_pulled\n");
   expect(run.envLocal).not.toContain("NEXT_PUBLIC_");
-});
-
-test("copies a Next-era publishable key to the new name and pulls nothing", () => {
-  const envLocal = [
-    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_existing",
-    "CLERK_SECRET_KEY=sk_test_existing",
-    "TURSO_DATABASE_URL=file:.data/dev.db",
-    "",
-  ].join("\n");
-
-  const run = runSetup({ envLocal, users: '[{"id":"user_existing"}]' });
-
-  expect(run.exitCode).toBe(0);
-  expect(run.envLocal).toBe(`${envLocal}PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_existing\n`);
-  expect(run.calls.some((call) => call.includes("env pull"))).toBe(false);
-});
-
-test("refuses a live Next-era publishable key in .env.local", () => {
-  const envLocal = "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_existing\n";
-  const run = runSetup({ envLocal });
-
-  expect(run.exitCode).not.toBe(0);
-  expect(run.output).toContain(
-    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY in .env.local is not a Clerk development key",
-  );
-  expect(run.envLocal).toBe(envLocal);
-  expect(run.calls).toEqual([]);
 });
 
 type ApiRequest = { method: string; path: string; authorization: string | null; body: string };

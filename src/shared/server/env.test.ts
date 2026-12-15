@@ -6,7 +6,6 @@ const originalDatabaseUrl = process.env.TURSO_DATABASE_URL;
 const originalAuthToken = process.env.TURSO_AUTH_TOKEN;
 const originalFixedUserId = process.env.TRAVIZ_FIXED_USER_ID;
 const originalPublishableKey = process.env.PUBLIC_CLERK_PUBLISHABLE_KEY;
-const originalLegacyPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 const originalRotaUrl = process.env.ROTA_URL;
 
 const envModuleSchema = z.object({
@@ -48,7 +47,6 @@ afterEach(() => {
   useDatabase(originalDatabaseUrl, originalAuthToken);
   setVariable("TRAVIZ_FIXED_USER_ID", originalFixedUserId);
   setVariable("PUBLIC_CLERK_PUBLISHABLE_KEY", originalPublishableKey);
-  setVariable("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", originalLegacyPublishableKey);
   setVariable("ROTA_URL", originalRotaUrl);
 });
 
@@ -113,26 +111,6 @@ test("a database delay is refused with a remote database", async () => {
   expect(await importFailure("delay-remote")).toStartWith(
     "Invalid environment: TRAVIZ_DB_DELAY_MS is allowed only when TURSO_DATABASE_URL starts with file:. For local work, run bun run setup",
   );
-});
-
-test("the publishable key is still read from the name the Next app used", async () => {
-  useDatabase("file:.data/dev.db", undefined);
-  setVariable("PUBLIC_CLERK_PUBLISHABLE_KEY", undefined);
-  setVariable("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_test_old_name");
-
-  expect(await importEnv("legacy-key")).toMatchObject({
-    PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_old_name",
-  });
-});
-
-test("the new publishable key name wins over the old one", async () => {
-  useDatabase("file:.data/dev.db", undefined);
-  setVariable("PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_test_new_name");
-  setVariable("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_test_old_name");
-
-  expect(await importEnv("both-keys")).toMatchObject({
-    PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_new_name",
-  });
 });
 
 test("a Rota address the plan-trip link could not open fails at import", async () => {

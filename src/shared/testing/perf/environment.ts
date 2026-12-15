@@ -11,11 +11,7 @@ export type PerfEnvironment =
   | { kind: "ready"; environment: Environment; databaseUrl: string; hasClerkKeys: boolean }
   | { kind: "refused"; reason: string };
 
-const CLERK_NAMES = [
-  "PUBLIC_CLERK_PUBLISHABLE_KEY",
-  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
-  "CLERK_SECRET_KEY",
-];
+const CLERK_NAMES = ["PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"];
 
 function canonicalPath(path: string): string {
   if (existsSync(path)) return realpathSync(path);
@@ -66,8 +62,6 @@ export function readPerfEnvironment(root: string, inherited: Environment): PerfE
     NEXT_TELEMETRY_DISABLED: "1",
     ASTRO_TELEMETRY_DISABLED: "1",
   };
-
-  if (hasClerkKeys) environment.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = publishableKey;
 
   return { kind: "ready", environment, databaseUrl: absoluteDatabaseUrl, hasClerkKeys };
 }
