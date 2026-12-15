@@ -1,19 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 import { nodeServerScript, type Environment } from "@/shared/testing/perf/builds";
-import { readPerfEnvironment } from "@/shared/testing/perf/environment";
 
 export const repoRoot = resolve(import.meta.dirname, "../../../..");
 
 export const verifyDirectory = join(repoRoot, ".data", "verify");
 
 export const instanceFile = join(verifyDirectory, "server.json");
-
-export const buildStampFile = join(verifyDirectory, "build.json");
 
 export const serverLogFile = join(verifyDirectory, "server.log");
 
@@ -31,14 +27,6 @@ const instanceSchema = z.object({
 });
 
 export type Instance = z.infer<typeof instanceSchema>;
-
-const buildStampSchema = z.object({
-  tree: z.string(),
-  builtAt: z.string(),
-  signIn: signInModeSchema,
-});
-
-export type BuildStamp = z.infer<typeof buildStampSchema>;
 
 export function readInstance(): Instance | undefined {
   if (!existsSync(instanceFile)) return undefined;
@@ -65,12 +53,6 @@ export function readInstance(): Instance | undefined {
   return parsed.data;
 }
 
-export function readBuildStamp(): BuildStamp | undefined {
-  if (!existsSync(buildStampFile)) return undefined;
-
-  return buildStampSchema.parse(JSON.parse(readFileSync(buildStampFile, "utf8")));
-}
-
 export function requireInstance(): Instance {
   const instance = readInstance();
 
@@ -94,27 +76,6 @@ export function isAlive(pid: number): boolean {
   } catch {
     return false;
   }
-}
-
-export function treeFingerprint(): string {
-  const git = (args: string[], input?: string) =>
-    execFileSync("git", ["-C", repoRoot, ...args], { encoding: "utf8", input });
-
-  const untracked = git(["ls-files", "--others", "--exclude-standard"]);
-
-  return createHash("sha256")
-    .update(git(["rev-parse", "HEAD"]))
-    .update(git(["diff", "HEAD", "--binary"]))
-    .update(untracked === "" ? "" : git(["hash-object", "--stdin-paths"], untracked))
-    .digest("hex");
-}
-
-export function databasePath(): string {
-  const perfEnvironment = readPerfEnvironment(repoRoot, process.env);
-
-  if (perfEnvironment.kind === "refused") throw new Error(perfEnvironment.reason);
-
-  return perfEnvironment.databaseUrl.slice("file:".length);
 }
 
 const publishableKeyPattern = /pk_(?:test|live)_[A-Za-z0-9]+/;

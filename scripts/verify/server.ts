@@ -16,8 +16,6 @@ import {
 import {
   buildMatchesEnvironment,
   buildLogFile,
-  buildStampFile,
-  treeFingerprint,
   instanceFile,
   isAlive,
   readInstance,
@@ -51,10 +49,7 @@ function readRecord(): ReturnType<typeof readInstance> {
 }
 
 function build(environment: Environment): void {
-  const tree = treeFingerprint();
   const log = openSync(buildLogFile, "w");
-
-  rmSync(buildStampFile, { force: true });
 
   console.log(`building, log at ${buildLogFile}`);
 
@@ -69,11 +64,6 @@ function build(environment: Environment): void {
   } finally {
     closeSync(log);
   }
-
-  writeFileSync(
-    buildStampFile,
-    JSON.stringify({ tree, builtAt: new Date().toISOString(), signIn: signInMode }),
-  );
 }
 
 function prepare(): Environment {
