@@ -46,6 +46,73 @@
               "run": "bun run fallow"
             }
           ]
+        },
+        "verify": {
+          "runs-on": "ubuntu-latest",
+          "steps": [
+            {
+              "uses": "actions/checkout@v7"
+            },
+            {
+              "uses": "oven-sh/setup-bun@v2",
+              "with": {
+                "bun-version": "1.4.3"
+              }
+            },
+            {
+              "uses": "actions/setup-node@v7",
+              "with": {
+                "node-version": 24
+              }
+            },
+            {
+              "run": "bun install --frozen-lockfile"
+            },
+            {
+              "run": "printf 'TURSO_DATABASE_URL=file:.data/dev.db\\n' > .env.local && bun run db:migrate"
+            },
+            {
+              "run": "bun run verify --fixed-user"
+            },
+            {
+              "if": "${{ failure() }}",
+              "uses": "actions/upload-artifact@v4",
+              "with": {
+                "name": "verify-evidence",
+                "path": "~/.local/state/traviz/verify"
+              }
+            }
+          ]
+        },
+        "regression": {
+          "if": "${{ github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, 'fix') }}",
+          "runs-on": "ubuntu-latest",
+          "steps": [
+            {
+              "uses": "actions/checkout@v7",
+              "with": {
+                "fetch-depth": 0
+              }
+            },
+            {
+              "uses": "oven-sh/setup-bun@v2",
+              "with": {
+                "bun-version": "1.4.3"
+              }
+            },
+            {
+              "uses": "actions/setup-node@v7",
+              "with": {
+                "node-version": 24
+              }
+            },
+            {
+              "run": "bun install --frozen-lockfile"
+            },
+            {
+              "run": "bun run check:regression --base origin/${{ github.base_ref }}"
+            }
+          ]
         }
       }
     },
@@ -141,9 +208,11 @@
         "boundaries/alias-import": "error",
         "boundaries/api-route": "error",
         "boundaries/feature-entry": "error",
+        "boundaries/no-await-promise-resolve": "error",
         "boundaries/no-comments": "error",
         "boundaries/no-empty-import": "error",
         "boundaries/server-only-module": "error",
+        "boundaries/view-host-only": "error",
         "no-restricted-globals": [
           "error",
           {
@@ -259,7 +328,9 @@
     "check:gates": "bun scripts/check-gates.ts",
     "check:docs": "bun scripts/check-docs.ts",
     "check:bundle": "bun scripts/check-bundle.ts",
-    "check": "bun run check:gates && bun run format --check && bun run lint && bun run typecheck && bun run check:docs && bun run gen:countries --check && bun run gen:fonts --check && bun run test && bun run test:rules && PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZXhhbXBsZS5jb20k TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io TURSO_AUTH_TOKEN=ci bun run build && PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZXhhbXBsZS5jb20k TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io TURSO_AUTH_TOKEN=ci bun run build:node && bun run check:bundle --production-static .vercel/output/static"
+    "check": "bun run check:gates && bun run format --check && bun run lint && bun run typecheck && bun run check:docs && bun run gen:countries --check && bun run gen:fonts --check && bun run test && bun run test:rules && PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZXhhbXBsZS5jb20k TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io TURSO_AUTH_TOKEN=ci bun run build && PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZXhhbXBsZS5jb20k TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io TURSO_AUTH_TOKEN=ci bun run build:node && bun run check:bundle --production-static .vercel/output/static",
+    "verify": "bun scripts/verify/all.ts",
+    "check:regression": "bun scripts/check-regression.ts"
   },
   "devEngines": {
     "packageManager": {

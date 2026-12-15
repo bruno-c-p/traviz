@@ -1,8 +1,6 @@
 import "server-only";
 import { APP_VERSION } from "@/features/app-shell/app-version";
-import { isSameOrigin } from "@/features/marks/server";
-
-const TEXT_HEADERS = { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" };
+import { TEXT_HEADERS, isSameOrigin } from "@/shared/server/owned-action";
 
 export function handleAppVersion(request: Request): Promise<Response> {
   return Promise.resolve(

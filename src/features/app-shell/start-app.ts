@@ -36,7 +36,12 @@ export function startApp() {
   replayEarlyTaps(marksStore.getState(), takeEarlyTaps(window));
 
   startViewRouter({
-    globe: (host) => mountGlobeView(host, marksStore),
+    globe: (host) =>
+      mountGlobeView(
+        host,
+        marksStore,
+        document.querySelector<HTMLElement>("[data-top-bar-globe-tools]"),
+      ),
     list: (host) => mountListView(host, marksStore),
     stats: (host) => mountStatsView(host, marksStore),
   });

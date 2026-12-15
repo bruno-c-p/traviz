@@ -49,7 +49,7 @@ const signInMode = stamp?.signIn ?? "clerk";
 if (signInMode === "clerk")
   check(
     `Clerk's development instance answers and the dev user ${seededUserEmail} exists`,
-    await failureOf(async () => (await Promise.resolve(findSeededUserId())) !== undefined),
+    await failureOf(async () => findSeededUserId() !== undefined),
   );
 else check("the build signs every request in as the fixed local user, without Clerk", undefined);
 

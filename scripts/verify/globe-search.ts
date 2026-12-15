@@ -57,7 +57,10 @@ async function checkSpin(journal: Journal, page: Page): Promise<void> {
 }
 
 async function flyTo(page: Page, country: Country): Promise<void> {
-  await page.locator('input[role="combobox"][aria-controls]').fill(country.name);
+  await page
+    .locator('input[role="combobox"][aria-controls]')
+    .filter({ visible: true })
+    .fill(country.name);
   await settle(page);
   await page.locator(`[role="option"][id$="-${country.code}"]`).click();
   await page.waitForTimeout(3_500);

@@ -40,9 +40,11 @@
     "boundaries/alias-import": "error",
     "boundaries/api-route": "error",
     "boundaries/feature-entry": "error",
+    "boundaries/no-await-promise-resolve": "error",
     "boundaries/no-comments": "error",
     "boundaries/no-empty-import": "error",
     "boundaries/server-only-module": "error",
+    "boundaries/view-host-only": "error",
     "no-restricted-globals": [
       "error",
       {

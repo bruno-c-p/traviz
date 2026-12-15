@@ -7,9 +7,7 @@ import { z } from "zod";
 const { values: options } = parseArgs({ options: { root: { type: "string" } } });
 const root = resolve(options.root ?? join(import.meta.dirname, ".."));
 
-const markdownUnderDocs = globSync("docs/**/*.md", { cwd: root }).filter(
-  (document) => !document.startsWith("docs/plans/"),
-);
+const markdownUnderDocs = globSync("docs/**/*.md", { cwd: root });
 
 const documents = ["AGENTS.md", "README.md", ...markdownUnderDocs.sort()];
 
@@ -144,6 +142,23 @@ for (const document of documents) {
       if (!packageScripts.includes(match[1])) failures.push(`${location} script ${match[1]}`);
     }
   }
+}
+
+const scriptRowPattern = /^\| `bun run ([\w:-]+)`/;
+
+const readmeScriptRows = new Set(
+  readFileSync(join(root, "README.md"), "utf8")
+    .split("\n")
+    .flatMap((line) => scriptRowPattern.exec(line)?.slice(1, 2) ?? []),
+);
+
+for (const script of packageScripts) {
+  checkedCount += 1;
+
+  if (!readmeScriptRows.has(script))
+    failures.push(
+      `README.md has no row for bun run ${script} in its Scripts table. Add one that says what it does.`,
+    );
 }
 
 console.log(`${documents.length} documents, ${checkedCount} references, ${failures.length} broken`);

@@ -132,31 +132,37 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 
 ## Scripts
 
-| Command                 | What it does                                                                                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run dev`           | Start the Astro dev server                                                                                                                                 |
-| `bun run build`         | Build for production with the Vercel adapter, into `.vercel/output`                                                                                        |
-| `bun run build:node`    | Build a standalone Node server into `dist`                                                                                                                 |
-| `bun run start`         | Serve the Node build. `HOST` and `PORT` set where it listens                                                                                               |
-| `bun run setup`         | Fill in `.env.local` with development values, migrate `.data/dev.db` and create the development user                                                       |
-| `bun run sign-in-token` | Print a sign-in token for the development user                                                                                                             |
-| `bun run verify:server` | Build and start a production server for checks (`start [--fixed-user]`, `stop`)                                                                            |
-| `bun run verify:shots`  | Screenshot the signed-in pages at 375, 768 and 1440 px from the running verify server                                                                      |
-| `bun run perf`          | A/B a production build of HEAD against `--baseline <ref>` (default `main`) in a throttled Chrome                                                           |
-| `bun run db:migrate`    | Create the `marks` table                                                                                                                                   |
-| `bun run gen:countries` | Regenerate `src/features/countries/countries.generated.ts`, the globe outlines and the globe's centres and labels. `--check` fails when one is out of date |
-| `bun run gen:fonts`     | Regenerate the Geist Mono subset in `src/shared/styles`. `--check` fails when it is out of date                                                            |
-| `bun run lint`          | Lint with Oxlint                                                                                                                                           |
-| `bun run format`        | Format with Oxfmt                                                                                                                                          |
-| `bun run fix`           | Apply every lint autofix, then format                                                                                                                      |
-| `bun run typecheck`     | Type-check with `astro check` and `tsc --noEmit`                                                                                                           |
-| `bun run check:docs`    | Check that the docs name only paths and scripts that exist                                                                                                 |
-| `bun run test`          | Run the bun tests under `src`                                                                                                                              |
-| `bun run test:rules`    | Run the lint rule tests in `tools/oxlint` with Node 24                                                                                                     |
-| `bun run check:gates`   | Check that the lint, fallow, type and bundle settings are no looser than `gates.json`                                                                      |
-| `bun run check:bundle`  | Report each page's JS and HTML size in the last Node build and fail on render-blocking or extra preloaded JS                                               |
-| `bun run fallow`        | Report dead code, duplication and complexity                                                                                                               |
-| `bun run check`         | Run CI's checks, except fallow, with both builds                                                                                                           |
+| Command                         | What it does                                                                                                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run dev`                   | Start the Astro dev server                                                                                                                                 |
+| `bun run build`                 | Build for production with the Vercel adapter, into `.vercel/output`                                                                                        |
+| `bun run build:node`            | Build a standalone Node server into `dist`                                                                                                                 |
+| `bun run start`                 | Serve the Node build. `HOST` and `PORT` set where it listens                                                                                               |
+| `bun run setup`                 | Fill in `.env.local` with development values, migrate `.data/dev.db` and create the development user                                                       |
+| `bun run sign-in-token`         | Print a sign-in token for the development user                                                                                                             |
+| `bun run verify:server`         | Build and start a production server for checks (`start [--fixed-user]`, `stop`)                                                                            |
+| `bun run verify:shots`          | Screenshot the signed-in pages at 375, 768 and 1440 px from the running verify server                                                                      |
+| `bun run verify`                | Start a verify server, run the mark-from-list and globe-search journeys and the screenshots, then stop it. `--fixed-user` needs no Clerk keys, as in CI    |
+| `bun run verify:mark-from-list` | Mark a country from the list in a browser, check the database row and a new session, then clear it (`--code`, default JPN)                                 |
+| `bun run verify:globe-search`   | Check that the globe spins, flies to a searched country, picks a clicked one and zooms                                                                     |
+| `bun run verify:doctor`         | Check that this worktree can run the verify scripts: `.env.local`, the database, the Clerk user and Chrome                                                 |
+| `bun run verify:pixel-diff`     | Compare two screenshot folders pixel by pixel                                                                                                              |
+| `bun run perf`                  | A/B a production build of HEAD against `--baseline <ref>` (default `main`) in a throttled Chrome                                                           |
+| `bun run db:migrate`            | Create the `marks` table                                                                                                                                   |
+| `bun run gen:countries`         | Regenerate `src/features/countries/countries.generated.ts`, the globe outlines and the globe's centres and labels. `--check` fails when one is out of date |
+| `bun run gen:fonts`             | Regenerate the Geist Mono subset in `src/shared/styles`. `--check` fails when it is out of date                                                            |
+| `bun run lint`                  | Lint with Oxlint                                                                                                                                           |
+| `bun run format`                | Format with Oxfmt                                                                                                                                          |
+| `bun run fix`                   | Apply every lint autofix, then format                                                                                                                      |
+| `bun run typecheck`             | Type-check with `astro check` and `tsc --noEmit`                                                                                                           |
+| `bun run check:docs`            | Check that the docs name only paths and scripts that exist                                                                                                 |
+| `bun run test`                  | Run the bun tests under `src`                                                                                                                              |
+| `bun run test:rules`            | Run the lint rule tests in `tools/oxlint` with Node 24                                                                                                     |
+| `bun run check:gates`           | Check that the lint, fallow, type and CI settings are no looser than `gates.json`                                                                          |
+| `bun run check:regression`      | Run the tests a fix changed against the code before the fix, and fail unless one of them fails there. CI runs it on PRs whose title starts with fix        |
+| `bun run check:bundle`          | Report each page's JS and HTML size in the last Node build and fail on render-blocking or extra preloaded JS                                               |
+| `bun run fallow`                | Report dead code, duplication and complexity                                                                                                               |
+| `bun run check`                 | Run CI's checks, except fallow, with both builds                                                                                                           |
 
 `bun run perf` refuses a dirty tree, a `bun.lock` that differs from the baseline (unless `--allow-lockfile-diff`, for a change that adds or removes dependencies), a bun other than the `devEngines` pin, a database outside `.data/`, fewer than 5 runs, and a second run anywhere on the machine (`~/.local/state/traviz/perf.lock`).
 

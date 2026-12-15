@@ -44,9 +44,8 @@ function showCountry(panel: CountryPanel, country: GlobeCountry) {
   panel.controls.showCountry(country.code, country.name);
 }
 
-function moveSearchToTopBar(host: HTMLElement) {
+function moveSearchToTopBar(host: HTMLElement, slot: HTMLElement | null) {
   const tools = host.querySelector<HTMLElement>("[data-globe-top-tools]");
-  const slot = document.querySelector<HTMLElement>("[data-top-bar-globe-tools]");
 
   if (tools === null || slot === null) return;
 
@@ -54,7 +53,11 @@ function moveSearchToTopBar(host: HTMLElement) {
   tools.remove();
 }
 
-export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): MountedView {
+export function mountGlobeView(
+  host: HTMLElement,
+  marksStore: MarksStore,
+  topBarToolsSlot: HTMLElement | null,
+): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
   const card = host.querySelector<HTMLElement>("[data-country-card]");
   const hint = host.querySelector<HTMLElement>("[data-globe-hint]");
@@ -141,7 +144,7 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
   }
 
-  moveSearchToTopBar(host);
+  moveSearchToTopBar(host, topBarToolsSlot);
   preloadLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
 
   if (sheetWrapper !== null) document.body.append(sheetWrapper);
