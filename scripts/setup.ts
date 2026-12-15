@@ -4,7 +4,6 @@ import { join, resolve, sep } from "node:path";
 import { parseArgs, parseEnv } from "node:util";
 import {
   exitOnClerkCliError,
-  legacyPublishableKeyVariable,
   publishableKeyVariable,
   runClerkDev,
   secretKeyVariable,
@@ -23,7 +22,6 @@ const pulledPublishableKeyName = /(?:^|_)CLERK_PUBLISHABLE_KEY$/;
 
 const requiredPrefixes = new Map([
   [publishableKeyVariable, { prefix: "pk_test_", kind: "a Clerk development key" }],
-  [legacyPublishableKeyVariable, { prefix: "pk_test_", kind: "a Clerk development key" }],
   [secretKeyVariable, { prefix: "sk_test_", kind: "a Clerk development key" }],
 ]);
 
@@ -88,12 +86,6 @@ function pulledKey(pulled: Map<string, string>, name: string): string | undefine
 }
 
 function pullClerkKeys(existing: Map<string, string>, additions: Map<string, string>): void {
-  const legacyPublishableKey = existing.get(legacyPublishableKeyVariable);
-
-  if (!existing.has(publishableKeyVariable) && legacyPublishableKey !== undefined) {
-    additions.set(publishableKeyVariable, legacyPublishableKey);
-  }
-
   if (clerkKeyVariables.every((name) => existing.has(name) || additions.has(name))) return;
 
   const pulled = pullEnvFile("clerk-dev.env", (filePath) => {

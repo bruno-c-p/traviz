@@ -7,8 +7,6 @@ export const seededUserEmail = "agent+clerk_test@example.com";
 
 export const publishableKeyVariable = "PUBLIC_CLERK_PUBLISHABLE_KEY";
 
-export const legacyPublishableKeyVariable = "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY";
-
 export const secretKeyVariable = "CLERK_SECRET_KEY";
 
 const developmentSecretPrefix = "sk_test_";

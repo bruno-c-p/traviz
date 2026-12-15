@@ -46,7 +46,6 @@ test("a local database and development Clerk key are ready", () => {
     hasClerkKeys: true,
     environment: {
       PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_ZXhhbXBsZSQ",
-      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_ZXhhbXBsZSQ",
     },
   });
 });
@@ -83,7 +82,6 @@ test("the fixed-user mode signs every request in and leaves Clerk out of the bui
   expect(fixed.TRAVIZ_FIXED_USER_ID).toBe(FIXED_USER_ID);
   expect(fixed.PUBLIC_CLERK_PUBLISHABLE_KEY).toBe("");
   expect(fixed.CLERK_SECRET_KEY).toBe("");
-  expect("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" in fixed).toBe(false);
   expect(fixed.TURSO_DATABASE_URL).toBe(ready.databaseUrl);
 });
 

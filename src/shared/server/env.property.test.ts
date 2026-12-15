@@ -8,7 +8,6 @@ const VARIABLES = [
   "TRAVIZ_FIXED_USER_ID",
   "TRAVIZ_DB_DELAY_MS",
   "PUBLIC_CLERK_PUBLISHABLE_KEY",
-  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
 ] as const;
 
 type Variables = Partial<Record<(typeof VARIABLES)[number], string>>;
@@ -68,25 +67,6 @@ describe("6a6a63a: a missing database URL is named, and only it", () => {
           });
         },
       ),
-      { numRuns: 40 },
-    );
-  });
-});
-
-describe("d03517c: the publishable key falls back to the name the Next app used", () => {
-  test("the new name wins when set, the old one fills in, and empty counts as unset", async () => {
-    await fc.assert(
-      fc.asyncProperty(textArbitrary, textArbitrary, async (current, legacy) => {
-        const result = await importWith({
-          TURSO_DATABASE_URL: "file:.data/property.db",
-          PUBLIC_CLERK_PUBLISHABLE_KEY: current,
-          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: legacy,
-        });
-
-        const expected = current || legacy || undefined;
-
-        expect(result.ok && result.env.PUBLIC_CLERK_PUBLISHABLE_KEY).toBe(expected);
-      }),
       { numRuns: 40 },
     );
   });
