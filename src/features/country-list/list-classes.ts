@@ -18,7 +18,13 @@ export function filterClass(isActive: boolean): string {
 }
 
 export function countClass(isActive: boolean): string {
-  return `font-mono text-xs ${isActive ? "text-primary" : "text-mute"}`;
+  return `min-w-[3ch] text-right font-mono text-xs tabular-nums ${isActive ? "text-primary" : "text-mute"}`;
+}
+
+export function fullCountStyle(total: number): string {
+  const widestCount = `${total}/${total}`;
+
+  return `min-width:${widestCount.length}ch`;
 }
 
 export function sidebarItemClass(isActive: boolean): string {

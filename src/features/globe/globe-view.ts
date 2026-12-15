@@ -25,8 +25,8 @@ type CountryPanel = {
   readonly controls: ReturnType<typeof mountMarkControls>;
 };
 
-function setHidden(element: HTMLElement | null, isHidden: boolean) {
-  if (element !== null) element.hidden = isHidden;
+function setInvisible(element: HTMLElement | null, isInvisible: boolean) {
+  element?.classList.toggle("invisible", isInvisible);
 }
 
 function countryPanel(root: HTMLElement, marks: MarksStore): CountryPanel {
@@ -42,16 +42,6 @@ function showCountry(panel: CountryPanel, country: GlobeCountry) {
   setText(panel.name, country.name);
   setText(panel.meta, countryMeta(country));
   panel.controls.showCountry(country.code, country.name);
-}
-
-function moveSearchToTopBar(host: HTMLElement) {
-  const tools = host.querySelector<HTMLElement>("[data-globe-top-tools]");
-  const slot = document.querySelector<HTMLElement>("[data-top-bar-globe-tools]");
-
-  if (tools === null || slot === null) return;
-
-  slot.append(...tools.children);
-  tools.remove();
 }
 
 export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): MountedView {
@@ -92,8 +82,8 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   const renderSelection = () => {
     const country = countriesByCode.get(selection.getState().selectedCode ?? "");
 
-    setHidden(card, country === undefined);
-    setHidden(hint, country !== undefined);
+    setInvisible(card, country === undefined);
+    setInvisible(hint, country !== undefined);
 
     if (country !== undefined) {
       for (const panel of panels) showCountry(panel, country);
@@ -137,11 +127,15 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     );
   };
 
-  for (const search of host.querySelectorAll<HTMLElement>("[data-country-search]")) {
-    mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
+  const topBarSearch = document.querySelector<HTMLElement>(
+    "[data-top-bar-globe-tools] [data-country-search]",
+  );
+
+  for (const search of [...host.querySelectorAll<HTMLElement>("[data-country-search]"), topBarSearch]) {
+    if (search !== null)
+      mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
   }
 
-  moveSearchToTopBar(host);
   preloadLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
 
   if (sheetWrapper !== null) document.body.append(sheetWrapper);

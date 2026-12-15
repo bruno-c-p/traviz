@@ -2,6 +2,7 @@
 import NavLinks from "@/features/app-shell/nav-links.astro";
 import type { ViewName } from "@/features/app-shell/navigation";
 import AccountButton from "@/features/auth/account-button.astro";
+import CountrySearch from "@/features/globe/country-search.astro";
 import { homePath } from "@/paths";
 import BrandMark from "@/shared/brand-mark.astro";
 
@@ -13,7 +14,7 @@ const { view } = Astro.props;
 <header
   data-top-bar
   class:list={[
-    "pointer-events-none fixed inset-x-0 top-0 z-40 hidden grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-3.5 md:grid",
+    "pointer-events-none fixed inset-x-0 top-0 z-40 hidden grid-cols-[1fr_auto_1fr] h-20 items-center gap-4 px-6 md:grid",
     view !== "globe" && "bg-canvas-soft",
   ]}
 >
@@ -33,7 +34,9 @@ const { view } = Astro.props;
     <NavLinks view={view} placement="top" />
   </nav>
   <div class="pointer-events-auto flex items-center gap-2.5 justify-self-end">
-    <div data-top-bar-globe-tools class="contents" hidden={view !== "globe"}></div>
+    <div data-top-bar-globe-tools class="contents" hidden={view !== "globe"}>
+      <CountrySearch class="w-48 lg:w-64" listboxId="globe-search-results" />
+    </div>
     <AccountButton />
   </div>
 </header>
