@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: 24
       - run: bun install --frozen-lockfile
-      - run: printf 'TURSO_DATABASE_URL=file:.data/dev.db\n' > .env.local && bun run db:migrate
+      - run: mkdir -p .data && printf 'TURSO_DATABASE_URL=file:.data/dev.db\n' > .env.local && bun run db:migrate
       - run: bun run verify --fixed-user
       - if: ${{ failure() }}
         uses: actions/upload-artifact@v4
