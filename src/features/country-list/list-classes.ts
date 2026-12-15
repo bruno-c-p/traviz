@@ -4,7 +4,7 @@ const CHIP_CLASS =
   "flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
 
 const FILTER_CLASS =
-  "flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-medium pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
+  "flex min-h-10 items-center gap-2 rounded-full px-3.5 sm:px-4 text-sm font-medium pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
 
 const SIDEBAR_ITEM_CLASS =
   "flex flex-col gap-2 rounded-2xl px-3.5 py-3 text-left pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
