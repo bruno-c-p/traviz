@@ -131,7 +131,10 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     "[data-top-bar-globe-tools] [data-country-search]",
   );
 
-  for (const search of [...host.querySelectorAll<HTMLElement>("[data-country-search]"), topBarSearch]) {
+  for (const search of [
+    ...host.querySelectorAll<HTMLElement>("[data-country-search]"),
+    topBarSearch,
+  ]) {
     if (search !== null)
       mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
   }
