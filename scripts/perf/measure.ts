@@ -95,8 +95,8 @@ const seedPlan = [
   ["not_interested", 7],
 ] as const satisfies SeedPlan<Marks[string]>;
 
-const visitedCounter = `/(?<!\\d)${visitedCount}\\s*(of|de|\\/)\\s*\\d/.test(document.body.innerText)`;
-const visitedFilter = `/Visitado\\s*${visitedCount}(?!\\d)/.test(document.querySelector('[data-list-filters]')?.innerText ?? "")`;
+const visitedCounter = `Array.from(document.querySelectorAll('[data-progress="visited"],[data-stat="visited"]')).some((count) => count.textContent?.trim() === "${visitedCount}")`;
+const visitedFilter = `document.querySelector('[data-list-filters] [data-filter="visited"] [data-count]')?.textContent?.trim() === "${visitedCount}"`;
 
 const landingOnScreen = `document.querySelector('a[href="${signInPath()}"]') !== null && document.body.innerText.trim() !== ""`;
 

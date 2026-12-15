@@ -45,12 +45,12 @@ function rowIs(state: string | undefined, expected: string | undefined): [boolea
 
 async function findVisitedButton(page: Page, baseUrl: string) {
   await openRoute(page, baseUrl, listPath());
-  await page.getByRole("textbox", { name: "Search countries" }).fill(countryName);
+  await page.locator("input[data-list-search]").fill(countryName);
   await settle(page);
 
   return page
-    .getByRole("group", { name: `Mark ${countryName}`, exact: true })
-    .getByRole("button", { name: "Visited", exact: true });
+    .locator(`[role="group"][data-code="${code}"]`)
+    .locator('button[data-state="visited"]');
 }
 
 await runJourney(`mark-from-list-${code}`, "reduce", async (journal, page, browser, baseUrl) => {

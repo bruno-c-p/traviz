@@ -27,7 +27,7 @@ if (!searched || !clicked) {
 }
 
 function cardOf(page: Page, country: Country) {
-  return page.getByRole("group", { name: `Mark ${country.name}`, exact: true });
+  return page.locator(`[data-mark-choices][data-code="${country.code}"]`).filter({ visible: true });
 }
 
 async function isStill(page: Page): Promise<boolean> {
@@ -57,7 +57,7 @@ async function checkSpin(journal: Journal, page: Page): Promise<void> {
 }
 
 async function flyTo(page: Page, country: Country): Promise<void> {
-  await page.getByRole("combobox", { name: "Find a country" }).fill(country.name);
+  await page.locator('input[role="combobox"][aria-controls]').fill(country.name);
   await settle(page);
   await page.locator(`[role="option"][id$="-${country.code}"]`).click();
   await page.waitForTimeout(3_500);
@@ -78,7 +78,7 @@ async function checkSearch(journal: Journal, page: Page, country: Country): Prom
   journal.record(
     "the country card opens for the picked country",
     await cardOf(page, country).isVisible(),
-    `group "Mark ${country.name}"`,
+    `the ${country.name} mark choices`,
   );
   await journal.screenshot(page, "1-search-fly");
 }
@@ -112,7 +112,7 @@ async function checkClick(journal: Journal, page: Page, country: Country): Promi
 async function checkZoom(journal: Journal, page: Page): Promise<void> {
   const before = await readGlobeSignature(page);
 
-  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.locator('button[data-zoom="in"]').click();
   await page.waitForTimeout(1_200);
 
   const after = await readGlobeSignature(page);
