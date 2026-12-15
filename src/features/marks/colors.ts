@@ -19,14 +19,8 @@ export const STATE_LABELS: Record<CountryState, string> = {
   not_interested: "Sem interesse",
 };
 
-export const STATE_SHORT_LABELS: Record<CountryState, string> = {
-  visited: "Visitado",
-  want: "Quero",
-  not_interested: "Pular",
-};
-
 export const STATE_HINTS: Record<CountryState, string> = {
   visited: "Já estive lá",
-  want: "Entra na lista de desejos",
+  want: "Está nos seus planos",
   not_interested: "Fica fora dos planos",
 };

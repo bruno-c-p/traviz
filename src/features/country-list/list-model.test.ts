@@ -12,13 +12,16 @@ import {
   listLayout,
   listRowsOf,
   parseListFilter,
+  parseListLink,
   searchRows,
+  selectionFromLink,
   stateCounts,
   toggledFilters,
 } from "@/features/country-list/list-model";
 import type { ListSelection } from "@/features/country-list/list-model";
 import { COUNTRY_STATES, type Marks } from "@/features/marks";
 import { seededRandom } from "@/shared/testing/seeded-random";
+import { listLinkPath, listPath } from "@/paths";
 
 const rows = listRowsOf(CONTINENT_ORDER, countries);
 const everything: ListSelection = { continent: null, filters: new Set(), query: "" };
@@ -229,5 +232,36 @@ describe("the list layout over random marks, every filter set and every continen
         }
       }
     }
+  });
+});
+
+describe("list links", () => {
+  const selectionOfPath = (path: string) => {
+    const link = parseListLink(new URL(path, "https://traviz.test").search);
+
+    return link === null ? null : selectionFromLink(link, CONTINENT_ORDER);
+  };
+
+  test("a link with no filters is the plain list path and selects nothing", () => {
+    expect(listLinkPath({})).toBe(listPath());
+    expect(selectionOfPath(listLinkPath({}))).toBeNull();
+  });
+
+  test("a continent and states survive the round trip through the address", () => {
+    const selection = selectionOfPath(
+      listLinkPath({ continent: "América do Norte", states: ["want", "unmarked"] }),
+    );
+
+    expect(selection?.continent).toBe("América do Norte");
+    expect([...(selection?.filters ?? [])]).toEqual(["want", "unmarked"]);
+  });
+
+  test("an unknown continent or state in the address is ignored", () => {
+    const selection = selectionOfPath(
+      `${listPath()}?continent=Atlântida&state=maybe&state=visited`,
+    );
+
+    expect(selection?.continent).toBeNull();
+    expect([...(selection?.filters ?? [])]).toEqual(["visited"]);
   });
 });
