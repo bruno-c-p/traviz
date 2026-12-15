@@ -14,9 +14,10 @@ import {
 } from "@/features/globe/lazy-script";
 import { createSelectionStore } from "@/features/globe/selected-country";
 import { mountMarkControls } from "@/features/marks";
-import type { Marks, MarksStore } from "@/features/marks";
+import type { Marks, MarksStore, TappedChoices } from "@/features/marks";
 import { renderProgressCards } from "@/features/stats";
 import type { MountedView } from "@/shared/view";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 import { setText } from "@/shared/set-text";
 
 type CountryPanel = {
@@ -30,12 +31,12 @@ function setHidden(element: HTMLElement | null, isHidden: boolean) {
   if (element !== null) element.hidden = isHidden;
 }
 
-function countryPanel(root: HTMLElement, marks: MarksStore): CountryPanel {
+function countryPanel(root: HTMLElement, marks: MarksStore, tapped: TappedChoices): CountryPanel {
   return {
     name: root.querySelector<HTMLElement>("[data-country-name]"),
     meta: root.querySelector<HTMLElement>("[data-country-meta]"),
     closeButton: root.querySelector<HTMLElement>("[data-country-close]"),
-    controls: mountMarkControls(root, marks),
+    controls: mountMarkControls(root, marks, tapped),
   };
 }
 
@@ -43,6 +44,12 @@ function showCountry(panel: CountryPanel, country: GlobeCountry) {
   setText(panel.name, country.name);
   setText(panel.meta, countryMeta(country));
   panel.controls.showCountry(country.code, country.name);
+}
+
+function shownSearchInput(): HTMLInputElement | undefined {
+  return [...document.querySelectorAll<HTMLInputElement>("[data-country-search] input")].find(
+    (input) => input.checkVisibility(),
+  );
 }
 
 function moveSearchToTopBar(host: HTMLElement) {
@@ -55,7 +62,11 @@ function moveSearchToTopBar(host: HTMLElement) {
   tools.remove();
 }
 
-export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): MountedView {
+export function mountGlobeView(
+  host: HTMLElement,
+  marksStore: MarksStore,
+  tapped: TappedChoices,
+): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
   const card = host.querySelector<HTMLElement>("[data-country-card]");
   const hint = host.querySelector<HTMLElement>("[data-globe-hint]");
@@ -71,8 +82,8 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   const countriesByCode = new Map(countries.map((country) => [country.code, country]));
   const clearSelection = () => selection.getState().clearSelection();
   const sheet = sheetWrapper === null ? null : mountCountrySheet(sheetWrapper, clearSelection);
-  const cardPanel = card === null ? null : countryPanel(card, marksStore);
-  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore);
+  const cardPanel = card === null ? null : countryPanel(card, marksStore, tapped);
+  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore, tapped);
 
   const panels = [cardPanel, sheetPanel].flatMap((panel) => (panel === null ? [] : [panel]));
 
@@ -93,9 +104,12 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
 
   const renderSelection = () => {
     const country = countriesByCode.get(selection.getState().selectedCode ?? "");
+    const focusedBeforeRender = document.activeElement;
 
     setHidden(card, country === undefined);
     setHidden(hint, country !== undefined);
+
+    if (card !== null) moveFocusOffHiddenControl(card, focusedBeforeRender, shownSearchInput());
 
     if (country !== undefined) {
       for (const panel of panels) showCountry(panel, country);
@@ -170,7 +184,8 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
       key: event.key,
       wasHandled: event.defaultPrevented,
       isInsideModal:
-        event.target instanceof Element && event.target.closest("dialog:modal") !== null,
+        sheet?.isOpen() === true ||
+        (event.target instanceof Element && event.target.closest("dialog:modal") !== null),
     };
 
     if (escapeClearsSelection(press, isShown, selection.getState().selectedCode !== null)) {

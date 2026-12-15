@@ -25,7 +25,7 @@ function mountAccountSection(dialog: HTMLElement, host: AccountMenuHost) {
   };
 
   const show = ({ isSigningOut, signOutFailed }: AccountSectionView) => {
-    button.disabled = isSigningOut;
+    button.setAttribute("aria-disabled", String(isSigningOut));
     label.textContent = isSigningOut ? SIGNING_OUT_LABEL : SIGN_OUT_LABEL;
     failure.hidden = !signOutFailed;
   };

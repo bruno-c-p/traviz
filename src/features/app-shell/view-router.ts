@@ -10,6 +10,7 @@ import {
 import type { ViewName } from "@/features/app-shell/navigation";
 import { createLatestRequest } from "@/shared/latest-request";
 import type { RequestTicket } from "@/shared/latest-request";
+import { onIntent } from "@/shared/intent";
 import type { MountedView } from "@/shared/view";
 
 export type ViewMounts = Record<ViewName, (host: HTMLElement) => MountedView>;
@@ -18,6 +19,7 @@ const INACTIVE_CLASS = "view-inactive";
 const PANEL_BEHIND_GLOBE_CLASSES = ["invisible", "pointer-events-none"];
 const TOP_BAR_FILL_CLASS = "bg-canvas-soft";
 const IDLE_FALLBACK_MS = 200;
+const VIEW_LINK_SELECTOR = "[data-view-link]";
 
 function whenIdle(callback: () => void) {
   if (typeof window.requestIdleCallback === "undefined") setTimeout(callback, IDLE_FALLBACK_MS);
@@ -32,7 +34,7 @@ type ViewLink = { readonly view: ViewName; readonly href: string };
 
 function linkedView(event: Event): ViewLink | null {
   const link =
-    event.target instanceof Element ? event.target.closest<HTMLElement>("[data-view-link]") : null;
+    event.target instanceof Element ? event.target.closest<HTMLElement>(VIEW_LINK_SELECTOR) : null;
 
   const view = parseViewName(link?.dataset.viewLink);
 
@@ -190,6 +192,12 @@ export function startViewRouter(mounts: ViewMounts) {
 
     navigations.supersede();
     navigate(link);
+  });
+
+  onIntent(document, VIEW_LINK_SELECTOR, (link) => {
+    const view = parseViewName(link.dataset.viewLink);
+
+    if (view !== null && view !== activeView) void loadView(view);
   });
 
   document.addEventListener("click", (event) => {

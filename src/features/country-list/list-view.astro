@@ -15,6 +15,7 @@ const { marks, isActive } = Astro.props;
   <div
     class="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-6 md:flex-row md:items-start md:px-6 md:pt-2"
   >
+    <ListSidebar marks={marks} />
     <section aria-labelledby="country-list-heading" class="flex min-w-0 flex-1 flex-col">
       <div class="flex flex-col gap-4 pb-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -37,7 +38,7 @@ const { marks, isActive } = Astro.props;
               placeholder="Buscar países"
               aria-label="Buscar países"
               autocomplete="off"
-              class="h-12 w-full rounded-full border border-line bg-canvas pl-11 pr-12 text-[15px] text-ink placeholder:text-mute focus:border-ink focus:outline-none focus:ring-2 focus:ring-primary"
+              class="h-12 w-full rounded-full border border-line bg-canvas pl-11 pr-12 text-base text-ink pointer-fine:text-[15px] placeholder:text-mute focus:border-ink focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <button
               type="button"
@@ -54,6 +55,5 @@ const { marks, isActive } = Astro.props;
       </div>
       <ListRows marks={marks} />
     </section>
-    <ListSidebar marks={marks} />
   </div>
 </div>

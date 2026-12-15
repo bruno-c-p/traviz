@@ -1,3 +1,4 @@
+import { createTappedChoices } from "@/features/marks/busy-choice";
 import type { CountryState, Marks } from "@/features/marks/colors";
 import {
   createMarksOwner,
@@ -116,3 +117,7 @@ export const marksStore = createBrowserMarksStore(
     setTimeout(callback, milliseconds);
   },
 );
+
+export const tappedChoices = createTappedChoices();
+
+marksStore.subscribe((state) => tappedChoices.forgetSaved(state.saving));

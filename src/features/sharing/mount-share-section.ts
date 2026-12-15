@@ -74,7 +74,7 @@ function showLink(elements: ShareElements, shareId: string) {
 }
 
 function showView(elements: ShareElements, view: ShareSectionView) {
-  elements.createButton.disabled = view.isCreating;
+  elements.createButton.setAttribute("aria-disabled", String(view.isCreating));
   elements.createLabel.textContent = createLinkLabel(view);
   elements.problem.hidden = view.problem === null;
   elements.problem.textContent = view.problem === null ? "" : SHARE_PROBLEM_TEXT[view.problem];
