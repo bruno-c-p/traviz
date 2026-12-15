@@ -33,12 +33,8 @@ const { view } = Astro.props;
   >
     <NavLinks view={view} placement="top" />
   </nav>
-  <div class="pointer-events-auto relative size-12 justify-self-end">
-    <div
-      data-top-bar-globe-tools
-      class="absolute top-0 right-full mr-2.5"
-      hidden={view !== "globe"}
-    >
+  <div class="pointer-events-auto flex items-center gap-2.5 justify-self-end">
+    <div data-top-bar-globe-tools class:list={[view !== "globe" && "invisible"]}>
       <CountrySearch class="w-48 lg:w-64" listboxId="globe-search-results" />
     </div>
     <AccountButton />
