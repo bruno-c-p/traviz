@@ -59,4 +59,27 @@ describe("progress card numbers", () => {
     expect(progressTotalText(model, "panel")).toBe("de 4 · 25,0%");
     expect(progressTotalText(model, "peek")).toBe("/ 4 visitados");
   });
+
+  test("reads 0,0% only with nothing visited and 100,0% only with everything visited, for every pool up to the whole dataset", () => {
+    const misleading: string[] = [];
+
+    for (let total = 1; total <= countries.length; total += 1) {
+      const pool = countries.slice(0, total);
+
+      for (let visited = 0; visited <= total; visited += 1) {
+        const marks = Object.fromEntries(
+          pool.slice(0, visited).map((country) => [country.code, "visited" as const]),
+        );
+
+        const { percentText } = progressModel(pool, marks);
+
+        if ((percentText === "0,0%") !== (visited === 0)) misleading.push(`${visited}/${total}`);
+
+        if ((percentText === "100,0%") !== (visited === total))
+          misleading.push(`${visited}/${total}`);
+      }
+    }
+
+    expect(misleading).toEqual([]);
+  });
 });

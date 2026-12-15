@@ -13,7 +13,7 @@ import {
 } from "@/features/globe/lazy-script";
 import { createSelectionStore } from "@/features/globe/selected-country";
 import { mountMarkControls } from "@/features/marks";
-import type { Marks, MarksStore } from "@/features/marks";
+import type { Marks, MarksStore, TappedChoices } from "@/features/marks";
 import { renderProgressCards } from "@/features/stats";
 import type { MountedView } from "@/shared/view";
 import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
@@ -30,12 +30,12 @@ function setHidden(element: HTMLElement | null, isHidden: boolean) {
   if (element !== null) element.hidden = isHidden;
 }
 
-function countryPanel(root: HTMLElement, marks: MarksStore): CountryPanel {
+function countryPanel(root: HTMLElement, marks: MarksStore, tapped: TappedChoices): CountryPanel {
   return {
     name: root.querySelector<HTMLElement>("[data-country-name]"),
     meta: root.querySelector<HTMLElement>("[data-country-meta]"),
     closeButton: root.querySelector<HTMLElement>("[data-country-close]"),
-    controls: mountMarkControls(root, marks),
+    controls: mountMarkControls(root, marks, tapped),
   };
 }
 
@@ -61,7 +61,11 @@ function moveSearchToTopBar(host: HTMLElement) {
   tools.remove();
 }
 
-export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): MountedView {
+export function mountGlobeView(
+  host: HTMLElement,
+  marksStore: MarksStore,
+  tapped: TappedChoices,
+): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
   const card = host.querySelector<HTMLElement>("[data-country-card]");
   const sheetWrapper = host.querySelector<HTMLElement>("[data-country-sheet]");
@@ -76,8 +80,8 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   const countriesByCode = new Map(countries.map((country) => [country.code, country]));
   const clearSelection = () => selection.getState().clearSelection();
   const sheet = sheetWrapper === null ? null : mountCountrySheet(sheetWrapper, clearSelection);
-  const cardPanel = card === null ? null : countryPanel(card, marksStore);
-  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore);
+  const cardPanel = card === null ? null : countryPanel(card, marksStore, tapped);
+  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore, tapped);
 
   const panels = [cardPanel, sheetPanel].flatMap((panel) => (panel === null ? [] : [panel]));
 

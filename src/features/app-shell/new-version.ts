@@ -40,11 +40,16 @@ export function watchForNewVersion({
     for (const stopOne of stopListening.splice(0)) stopOne();
   };
 
-  const isDue = () =>
-    !isStopped &&
-    isVisible() &&
-    isOnline() &&
-    (lastCheckAt === null || now() - lastCheckAt >= VERSION_CHECK_MIN_GAP_MS);
+  const isCheckGapOver = () => {
+    if (lastCheckAt === null) return true;
+
+    const sinceLastCheckMs = now() - lastCheckAt;
+    const hasClockGoneBack = sinceLastCheckMs < 0;
+
+    return hasClockGoneBack || sinceLastCheckMs >= VERSION_CHECK_MIN_GAP_MS;
+  };
+
+  const isDue = () => !isStopped && isVisible() && isOnline() && isCheckGapOver();
 
   const check = async () => {
     if (!isDue()) return;

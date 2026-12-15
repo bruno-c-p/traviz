@@ -1,12 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import fc from "fast-check";
 import {
-  clerkScriptAttemptUrl,
-  clerkScriptUrl,
   createClerkSession,
   LOAD_TIMEOUT_MS,
   RETRY_DELAYS_MS,
 } from "@/features/auth/clerk-session";
+import { clerkScriptAttemptUrl, clerkScriptUrl } from "@/features/auth/clerk-script-url";
 
 type Outcome = "runs" | "fails" | "stalls";
 

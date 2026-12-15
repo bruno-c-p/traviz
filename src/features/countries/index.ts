@@ -9,7 +9,7 @@ export {
 
 export type { Continent, Country } from "@/features/countries/countries";
 
-export { searchByName } from "@/features/countries/search-by-name";
+export { compareNames, searchByName } from "@/features/countries/search-by-name";
 
 export {
   countryRowOf,
