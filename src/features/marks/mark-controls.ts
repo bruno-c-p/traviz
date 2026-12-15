@@ -5,6 +5,7 @@ import type { TappedChoice } from "@/features/marks/busy-choice";
 import { markProblem } from "@/features/marks/mark-status";
 import type { MarksStore } from "@/features/marks/marks-store";
 import { planTripLinkPath } from "@/paths";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 
 function parseCountryState(value: string | undefined): CountryState | undefined {
   return COUNTRY_STATES.find((countryState) => countryState === value);
@@ -28,6 +29,7 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
   const render = () => {
     if (shownCode === null) return;
 
+    const focusedBeforeRender = document.activeElement;
     const { marks, saving, problems } = store.getState();
     const shownState = marks[shownCode];
     const problem = markProblem(shownCode, problems);
@@ -49,10 +51,16 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
       planTripLink.href = planTripLinkPath(shownCode);
     }
 
-    if (status === null || statusText === null || dismissButton === null) return;
+    if (status !== null && statusText !== null) {
+      status.hidden = problem === null;
+      statusText.textContent = problem?.text ?? "";
+    }
 
-    status.hidden = problem === null;
-    statusText.textContent = problem?.text ?? "";
+    moveFocusOffHiddenControl(
+      root,
+      focusedBeforeRender,
+      choices.find((choice) => choice.dataset.state === shownState) ?? choices[0],
+    );
   };
 
   root.addEventListener("click", (event) => {
