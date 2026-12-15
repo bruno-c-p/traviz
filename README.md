@@ -143,17 +143,17 @@ Open http://localhost:4321 and enter your email and a password of 15 characters 
 | `bun run verify:server` | Build and start a production server for checks (`start [--fixed-user]`, `stop`)                                                                            |
 | `bun run verify:shots`  | Screenshot the signed-in pages at 375, 768 and 1440 px from the running verify server                                                                      |
 | `bun run perf`          | A/B a production build of HEAD against `--baseline <ref>` (default `main`) in a throttled Chrome                                                           |
-| `bun run db:migrate`    | Create the `marks` table                                                                                                                                   |
+| `bun run db:migrate`    | Create the `marks` and `shares` tables                                                                                                                     |
 | `bun run gen:countries` | Regenerate `src/features/countries/countries.generated.ts`, the globe outlines and the globe's centres and labels. `--check` fails when one is out of date |
-| `bun run gen:fonts`     | Regenerate the Geist Mono subset in `src/shared/styles`. `--check` fails when it is out of date                                                            |
+| `bun run gen:fonts`     | Regenerate the Geist Mono and Instrument Sans subsets in `src/shared/styles` and the share image font module. `--check` fails when one is out of date      |
 | `bun run lint`          | Lint with Oxlint                                                                                                                                           |
 | `bun run format`        | Format with Oxfmt                                                                                                                                          |
 | `bun run fix`           | Apply every lint autofix, then format                                                                                                                      |
-| `bun run typecheck`     | Type-check with `astro check` and `tsc --noEmit`                                                                                                           |
+| `bun run typecheck`     | Type-check with `astro check`, `tsc --noEmit`, and `tsc` over the DOM-free modules in `tsconfig.pure.json`                                                 |
 | `bun run check:docs`    | Check that the docs name only paths and scripts that exist                                                                                                 |
 | `bun run test`          | Run the bun tests under `src`                                                                                                                              |
 | `bun run test:rules`    | Run the lint rule tests in `tools/oxlint` with Node 24                                                                                                     |
-| `bun run check:gates`   | Check that the lint, fallow, type and bundle settings are no looser than `gates.json`                                                                      |
+| `bun run check:gates`   | Check that the CI, lint, fallow, format, type and test settings and the check scripts are no looser than `gates.json`                                      |
 | `bun run check:bundle`  | Report each page's JS and HTML size in the last Node build and fail on render-blocking or extra preloaded JS                                               |
 | `bun run fallow`        | Report dead code, duplication and complexity                                                                                                               |
 | `bun run check`         | Run CI's checks, except fallow, with both builds                                                                                                           |

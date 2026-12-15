@@ -1,10 +1,6 @@
 node_modules
 dist
 tsconfig.tsbuildinfo
-.env.local
-.env*.local
-test-results
-playwright-report
 .DS_Store
 .vercel
 .env*
