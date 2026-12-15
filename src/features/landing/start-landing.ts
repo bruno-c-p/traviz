@@ -5,6 +5,7 @@ import type { LandingStore } from "@/features/landing/landing-store";
 import { renderLanding } from "@/features/landing/render-landing";
 import type { WallEntry } from "@/features/landing/render-landing";
 import { nextWallIndex } from "@/features/landing/wall-keys";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 
 function readWall(wall: HTMLElement): WallEntry[] {
   return [...wall.querySelectorAll<HTMLButtonElement>("button[data-pick]")].map((button) => ({
@@ -88,7 +89,16 @@ export function startLanding() {
   const wall = readWall(wallElement);
   const store = createLandingStore();
 
-  store.subscribe((state, previous) => renderLanding(wall, previous, state));
+  store.subscribe((state, previous) => {
+    const focusedBeforeRender = document.activeElement;
+
+    renderLanding(wall, previous, state);
+    moveFocusOffHiddenControl(
+      document.body,
+      focusedBeforeRender,
+      wall.find((entry) => entry.button.tabIndex === 0)?.button,
+    );
+  });
   bindPicks(store);
   bindWallKeys(
     wallElement,
