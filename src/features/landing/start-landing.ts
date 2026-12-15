@@ -1,3 +1,4 @@
+import { prefetchClerkScript } from "@/features/auth/core";
 import { loadPreviewGlobe } from "@/features/globe/core";
 import { SAMPLE_CENTER } from "@/features/landing/landing-marks";
 import { createLandingStore } from "@/features/landing/landing-store";
@@ -5,6 +6,8 @@ import type { LandingStore } from "@/features/landing/landing-store";
 import { renderLanding } from "@/features/landing/render-landing";
 import type { WallEntry } from "@/features/landing/render-landing";
 import { nextWallIndex } from "@/features/landing/wall-keys";
+import { signInPath } from "@/paths";
+import { onIntent } from "@/shared/intent";
 
 function readWall(wall: HTMLElement): WallEntry[] {
   return [...wall.querySelectorAll<HTMLButtonElement>("button[data-pick]")].map((button) => ({
@@ -95,4 +98,5 @@ export function startLanding() {
     wall.map((entry) => entry.button),
   );
   startGlobe(store);
+  onIntent(document, `a[href="${signInPath()}"]`, prefetchClerkScript);
 }

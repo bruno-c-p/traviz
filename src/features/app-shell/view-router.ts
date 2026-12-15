@@ -8,6 +8,7 @@ import {
   viewsToPrefetch,
 } from "@/features/app-shell/navigation";
 import type { ViewName } from "@/features/app-shell/navigation";
+import { onIntent } from "@/shared/intent";
 import type { MountedView } from "@/shared/view";
 
 export type ViewMounts = Record<ViewName, (host: HTMLElement) => MountedView>;
@@ -16,6 +17,7 @@ const INACTIVE_CLASS = "view-inactive";
 const PANEL_BEHIND_GLOBE_CLASSES = ["invisible", "pointer-events-none"];
 const TOP_BAR_FILL_CLASS = "bg-canvas-soft";
 const IDLE_FALLBACK_MS = 200;
+const VIEW_LINK_SELECTOR = "[data-view-link]";
 
 function whenIdle(callback: () => void) {
   if (typeof window.requestIdleCallback === "undefined") setTimeout(callback, IDLE_FALLBACK_MS);
@@ -28,7 +30,7 @@ function isPlainClick(event: MouseEvent): boolean {
 
 function linkedView(event: Event): ViewName | null {
   const link =
-    event.target instanceof Element ? event.target.closest<HTMLElement>("[data-view-link]") : null;
+    event.target instanceof Element ? event.target.closest<HTMLElement>(VIEW_LINK_SELECTOR) : null;
 
   return parseViewName(link?.dataset.viewLink);
 }
@@ -171,6 +173,12 @@ export function startViewRouter(mounts: ViewMounts) {
 
     if (hosts.has(view)) navigate(view);
     else void loadView(view);
+  });
+
+  onIntent(document, VIEW_LINK_SELECTOR, (link) => {
+    const view = parseViewName(link.dataset.viewLink);
+
+    if (view !== null && view !== activeView) void loadView(view);
   });
 
   document.addEventListener("click", (event) => {

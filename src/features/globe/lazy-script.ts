@@ -1,15 +1,7 @@
+import { prefersSavingData } from "@/shared/intent";
+
 function lazyScriptTemplate(root: ParentNode, name: string): HTMLTemplateElement | null {
   return root.querySelector<HTMLTemplateElement>(`template[data-lazy-script="${name}"]`);
-}
-
-declare global {
-  interface Navigator {
-    readonly connection?: { readonly saveData?: boolean };
-  }
-}
-
-function prefersSavingData(): boolean {
-  return navigator.connection?.saveData === true;
 }
 
 export function preloadLazyScript(root: ParentNode, name: string) {
