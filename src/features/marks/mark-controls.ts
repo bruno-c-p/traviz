@@ -1,7 +1,6 @@
 import { COUNTRY_STATES } from "@/features/marks/colors";
 import type { CountryState } from "@/features/marks/colors";
-import { busyChoice } from "@/features/marks/busy-choice";
-import type { TappedChoice } from "@/features/marks/busy-choice";
+import type { TappedChoices } from "@/features/marks/busy-choice";
 import { markProblem } from "@/features/marks/mark-status";
 import type { MarksStore } from "@/features/marks/marks-store";
 import { planTripLinkPath } from "@/paths";
@@ -15,7 +14,7 @@ function pressedButton(event: Event): HTMLButtonElement | null {
   return event.target instanceof Element ? event.target.closest("button") : null;
 }
 
-export function mountMarkControls(root: HTMLElement, store: MarksStore) {
+export function mountMarkControls(root: HTMLElement, store: MarksStore, tapped: TappedChoices) {
   const group = root.querySelector<HTMLElement>("[data-mark-choices]");
   const choices = [...root.querySelectorAll<HTMLButtonElement>("button[data-state]")];
   const clearButton = root.querySelector<HTMLButtonElement>("button[data-clear-mark]");
@@ -24,7 +23,6 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
   const dismissButton = status?.querySelector<HTMLButtonElement>("[data-status-dismiss]") ?? null;
   const planTripLink = root.querySelector<HTMLAnchorElement>("a[data-plan-trip]");
   let shownCode: string | null = null;
-  let tapped: TappedChoice | null = null;
 
   const render = () => {
     if (shownCode === null) return;
@@ -33,9 +31,7 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
     const { marks, saving, problems } = store.getState();
     const shownState = marks[shownCode];
     const problem = markProblem(shownCode, problems);
-    const busyState = busyChoice(tapped, shownCode, saving);
-
-    if (busyState === undefined) tapped = null;
+    const busyState = tapped.busyChoice(shownCode, saving);
 
     for (const choice of choices) {
       choice.setAttribute("aria-pressed", choice.dataset.state === shownState ? "true" : "false");
@@ -71,7 +67,7 @@ export function mountMarkControls(root: HTMLElement, store: MarksStore) {
 
     const choice = parseCountryState(button.dataset.state);
 
-    tapped = choice === undefined ? null : { code: shownCode, state: choice };
+    tapped.tap(shownCode, choice ?? null);
 
     if (choice !== undefined && marks[shownCode] === choice) clear(shownCode);
     else if (choice !== undefined) mark(shownCode, choice);

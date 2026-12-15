@@ -3,6 +3,7 @@ import type { Feature } from "geojson";
 import { countries } from "@/features/countries";
 import type { LngLat } from "@/features/globe/globe-camera";
 import { COUNTRY_TOPOLOGY } from "@/features/globe/country-topology.generated";
+import { LIGHT_COUNTRY_TOPOLOGY } from "@/features/globe/country-topology-light.generated";
 import { geoPath } from "d3-geo";
 import {
   buildScene,
@@ -178,6 +179,14 @@ describe("country hit test", () => {
 });
 
 describe("country data", () => {
+  test("the light outlines drawn first and the detailed ones swapped in later name the same places in the same order", () => {
+    const lightScene = buildScene(LIGHT_COUNTRY_TOPOLOGY);
+
+    expect(lightScene.countries.map((country) => country.code)).toEqual(
+      scene.countries.map((country) => country.code),
+    );
+  });
+
   test("every outline belongs to a dataset country except the disputed Siachen Glacier", () => {
     const codes = new Set<string>(countries.map((country) => country.code));
     const uncoded = scene.countries.filter((country) => country.code === null);
