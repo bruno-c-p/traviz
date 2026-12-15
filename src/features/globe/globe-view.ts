@@ -127,16 +127,13 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     );
   };
 
-  const topBarSearch = document.querySelector<HTMLElement>(
-    "[data-top-bar-globe-tools] [data-country-search]",
-  );
-
-  for (const search of [
+  const searches = [
     ...host.querySelectorAll<HTMLElement>("[data-country-search]"),
-    topBarSearch,
-  ]) {
-    if (search !== null)
-      mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
+    ...document.querySelectorAll<HTMLElement>("[data-top-bar-globe-tools] [data-country-search]"),
+  ];
+
+  for (const search of searches) {
+    mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
   }
 
   preloadLazyScript(host, GLOBE_ENGINE_SCRIPT_NAME);
