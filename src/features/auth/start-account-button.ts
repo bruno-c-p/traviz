@@ -3,6 +3,7 @@ import { accountInitial, createAccountMenuLoader } from "@/features/auth/account
 import { clerkSession } from "@/features/auth/clerk-session";
 import { marksStore } from "@/features/marks";
 import { accountMenuFragmentPath } from "@/paths";
+import { onIntent } from "@/shared/intent";
 
 const BUTTON_SELECTOR = "[data-account-button]";
 
@@ -61,9 +62,5 @@ export function startAccountButton() {
     if (isOnAccountButton(event)) void openMenu();
   });
 
-  for (const intent of ["pointerover", "focusin"]) {
-    document.addEventListener(intent, (event) => {
-      if (isOnAccountButton(event)) void loadMenu();
-    });
-  }
+  onIntent(document, BUTTON_SELECTOR, () => void loadMenu());
 }

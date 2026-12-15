@@ -1,3 +1,5 @@
+export const compareNames = new Intl.Collator("pt-BR").compare;
+
 export function normalizeSearchText(value: string): string {
   return value
     .normalize("NFD")
@@ -30,7 +32,7 @@ export function searchByName<T extends { readonly name: string }>(
     })
     .sort(
       (first, second) =>
-        first.rank - second.rank || first.entry.name.localeCompare(second.entry.name),
+        first.rank - second.rank || compareNames(first.entry.name, second.entry.name),
     )
     .map((match) => match.entry);
 }

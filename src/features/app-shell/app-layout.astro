@@ -35,7 +35,7 @@ const { view, marks } = Astro.props;
       <div
         data-panel-scroll
         class:list={[
-          "absolute inset-0 z-10 overflow-y-auto bg-canvas-soft pb-32 md:top-[76px] md:pb-12",
+          "absolute inset-0 z-10 scroll-pt-10 scroll-pb-32 overflow-y-auto bg-canvas-soft pb-32 md:top-[76px] md:scroll-pb-12 md:pb-12",
           view === "globe" && "invisible pointer-events-none",
         ]}
       >

@@ -2,6 +2,7 @@ import { createDangerZone } from "@/features/marks/danger-zone";
 import type { DangerZoneView } from "@/features/marks/danger-zone";
 import { mountMarkStatusLine } from "@/features/marks/mark-status-line";
 import type { MarksStore } from "@/features/marks/marks-store";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 
 const RESET_SCOPE = "all-marks";
 
@@ -10,16 +11,24 @@ export function mountDangerZone(section: HTMLElement, store: MarksStore) {
   const askButton = section.querySelector<HTMLElement>("[data-reset-ask]");
   const status = section.querySelector<HTMLElement>("[data-reset-status]");
   const done = section.querySelector<HTMLElement>("[data-reset-done]");
+  const cancelButton = section.querySelector<HTMLElement>("[data-reset-cancel]");
 
-  if (!confirmation || !askButton || !status || !done) return () => {};
+  if (!confirmation || !askButton || !status || !done || !cancelButton) return () => {};
 
   const hasResetProblem = () =>
     store.getState().problems.some((problem) => problem.scope === RESET_SCOPE);
 
   const show = ({ isConfirming, isResetDone }: DangerZoneView) => {
+    const focusedBeforeRender = document.activeElement;
+
     confirmation.hidden = !isConfirming;
     askButton.hidden = isConfirming;
     done.hidden = !isResetDone || hasResetProblem();
+    moveFocusOffHiddenControl(
+      section,
+      focusedBeforeRender,
+      isConfirming ? cancelButton : askButton,
+    );
   };
 
   const dangerZone = createDangerZone({
@@ -33,7 +42,7 @@ export function mountDangerZone(section: HTMLElement, store: MarksStore) {
     .querySelector("[data-reset-confirm]")
     ?.addEventListener("click", dangerZone.confirmReset);
 
-  confirmation.querySelector("[data-reset-cancel]")?.addEventListener("click", dangerZone.cancel);
+  cancelButton.addEventListener("click", dangerZone.cancel);
   mountMarkStatusLine(status, store, RESET_SCOPE, "text-sm");
   store.subscribe(() => show(dangerZone.view()));
 

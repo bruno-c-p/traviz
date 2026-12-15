@@ -13,9 +13,10 @@ import {
 } from "@/features/globe/lazy-script";
 import { createSelectionStore } from "@/features/globe/selected-country";
 import { mountMarkControls } from "@/features/marks";
-import type { Marks, MarksStore } from "@/features/marks";
+import type { Marks, MarksStore, TappedChoices } from "@/features/marks";
 import { renderProgressCards } from "@/features/stats";
 import type { MountedView } from "@/shared/view";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 import { setText } from "@/shared/set-text";
 
 type CountryPanel = {
@@ -29,12 +30,12 @@ function setHidden(element: HTMLElement | null, isHidden: boolean) {
   if (element !== null) element.hidden = isHidden;
 }
 
-function countryPanel(root: HTMLElement, marks: MarksStore): CountryPanel {
+function countryPanel(root: HTMLElement, marks: MarksStore, tapped: TappedChoices): CountryPanel {
   return {
     name: root.querySelector<HTMLElement>("[data-country-name]"),
     meta: root.querySelector<HTMLElement>("[data-country-meta]"),
     closeButton: root.querySelector<HTMLElement>("[data-country-close]"),
-    controls: mountMarkControls(root, marks),
+    controls: mountMarkControls(root, marks, tapped),
   };
 }
 
@@ -42,6 +43,16 @@ function showCountry(panel: CountryPanel, country: GlobeCountry) {
   setText(panel.name, country.name);
   setText(panel.meta, countryMeta(country));
   panel.controls.showCountry(country.code, country.name);
+}
+
+function shownSearchInput(roots: readonly (HTMLElement | null)[]): HTMLInputElement | undefined {
+  return roots
+    .flatMap((root) =>
+      root === null
+        ? []
+        : [...root.querySelectorAll<HTMLInputElement>("[data-country-search] input")],
+    )
+    .find((input) => input.checkVisibility());
 }
 
 function moveSearchToTopBar(host: HTMLElement, slot: HTMLElement | null) {
@@ -56,6 +67,7 @@ function moveSearchToTopBar(host: HTMLElement, slot: HTMLElement | null) {
 export function mountGlobeView(
   host: HTMLElement,
   marksStore: MarksStore,
+  tapped: TappedChoices,
   topBarToolsSlot: HTMLElement | null,
 ): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
@@ -73,8 +85,8 @@ export function mountGlobeView(
   const countriesByCode = new Map(countries.map((country) => [country.code, country]));
   const clearSelection = () => selection.getState().clearSelection();
   const sheet = sheetWrapper === null ? null : mountCountrySheet(sheetWrapper, clearSelection);
-  const cardPanel = card === null ? null : countryPanel(card, marksStore);
-  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore);
+  const cardPanel = card === null ? null : countryPanel(card, marksStore, tapped);
+  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore, tapped);
 
   const panels = [cardPanel, sheetPanel].flatMap((panel) => (panel === null ? [] : [panel]));
 
@@ -94,9 +106,17 @@ export function mountGlobeView(
 
   const renderSelection = () => {
     const country = countriesByCode.get(selection.getState().selectedCode ?? "");
+    const focusedBeforeRender = document.activeElement;
 
     setHidden(card, country === undefined);
     setHidden(hint, country !== undefined);
+
+    if (card !== null)
+      moveFocusOffHiddenControl(
+        card,
+        focusedBeforeRender,
+        shownSearchInput([host, topBarToolsSlot]),
+      );
 
     if (country !== undefined) {
       for (const panel of panels) showCountry(panel, country);
@@ -163,7 +183,14 @@ export function mountGlobeView(
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isShown && selection.getState().selectedCode !== null) {
+    const isSheetHandlingEscape = sheet?.isOpen() === true;
+
+    if (
+      event.key === "Escape" &&
+      isShown &&
+      !isSheetHandlingEscape &&
+      selection.getState().selectedCode !== null
+    ) {
       clearSelection();
     }
   });

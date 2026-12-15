@@ -19,7 +19,11 @@ const { marks, isActive } = Astro.props;
 
 <div data-view="globe" class:list={["absolute inset-0", !isActive && "view-inactive"]}>
   <div class="absolute inset-0">
-    <div data-globe-host class="h-full w-full bg-land"></div>
+    <div
+      data-globe-host
+      class="absolute inset-y-0 left-0 right-0 bg-land md:-left-[364px] lg:-left-[404px]"
+    >
+    </div>
     <ZoomControls class="fixed bottom-24 right-6 z-30 hidden md:flex" />
   </div>
   {
