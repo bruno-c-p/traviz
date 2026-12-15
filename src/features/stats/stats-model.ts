@@ -48,7 +48,7 @@ function continentStats(pool: ContinentCodes, marks: Marks): ContinentStats {
     continent: pool.continent,
     countText: `${tally.visited} / ${tallyTotal(tally)}`,
     shares: COUNTRY_STATES.map((countryState) => tallyShare(tally, countryState)),
-    summary: `${tally.want} na lista de desejos · ${tally.unmarked} sem marcação`,
+    summary: `${tally.want} quero ir · ${tally.unmarked} sem marcação`,
   };
 }
 
@@ -68,4 +68,10 @@ export function statsModel(pools: readonly ContinentCodes[], marks: Marks): Stat
     want: progress.want,
     continents: pools.map((pool) => continentStats(pool, marks)),
   };
+}
+
+export function placesBreakdownText(places: readonly { readonly kind: string }[]): string {
+  const territories = places.filter((place) => place.kind === "territory").length;
+
+  return `${places.length} lugares: ${places.length - territories} países e ${territories} territórios`;
 }

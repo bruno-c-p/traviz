@@ -5,6 +5,7 @@ import { CONTINENT_POOLS } from "@/features/stats/continent-pools";
 import {
   decodeContinentCodes,
   encodeContinentCodes,
+  placesBreakdownText,
   statsModel,
 } from "@/features/stats/stats-model";
 
@@ -87,7 +88,7 @@ test("each continent counts its own visited, wished and unmarked places", () => 
 
   expect(first?.continent).toBe("África");
   expect(first?.countText).toBe(`1 / ${africa.length}`);
-  expect(first?.summary).toBe(`1 na lista de desejos · ${africa.length - 3} sem marcação`);
+  expect(first?.summary).toBe(`1 quero ir · ${africa.length - 3} sem marcação`);
   expect(first?.shares.map((share) => share.toFixed(4))).toEqual(
     Array.from({ length: 3 }, () => (100 / africa.length).toFixed(4)),
   );
@@ -114,4 +115,10 @@ test("the continent codes survive the wire, so the browser computes the same mod
     CONTINENT_POOLS.map((pool) => pool.continent),
   );
   expect(statsModel(decoded, marks)).toEqual(statsModel(CONTINENT_POOLS, marks));
+});
+
+test("the places breakdown splits the 250 places into countries and territories", () => {
+  expect(placesBreakdownText(CONTINENT_POOLS.flatMap((pool) => pool.countries))).toBe(
+    "250 lugares: 195 países e 55 territórios",
+  );
 });

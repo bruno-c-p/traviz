@@ -4,11 +4,10 @@ import {
   BUSY_SPINNER_CLASS,
   COUNTRY_STATES,
   STATE_LABELS,
-  STATE_SHORT_LABELS,
 } from "@/features/marks";
 import type { CountryState } from "@/features/marks";
+import { STATE_ICONS } from "@/features/marks/core";
 import Icon from "@/shared/icons/icon.astro";
-import type { IconName } from "@/shared/icons/icons";
 
 type Props = {
   code: string;
@@ -19,12 +18,6 @@ type Props = {
 };
 
 const { code, name, isTerritory, state, isDeferred } = Astro.props;
-
-const STATE_ICONS: Record<CountryState, IconName> = {
-  visited: "check",
-  want: "star",
-  not_interested: "circle-backslash",
-};
 ---
 
 <div
@@ -43,7 +36,7 @@ const STATE_ICONS: Record<CountryState, IconName> = {
       isTerritory && (
         <span
           data-row-territory
-          title="Território, fora da contagem dos 195 países"
+          title="Território: entra nos 250 lugares, fora dos 195 países"
           class="hidden shrink-0 rounded-full bg-canvas-soft px-2 py-1 font-mono text-[10px] uppercase leading-none tracking-wide text-mute lg:inline"
         >
           Território
@@ -72,7 +65,7 @@ const STATE_ICONS: Record<CountryState, IconName> = {
               class="group-aria-busy:invisible sm:hidden"
             />
             <span aria-hidden="true" class="hidden group-aria-busy:invisible sm:inline">
-              {STATE_SHORT_LABELS[countryState]}
+              {STATE_LABELS[countryState]}
             </span>
             <span
               aria-hidden="true"
