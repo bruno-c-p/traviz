@@ -21,6 +21,24 @@ const planTripPath = (): Route => "/plan-trip";
 export const planTripLinkPath = (countryCode: string): Route =>
   `${planTripPath()}?country=${encodeURIComponent(countryCode)}` as Route;
 
+export const LIST_CONTINENT_PARAM = "continent";
+export const LIST_STATE_PARAM = "state";
+
+export type ListLink = { readonly continent?: string | null; readonly states?: readonly string[] };
+
+export const listLinkPath = ({ continent = null, states = [] }: ListLink): Route => {
+  const pairs = [
+    ...(continent === null ? [] : [[LIST_CONTINENT_PARAM, continent]]),
+    ...states.map((state) => [LIST_STATE_PARAM, state]),
+  ];
+
+  const search = pairs
+    .map(([name = "", value = ""]) => `${name}=${encodeURIComponent(value)}`)
+    .join("&");
+
+  return `${listPath()}${search === "" ? "" : `?${search}`}` as Route;
+};
+
 export const shareLinkPath = (shareId: string): Route =>
   `${sharePath()}?id=${encodeURIComponent(shareId)}` as Route;
 

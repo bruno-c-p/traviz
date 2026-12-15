@@ -1,7 +1,4 @@
 export {
-  CELL_CLASS,
-  CELL_FILLS,
-  LIST_STATE_CLASS,
   NAME_PAINT_CLASS,
   STATE_CHIP_CLASS,
   STATE_FILLS,
@@ -9,12 +6,6 @@ export {
 
 export { SAMPLE_MARKS, nextState } from "@/features/landing/landing-marks";
 
-export {
-  cellStates,
-  clearLabel,
-  listRows,
-  stateSuffix,
-  tallyAnnouncement,
-} from "@/features/landing/landing-view";
+export { clearLabel, stateSuffix, tallyAnnouncement } from "@/features/landing/landing-view";
 
-export { ISLAND_CODES, WALL_CONTINENTS, WALL_COUNTRIES } from "@/features/landing/wall-countries";
+export { WALL_COUNTRIES } from "@/features/landing/wall-countries";

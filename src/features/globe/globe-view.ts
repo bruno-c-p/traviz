@@ -13,9 +13,10 @@ import {
 } from "@/features/globe/lazy-script";
 import { createSelectionStore } from "@/features/globe/selected-country";
 import { mountMarkControls } from "@/features/marks";
-import type { Marks, MarksStore } from "@/features/marks";
+import type { Marks, MarksStore, TappedChoices } from "@/features/marks";
 import { renderProgressCards } from "@/features/stats";
 import type { MountedView } from "@/shared/view";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
 import { setText } from "@/shared/set-text";
 
 type CountryPanel = {
@@ -25,16 +26,16 @@ type CountryPanel = {
   readonly controls: ReturnType<typeof mountMarkControls>;
 };
 
-function setInvisible(element: HTMLElement | null, isInvisible: boolean) {
-  element?.classList.toggle("invisible", isInvisible);
+function setHidden(element: HTMLElement | null, isHidden: boolean) {
+  if (element !== null) element.hidden = isHidden;
 }
 
-function countryPanel(root: HTMLElement, marks: MarksStore): CountryPanel {
+function countryPanel(root: HTMLElement, marks: MarksStore, tapped: TappedChoices): CountryPanel {
   return {
     name: root.querySelector<HTMLElement>("[data-country-name]"),
     meta: root.querySelector<HTMLElement>("[data-country-meta]"),
     closeButton: root.querySelector<HTMLElement>("[data-country-close]"),
-    controls: mountMarkControls(root, marks),
+    controls: mountMarkControls(root, marks, tapped),
   };
 }
 
@@ -44,10 +45,24 @@ function showCountry(panel: CountryPanel, country: GlobeCountry) {
   panel.controls.showCountry(country.code, country.name);
 }
 
-export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): MountedView {
+function shownSearchInput(roots: readonly (HTMLElement | null)[]): HTMLInputElement | undefined {
+  return roots
+    .flatMap((root) =>
+      root === null
+        ? []
+        : [...root.querySelectorAll<HTMLInputElement>("[data-country-search] input")],
+    )
+    .find((input) => input.checkVisibility());
+}
+
+export function mountGlobeView(
+  host: HTMLElement,
+  marksStore: MarksStore,
+  tapped: TappedChoices,
+  topBarToolsSlot: HTMLElement | null,
+): MountedView {
   const container = host.querySelector<HTMLElement>("[data-globe-host]");
   const card = host.querySelector<HTMLElement>("[data-country-card]");
-  const hint = host.querySelector<HTMLElement>("[data-globe-hint]");
   const sheetWrapper = host.querySelector<HTMLElement>("[data-country-sheet]");
   const selection = createSelectionStore();
 
@@ -60,8 +75,8 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   const countriesByCode = new Map(countries.map((country) => [country.code, country]));
   const clearSelection = () => selection.getState().clearSelection();
   const sheet = sheetWrapper === null ? null : mountCountrySheet(sheetWrapper, clearSelection);
-  const cardPanel = card === null ? null : countryPanel(card, marksStore);
-  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore);
+  const cardPanel = card === null ? null : countryPanel(card, marksStore, tapped);
+  const sheetPanel = sheetWrapper === null ? null : countryPanel(sheetWrapper, marksStore, tapped);
 
   const panels = [cardPanel, sheetPanel].flatMap((panel) => (panel === null ? [] : [panel]));
 
@@ -81,9 +96,16 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
 
   const renderSelection = () => {
     const country = countriesByCode.get(selection.getState().selectedCode ?? "");
+    const focusedBeforeRender = document.activeElement;
 
-    setInvisible(card, country === undefined);
-    setInvisible(hint, country !== undefined);
+    setHidden(card, country === undefined);
+
+    if (card !== null)
+      moveFocusOffHiddenControl(
+        card,
+        focusedBeforeRender,
+        shownSearchInput([host, topBarToolsSlot]),
+      );
 
     if (country !== undefined) {
       for (const panel of panels) showCountry(panel, country);
@@ -127,10 +149,9 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
     );
   };
 
-  const searches = [
-    ...host.querySelectorAll<HTMLElement>("[data-country-search]"),
-    ...document.querySelectorAll<HTMLElement>("[data-top-bar-globe-tools] [data-country-search]"),
-  ];
+  const searches = [host, topBarToolsSlot].flatMap((root) =>
+    root === null ? [] : [...root.querySelectorAll<HTMLElement>("[data-country-search]")],
+  );
 
   for (const search of searches) {
     mountCountrySearch(search, countries, (code) => selection.getState().selectAndFly(code));
@@ -154,7 +175,14 @@ export function mountGlobeView(host: HTMLElement, marksStore: MarksStore): Mount
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isShown && selection.getState().selectedCode !== null) {
+    const isSheetHandlingEscape = sheet?.isOpen() === true;
+
+    if (
+      event.key === "Escape" &&
+      isShown &&
+      !isSheetHandlingEscape &&
+      selection.getState().selectedCode !== null
+    ) {
       clearSelection();
     }
   });

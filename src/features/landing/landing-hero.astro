@@ -1,7 +1,6 @@
 ---
 import ActionLink from "@/features/landing/action-link.astro";
 import NameWall from "@/features/landing/name-wall.astro";
-import StateChip from "@/features/landing/state-chip.astro";
 import TallySummary from "@/features/landing/tally-summary.astro";
 import { SAMPLE_MARKS, WALL_COUNTRIES, tallyAnnouncement } from "@/features/landing";
 import { tallyMarks } from "@/features/marks/core";
@@ -24,14 +23,7 @@ const announcement = tallyAnnouncement(
       >
         Conte o mundo.
       </h1>
-      <p class="max-w-[22rem] text-[17px] leading-[1.5] text-body lg:min-h-[4lh]">
-        Marque os países onde você já esteve, os que quer conhecer e os que dispensa. O Traviz guarda
-        tudo num globo, numa lista e nos seus totais.
-      </p>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <ActionLink href={signInPath()} label="Comece seu mapa" tone="primary" />
-        <p class="text-[13px] text-mute">Entre com seu e-mail e uma senha.</p>
-      </div>
+      <ActionLink href={signInPath()} label="Comece seu mapa" tone="primary" />
     </div>
     <div
       class="mx-auto aspect-square w-full max-w-[22rem] md:max-w-none lg:aspect-auto lg:min-h-0 lg:flex-1"
@@ -49,10 +41,9 @@ const announcement = tallyAnnouncement(
     </div>
   </div>
   <div class="pt-10 pb-6 lg:col-span-8 lg:pt-24 lg:pb-28">
-    <p id="wall-hint" class="mb-6 max-w-[56ch] text-[15px] leading-[1.75] text-body">
-      Os 195 países, de A a Z. Toque num nome uma vez para <StateChip state="visited" />, duas
-      para{" "}<StateChip state="want" />, três para <StateChip state="not_interested" /> e mais
-      uma para limpar. As marcações feitas aqui ficam só nesta página.
+    <p id="wall-hint" class="sr-only">
+      Toque num nome uma vez para Visitado, duas para Quero ir, três para Sem interesse e mais uma
+      para limpar.
     </p>
     <NameWall describedBy="wall-hint" />
     <p class="sr-only" aria-live="polite" data-announcer>{announcement}</p>

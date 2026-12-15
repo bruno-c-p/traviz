@@ -8,8 +8,6 @@ import { env } from "@/shared/server/env";
 
 export { encodeMarksSnapshot } from "@/features/marks/marks-wire";
 
-export { isSameOrigin } from "@/features/marks/marks-api";
-
 export { MARKS_SNAPSHOT_ID } from "@/features/marks/start-marks-session";
 
 function logWriteError(cause: unknown): void {
@@ -25,16 +23,9 @@ export async function loadUserMarks(userId: string | null): Promise<MarksSnapsho
 }
 
 export function handleMarkChange(request: Request, userId: string | null): Promise<Response> {
-  return answerMarkChange(request, {
-    client: turso,
-    getUserId: () => Promise.resolve(userId),
-    logWriteError,
-  });
+  return answerMarkChange(request, userId, { client: turso, logWriteError });
 }
 
 export function handleMarksRead(request: Request, userId: string | null): Promise<Response> {
-  return answerMarksRead(request, {
-    ...databaseMarksReader,
-    getUserId: () => Promise.resolve(userId),
-  });
+  return answerMarksRead(request, userId, databaseMarksReader);
 }

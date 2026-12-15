@@ -10,8 +10,9 @@ const headingId = "globe-country-card-heading";
 
 <section
   data-country-card
+  hidden
   aria-labelledby={headingId}
-  class="invisible flex flex-col gap-5 rounded-3xl bg-canvas p-5 shadow-card transition-[translate,opacity,visibility] duration-200 ease-out [&.invisible]:opacity-0 motion-safe:[&.invisible]:translate-y-1"
+  class="flex flex-col gap-5 rounded-3xl bg-canvas p-5 shadow-card transition-[translate,opacity] duration-200 ease-out starting:opacity-0 motion-safe:starting:translate-y-1"
 >
   <CountryHeading headingId={headingId} />
   <MarkChoices layout="tiles" />

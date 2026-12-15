@@ -1,31 +1,19 @@
 import {
-  CELL_CLASS,
-  CELL_FILLS,
   LAST_PICK_CLASS,
   LAST_PICK_CLEARED_CLASS,
-  LIST_STATE_CLASS,
   NAME_PAINT_CLASS,
-  STATE_CHIP_CLASS,
   STATE_FILLS,
 } from "@/features/landing/landing-classes";
 import { nextState } from "@/features/landing/landing-marks";
 import type { LandingState } from "@/features/landing/landing-store";
 import {
-  cellStates,
   changedCodes,
   clearLabel,
-  listRows,
   stateSuffix,
   tallyAnnouncement,
 } from "@/features/landing/landing-view";
 import type { WallCountry } from "@/features/landing/landing-view";
-import {
-  COUNTRY_STATES,
-  STATE_COLORS,
-  STATE_LABELS,
-  tallyMarks,
-  tallyShare,
-} from "@/features/marks/core";
+import { COUNTRY_STATES, tallyMarks } from "@/features/marks/core";
 import type { CountryState, Marks } from "@/features/marks/core";
 import { cn } from "@/shared/cn";
 
@@ -73,34 +61,12 @@ function renderWall(wall: readonly WallEntry[], previous: Marks, marks: Marks) {
 }
 
 function renderTallies(wall: readonly WallEntry[], state: LandingState) {
-  const tallyOf = (continent: string | undefined) =>
-    tallyMarks(
-      continent === undefined ? wall : wall.filter((entry) => entry.continent === continent),
-      state.marks,
-    );
-
-  const total = tallyOf(undefined);
+  const total = tallyMarks(wall, state.marks);
 
   for (const count of elements("[data-count]")) {
     const counted = stateNamed(count.dataset.count);
 
-    if (counted) count.textContent = String(tallyOf(count.dataset.pool)[counted]);
-  }
-
-  for (const share of elements("[data-share]")) {
-    const shared = stateNamed(share.dataset.share);
-
-    if (shared) share.style.width = `${tallyShare(total, shared)}%`;
-  }
-
-  for (const row of elements("[data-cells]")) {
-    const states = cellStates(tallyOf(row.dataset.cells));
-
-    [...row.children].forEach((cell, index) => {
-      const className = cn(CELL_CLASS, CELL_FILLS[states[index] ?? "unmarked"]);
-
-      if (cell.className !== className) cell.className = className;
-    });
+    if (counted) count.textContent = String(total[counted]);
   }
 
   for (const button of elements("[data-clear]")) {
@@ -112,46 +78,6 @@ function renderTallies(wall: readonly WallEntry[], state: LandingState) {
   }
 
   setText(document, "[data-announcer]", tallyAnnouncement(total, wall.length));
-}
-
-function renderIslands(marks: Marks) {
-  for (const island of elements("[data-island]")) {
-    const state = marks[island.dataset.pick ?? ""];
-    const dot = island.querySelector<HTMLElement>("[data-dot]");
-
-    if (dot) dot.style.backgroundColor = STATE_COLORS[state ?? "unmarked"];
-
-    setText(island, "[data-state-label]", stateSuffix(state));
-  }
-}
-
-function listRow(template: HTMLTemplateElement, country: WallCountry, state?: CountryState) {
-  const row = document.importNode(template.content, true);
-  const chip = row.querySelector("[data-row-state]");
-
-  setText(row, "[data-row-flag]", country.flag);
-  setText(row, "[data-row-name]", country.name);
-  setText(row, "[data-row-continent]", country.continent);
-
-  if (chip) {
-    chip.className = state
-      ? cn(STATE_CHIP_CLASS, STATE_FILLS[state], LIST_STATE_CLASS)
-      : cn(LIST_STATE_CLASS, "text-mute");
-    chip.textContent = state ? STATE_LABELS[state] : "Sem marcação";
-  }
-
-  return row;
-}
-
-function renderList(wall: readonly WallEntry[], marks: Marks) {
-  const list = document.querySelector("[data-list]");
-  const template = document.querySelector<HTMLTemplateElement>("template[data-list-row]");
-
-  if (!list || !template) return;
-
-  list.replaceChildren(
-    ...listRows(wall, marks).map((country) => listRow(template, country, marks[country.code])),
-  );
 }
 
 function lastPickChip(slot: Element, isSamePick: boolean): Element {
@@ -185,7 +111,5 @@ export function renderLanding(
 ) {
   renderWall(wall, previous.marks, state.marks);
   renderTallies(wall, state);
-  renderIslands(state.marks);
-  renderList(wall, state.marks);
   renderLastPick(wall, previous, state);
 }

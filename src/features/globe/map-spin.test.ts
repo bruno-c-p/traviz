@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import fc from "fast-check";
 import { createGlobeSpin } from "@/features/globe/map-spin";
 
 const FRAME_MS = 16;
@@ -159,4 +160,34 @@ describe("globe spin", () => {
 
     expect(isSpinning(spinning)).toBe(false);
   });
+});
+
+test("turns 1.5° per second of time between its moves at any frame rate, as long as no frame takes over 100 ms", () => {
+  fc.assert(
+    fc.property(fc.array(fc.integer({ min: 1, max: 100 }), { maxLength: 120 }), (frameGaps) => {
+      const globe = createFakeGlobe();
+      const callbacks: ((now: number) => void)[] = [];
+      let now = 0;
+      let lastMoveAt = 0;
+
+      globe.onMove(() => {
+        lastMoveAt = now;
+      });
+      createGlobeSpin(globe, {
+        startsStopped: false,
+        frames: {
+          requestAnimationFrame: (callback) => callbacks.push(callback),
+          cancelAnimationFrame: () => undefined,
+        },
+      }).start();
+      callbacks.shift()?.(now);
+
+      for (const gap of frameGaps) {
+        now += gap;
+        callbacks.shift()?.(now);
+      }
+
+      expect(globe.longitude()).toBeCloseTo((-1.5 * lastMoveAt) / 1000, 9);
+    }),
+  );
 });

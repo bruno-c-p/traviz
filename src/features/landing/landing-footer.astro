@@ -1,0 +1,16 @@
+---
+const CREDIT_CLASS =
+  "inline-block py-1 underline underline-offset-2 hover:text-ink focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink";
+---
+
+<footer
+  class="mx-(--gutter) mt-16 flex flex-col gap-2 border-t border-line pt-5 pb-8 text-[13px] text-mute md:flex-row md:justify-between"
+>
+  <p>Traviz</p>
+  <p>
+    Contornos dos países do{" "}
+    <a href="https://www.naturalearthdata.com/" class={CREDIT_CLASS}>Natural Earth</a>. Dados dos
+    países do{" "}
+    <a href="https://github.com/mledoze/countries" class={CREDIT_CLASS}>world-countries</a>.
+  </p>
+</footer>

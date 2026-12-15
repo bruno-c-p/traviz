@@ -19,7 +19,9 @@ const envSchema = z
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: optionalText,
     CLERK_AUTHORIZED_PARTIES: optionalText,
     CLERK_JWT_KEY: optionalText,
-    ROTA_URL: optionalText,
+    ROTA_URL: optionalText.pipe(
+      z.url({ protocol: /^https?$/, error: "must be an http or https address" }).optional(),
+    ),
   })
   .refine(
     (variables) =>
