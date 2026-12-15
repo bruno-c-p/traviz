@@ -2,6 +2,8 @@ import { countryRowOf, searchByName } from "@/features/countries";
 import type { CountryRow } from "@/features/countries";
 import { tallyMarks } from "@/features/marks/core";
 import type { Marks, StateColorKey } from "@/features/marks/core";
+import { LIST_CONTINENT_PARAM, LIST_STATE_PARAM } from "@/paths";
+import type { ListLink } from "@/paths";
 
 export type ListRow = CountryRow;
 
@@ -137,6 +139,24 @@ export function toggledFilters(
   if (!next.delete(value)) next.add(value);
 
   return next;
+}
+
+export function parseListLink(search: string): ListLink | null {
+  const params = new URLSearchParams(search);
+
+  if (!params.has(LIST_CONTINENT_PARAM) && !params.has(LIST_STATE_PARAM)) return null;
+
+  return { continent: params.get(LIST_CONTINENT_PARAM), states: params.getAll(LIST_STATE_PARAM) };
+}
+
+export function selectionFromLink(
+  link: ListLink,
+  continents: readonly string[],
+): Pick<ListSelection, "continent" | "filters"> {
+  return {
+    continent: continents.find((continent) => continent === link.continent) ?? null,
+    filters: new Set((link.states ?? []).flatMap((state) => parseListFilter(state) ?? [])),
+  };
 }
 
 export function parseListFilter(value: string | undefined): StateColorKey | null {

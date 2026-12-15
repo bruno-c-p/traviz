@@ -7,8 +7,6 @@ export const SHARE_ID_BYTES = 16;
 
 export const shareIdSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
 
-export const shareRequestSchema = z.object({ owner: z.string().min(1) });
-
 export const sharedMarkSchema = z.object({
   code: z.string().refine((code) => COUNTRIES_BY_CODE.has(code)),
   state: z.literal(COUNTRY_STATES),

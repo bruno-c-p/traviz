@@ -19,6 +19,7 @@
     "sign-in-token": "bun scripts/sign-in-token.ts",
     "perf": "bun scripts/perf/measure.ts",
     "verify:server": "bun scripts/verify/server.ts",
+    "verify": "bun scripts/verify/all.ts",
     "verify:doctor": "bun scripts/verify/doctor.ts",
     "verify:shots": "bun scripts/verify/shots.ts",
     "verify:pixel-diff": "bun scripts/verify/pixel-diff.ts",
@@ -37,6 +38,7 @@
     "check:docs": "bun scripts/check-docs.ts",
     "check:bundle": "bun scripts/check-bundle.ts",
     "check:gates": "bun scripts/check-gates.ts",
+    "check:regression": "bun scripts/check-regression.ts",
     "test": "bun test",
     "test:rules": "node --import ./tools/oxlint/node-test-setup.ts --test 'tools/oxlint/**/*.test.ts'",
     "check": "bun run check:gates && bun run format --check && bun run lint && bun run typecheck && bun run check:docs && bun run gen:countries --check && bun run gen:fonts --check && bun run test && bun run test:rules && PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZXhhbXBsZS5jb20k TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io TURSO_AUTH_TOKEN=ci bun run build && PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZXhhbXBsZS5jb20k TURSO_DATABASE_URL=libsql://ci-placeholder.turso.io TURSO_AUTH_TOKEN=ci bun run build:node && bun run check:bundle --production-static .vercel/output/static"

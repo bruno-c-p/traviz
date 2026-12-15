@@ -1,3 +1,4 @@
+import { prefetchClerkScript } from "@/features/auth/core";
 import { loadPreviewGlobe } from "@/features/globe/core";
 import { SAMPLE_CENTER } from "@/features/landing/landing-marks";
 import { createLandingStore } from "@/features/landing/landing-store";
@@ -5,6 +6,9 @@ import type { LandingStore } from "@/features/landing/landing-store";
 import { renderLanding } from "@/features/landing/render-landing";
 import type { WallEntry } from "@/features/landing/render-landing";
 import { nextWallIndex } from "@/features/landing/wall-keys";
+import { signInPath } from "@/paths";
+import { moveFocusOffHiddenControl } from "@/shared/focus-rescue";
+import { onIntent } from "@/shared/intent";
 
 function readWall(wall: HTMLElement): WallEntry[] {
   return [...wall.querySelectorAll<HTMLButtonElement>("button[data-pick]")].map((button) => ({
@@ -88,11 +92,21 @@ export function startLanding() {
   const wall = readWall(wallElement);
   const store = createLandingStore();
 
-  store.subscribe((state, previous) => renderLanding(wall, previous, state));
+  store.subscribe((state, previous) => {
+    const focusedBeforeRender = document.activeElement;
+
+    renderLanding(wall, previous, state);
+    moveFocusOffHiddenControl(
+      document.body,
+      focusedBeforeRender,
+      wall.find((entry) => entry.button.tabIndex === 0)?.button,
+    );
+  });
   bindPicks(store);
   bindWallKeys(
     wallElement,
     wall.map((entry) => entry.button),
   );
   startGlobe(store);
+  onIntent(document, `a[href="${signInPath()}"]`, prefetchClerkScript);
 }

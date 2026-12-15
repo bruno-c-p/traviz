@@ -7,6 +7,7 @@ const originalAuthToken = process.env.TURSO_AUTH_TOKEN;
 const originalFixedUserId = process.env.TRAVIZ_FIXED_USER_ID;
 const originalPublishableKey = process.env.PUBLIC_CLERK_PUBLISHABLE_KEY;
 const originalLegacyPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const originalRotaUrl = process.env.ROTA_URL;
 
 const envModuleSchema = z.object({
   env: z.object({
@@ -14,6 +15,7 @@ const envModuleSchema = z.object({
     TURSO_AUTH_TOKEN: z.string().optional(),
     TRAVIZ_FIXED_USER_ID: z.string().optional(),
     PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().optional(),
+    ROTA_URL: z.string().optional(),
   }),
 });
 
@@ -47,6 +49,7 @@ afterEach(() => {
   setVariable("TRAVIZ_FIXED_USER_ID", originalFixedUserId);
   setVariable("PUBLIC_CLERK_PUBLISHABLE_KEY", originalPublishableKey);
   setVariable("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", originalLegacyPublishableKey);
+  setVariable("ROTA_URL", originalRotaUrl);
 });
 
 test("a missing database URL fails at import", async () => {
@@ -130,4 +133,30 @@ test("the new publishable key name wins over the old one", async () => {
   expect(await importEnv("both-keys")).toMatchObject({
     PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_new_name",
   });
+});
+
+test("a Rota address the plan-trip link could not open fails at import", async () => {
+  useDatabase("file:.data/dev.db", undefined);
+
+  for (const [caseName, rotaUrl] of [
+    ["rota-no-scheme", "rota.example.com"],
+    ["rota-script", "javascript:alert(1)"],
+  ]) {
+    setVariable("ROTA_URL", rotaUrl);
+
+    expect(await importFailure(caseName)).toStartWith(
+      "Invalid environment: ROTA_URL must be an http or https address.",
+    );
+  }
+});
+
+test("an https Rota address passes and an empty one counts as unset", async () => {
+  useDatabase("file:.data/dev.db", undefined);
+  setVariable("ROTA_URL", "https://rota.example.com/app");
+
+  expect(await importEnv("rota-https")).toMatchObject({ ROTA_URL: "https://rota.example.com/app" });
+
+  setVariable("ROTA_URL", "");
+
+  expect((await importEnv("rota-empty")).ROTA_URL).toBeUndefined();
 });

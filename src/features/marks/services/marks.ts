@@ -5,7 +5,7 @@ import type { Marks } from "@/features/marks/colors";
 import type { MarkChange, MarksSnapshot } from "@/features/marks/marks-sync";
 import { turso } from "@/shared/server/database";
 
-type MarksReader = {
+export type MarksReader = {
   readonly client: Client;
   readonly logReadError: (cause: unknown) => void;
 };
@@ -45,20 +45,6 @@ export async function loadMarksSnapshot(
 
     return { ok: false, ownerId: userId };
   }
-}
-
-export type OwnMarksReader = MarksReader & {
-  readonly getUserId: () => Promise<string | null>;
-};
-
-export function createReadMarks(reader: OwnMarksReader) {
-  return async (expectedOwnerId: string): Promise<MarksSnapshot> => {
-    const userId = await reader.getUserId();
-
-    if (userId !== expectedOwnerId) return { ok: false, ownerId: expectedOwnerId };
-
-    return loadMarksSnapshot(reader, userId);
-  };
 }
 
 function markChangeStatement(userId: string, change: MarkChange): InStatement {

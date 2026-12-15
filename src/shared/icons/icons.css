@@ -48,7 +48,3 @@
 @utility icon-minus {
   --icon: url("./minus.svg");
 }
-
-@utility icon-cursor-arrow {
-  --icon: url("./cursor-arrow.svg");
-}

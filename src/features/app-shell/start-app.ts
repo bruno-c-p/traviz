@@ -10,6 +10,7 @@ import {
   replayEarlyTaps,
   startMarksSession,
   takeEarlyTaps,
+  tappedChoices,
 } from "@/features/marks";
 import { mountStatsView } from "@/features/stats";
 
@@ -36,8 +37,14 @@ export function startApp() {
   replayEarlyTaps(marksStore.getState(), takeEarlyTaps(window));
 
   startViewRouter({
-    globe: (host) => mountGlobeView(host, marksStore),
-    list: (host) => mountListView(host, marksStore),
+    globe: (host) =>
+      mountGlobeView(
+        host,
+        marksStore,
+        tappedChoices,
+        document.querySelector<HTMLElement>("[data-top-bar-globe-tools]"),
+      ),
+    list: (host) => mountListView(host, marksStore, tappedChoices),
     stats: (host) => mountStatsView(host, marksStore),
   });
 

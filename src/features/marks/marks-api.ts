@@ -1,73 +1,41 @@
 import "server-only";
-import { applyMarkChangeWith } from "@/features/marks/apply-mark-change";
-import type { MarkChangeDependencies } from "@/features/marks/apply-mark-change";
-import type { MarkChangeResult } from "@/features/marks/marks-sync";
-import {
-  decodeMarkChangeRequest,
-  decodeOwner,
-  encodeMarkChangeResult,
-  encodeMarksSnapshot,
-} from "@/features/marks/marks-wire";
-import { createReadMarks } from "@/features/marks/services/marks";
-import type { OwnMarksReader } from "@/features/marks/services/marks";
+import { applyMarkChange } from "@/features/marks/apply-mark-change";
+import type { MarkWriter } from "@/features/marks/apply-mark-change";
+import { encodeMarkChangeResult, encodeMarksSnapshot } from "@/features/marks/marks-wire";
+import { markChangeRequestSchema } from "@/features/marks/schemas";
+import { loadMarksSnapshot } from "@/features/marks/services/marks";
+import type { MarksReader } from "@/features/marks/services/marks";
+import { answerOwnedAction, ownerRequestSchema } from "@/shared/server/owned-action";
 
-const TEXT_HEADERS = { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" };
+export function answerMarkChange(
+  request: Request,
+  userId: string | null,
+  writer: MarkWriter,
+): Promise<Response> {
+  return answerOwnedAction(request, userId, {
+    input: markChangeRequestSchema,
+    refusal: (failure) => encodeMarkChangeResult({ ok: false, reason: failure }),
+    run: async (ownerId, change) => {
+      const result = await applyMarkChange(writer, ownerId, change);
 
-const RESULT_STATUS: Record<"ok" | Exclude<MarkChangeResult, { ok: true }>["reason"], number> = {
-  ok: 200,
-  "signed-out": 401,
-  "other-account": 409,
-  rejected: 400,
-  unavailable: 503,
-};
-
-export function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  const fetchSite = request.headers.get("sec-fetch-site");
-
-  if (origin === null || host === null || !URL.canParse(origin)) return false;
-
-  return new URL(origin).host === host && (fetchSite === null || fetchSite === "same-origin");
-}
-
-function answerResult(result: MarkChangeResult, status?: number): Response {
-  return new Response(encodeMarkChangeResult(result), {
-    status: status ?? RESULT_STATUS[result.ok ? "ok" : result.reason],
-    headers: TEXT_HEADERS,
+      return { body: encodeMarkChangeResult(result), failure: result.ok ? null : result.reason };
+    },
   });
 }
 
-export async function answerMarkChange(
+export function answerMarksRead(
   request: Request,
-  dependencies: MarkChangeDependencies,
+  userId: string | null,
+  reader: MarksReader,
 ): Promise<Response> {
-  if (!isSameOrigin(request)) return answerResult({ ok: false, reason: "rejected" }, 403);
+  return answerOwnedAction(request, userId, {
+    input: ownerRequestSchema,
+    refusal: (_failure, requestedOwner) =>
+      requestedOwner === null ? "" : encodeMarksSnapshot({ ok: false, ownerId: requestedOwner }),
+    run: async (ownerId) => {
+      const snapshot = await loadMarksSnapshot(reader, ownerId);
 
-  const markChange = decodeMarkChangeRequest(await request.text());
-
-  if (markChange === null) {
-    const userId = await dependencies.getUserId();
-
-    return answerResult({ ok: false, reason: userId === null ? "signed-out" : "rejected" });
-  }
-
-  return answerResult(
-    await applyMarkChangeWith(dependencies, markChange.expectedOwnerId, markChange.change),
-  );
-}
-
-export async function answerMarksRead(request: Request, reader: OwnMarksReader): Promise<Response> {
-  if (!isSameOrigin(request)) return new Response("", { status: 403, headers: TEXT_HEADERS });
-
-  const expectedOwnerId = decodeOwner(await request.text());
-
-  if (expectedOwnerId === null) return new Response("", { status: 400, headers: TEXT_HEADERS });
-
-  const snapshot = await createReadMarks(reader)(expectedOwnerId);
-
-  return new Response(encodeMarksSnapshot(snapshot), {
-    status: snapshot.ok ? 200 : 503,
-    headers: TEXT_HEADERS,
+      return { body: encodeMarksSnapshot(snapshot), failure: snapshot.ok ? null : "unavailable" };
+    },
   });
 }

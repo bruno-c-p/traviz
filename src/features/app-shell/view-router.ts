@@ -8,6 +8,7 @@ import {
   viewsToPrefetch,
 } from "@/features/app-shell/navigation";
 import type { ViewName } from "@/features/app-shell/navigation";
+import { onIntent } from "@/shared/intent";
 import type { MountedView } from "@/shared/view";
 
 export type ViewMounts = Record<ViewName, (host: HTMLElement) => MountedView>;
@@ -16,6 +17,7 @@ const INACTIVE_CLASS = "view-inactive";
 const PANEL_BEHIND_GLOBE_CLASSES = ["invisible", "pointer-events-none"];
 const TOP_BAR_FILL_CLASS = "bg-canvas-soft";
 const IDLE_FALLBACK_MS = 200;
+const VIEW_LINK_SELECTOR = "[data-view-link]";
 
 function whenIdle(callback: () => void) {
   if (typeof window.requestIdleCallback === "undefined") setTimeout(callback, IDLE_FALLBACK_MS);
@@ -26,11 +28,17 @@ function isPlainClick(event: MouseEvent): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-function linkedView(event: Event): ViewName | null {
-  const link =
-    event.target instanceof Element ? event.target.closest<HTMLElement>("[data-view-link]") : null;
+type ViewLink = { readonly view: ViewName; readonly href: string };
 
-  return parseViewName(link?.dataset.viewLink);
+function linkedView(event: Event): ViewLink | null {
+  const link =
+    event.target instanceof Element ? event.target.closest<HTMLElement>(VIEW_LINK_SELECTOR) : null;
+
+  const view = parseViewName(link?.dataset.viewLink);
+
+  return view === null
+    ? null
+    : { view, href: link?.getAttribute("href") ?? navigationItem(view).href };
 }
 
 export function startViewRouter(mounts: ViewMounts) {
@@ -142,16 +150,16 @@ export function startViewRouter(mounts: ViewMounts) {
     return pending;
   };
 
-  const navigate = (view: ViewName) => {
+  const navigate = ({ view, href }: ViewLink) => {
     if (activeView === view) return;
 
+    history.pushState(null, "", href);
     show(view);
-    history.pushState(null, "", navigationItem(view).href);
   };
 
-  const navigateWhenLoaded = async (view: ViewName) => {
-    if (await loadView(view)) navigate(view);
-    else window.location.assign(navigationItem(view).href);
+  const navigateWhenLoaded = async (link: ViewLink) => {
+    if (await loadView(link.view)) navigate(link);
+    else window.location.assign(link.href);
   };
 
   for (const host of document.querySelectorAll<HTMLElement>("[data-view]")) {
@@ -165,21 +173,27 @@ export function startViewRouter(mounts: ViewMounts) {
   if (firstView !== undefined) show(firstView);
 
   document.addEventListener("pointerdown", (event) => {
-    const view = linkedView(event);
+    const link = linkedView(event);
 
-    if (view === null || !isPlainClick(event) || view === activeView) return;
+    if (link === null || !isPlainClick(event) || link.view === activeView) return;
 
-    if (hosts.has(view)) navigate(view);
-    else void loadView(view);
+    if (hosts.has(link.view)) navigate(link);
+    else void loadView(link.view);
+  });
+
+  onIntent(document, VIEW_LINK_SELECTOR, (link) => {
+    const view = parseViewName(link.dataset.viewLink);
+
+    if (view !== null && view !== activeView) void loadView(view);
   });
 
   document.addEventListener("click", (event) => {
-    const view = linkedView(event);
+    const link = linkedView(event);
 
-    if (view === null || !isPlainClick(event)) return;
+    if (link === null || !isPlainClick(event)) return;
 
     event.preventDefault();
-    void navigateWhenLoaded(view);
+    void navigateWhenLoaded(link);
   });
 
   window.addEventListener("popstate", () => {

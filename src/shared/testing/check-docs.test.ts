@@ -7,7 +7,10 @@ import { join } from "node:path";
 const checkDocsScript = join(import.meta.dir, "..", "..", "..", "scripts", "check-docs.ts");
 const fixtureRoots: string[] = [];
 
-function createDocsFixture(agentsText: string): string {
+function createDocsFixture(
+  agentsText: string,
+  readmeText = "# Fixture\n\n| `bun run test` | Run the tests |\n",
+): string {
   const fixtureRoot = mkdtempSync(join(tmpdir(), "check-docs-"));
   fixtureRoots.push(fixtureRoot);
 
@@ -16,7 +19,7 @@ function createDocsFixture(agentsText: string): string {
     JSON.stringify({ scripts: { test: "bun test" } }),
   );
   writeFileSync(join(fixtureRoot, "AGENTS.md"), agentsText);
-  writeFileSync(join(fixtureRoot, "README.md"), "# Fixture\n");
+  writeFileSync(join(fixtureRoot, "README.md"), readmeText);
   execFileSync("git", ["init", "--quiet"], { cwd: fixtureRoot });
 
   return fixtureRoot;
@@ -57,5 +60,13 @@ test("check:docs checks a bare .astro file name as it checks a .ts one", () => {
   const { exitCode, output } = runCheckDocs(fixtureRoot);
 
   expect(output).toContain("AGENTS.md:1 path list-view.astro");
+  expect(exitCode).toBe(1);
+});
+
+test("check:docs fails on a package.json script with no row in the README's Scripts table", () => {
+  const fixtureRoot = createDocsFixture("Nothing to check.\n", "# Fixture\n");
+  const { exitCode, output } = runCheckDocs(fixtureRoot);
+
+  expect(output).toContain("README.md has no row for bun run test");
   expect(exitCode).toBe(1);
 });

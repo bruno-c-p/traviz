@@ -1,4 +1,9 @@
-import { CONTINENT_ORDER, COUNTRIES_BY_CODE, countryCenter } from "@/features/countries";
+import {
+  CONTINENT_ORDER,
+  COUNTRIES_BY_CODE,
+  compareNames,
+  countryCenter,
+} from "@/features/countries";
 import type { Continent } from "@/features/countries";
 import { COUNTRY_STATES } from "@/features/marks/core";
 import type { CountryState, Marks } from "@/features/marks/core";
@@ -58,7 +63,7 @@ export function shareGroups(marks: Marks): ShareGroup[] {
       const countries = marked
         .filter((country) => country.continent === continent)
         .map(({ code, name, flag }) => ({ code, name, flag }))
-        .toSorted((left, right) => left.name.localeCompare(right.name, "pt-BR"));
+        .toSorted((left, right) => compareNames(left.name, right.name));
 
       return countries.length === 0 ? [] : [{ continent, countries }];
     });

@@ -58,11 +58,11 @@ function clerkPublishableKey(): string {
 export async function signIn(page: Page, baseUrl: string): Promise<void> {
   if (requireInstance().signIn === "fixed-user") return;
 
-  const userId = await Promise.resolve(findSeededUserId());
+  const userId = findSeededUserId();
 
   if (!userId) throw new Error("The dev test user does not exist. Run bun run setup first.");
 
-  const ticket = await Promise.resolve(createSignInToken(userId));
+  const ticket = createSignInToken(userId);
 
   await page.goto(baseUrl + signInPath());
   await page
