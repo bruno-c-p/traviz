@@ -124,6 +124,19 @@ test("finds a new deploy while the app stays open, on the regular check", async 
   expect(app.newVersions()).toBe(1);
 });
 
+test("keeps checking after the device clock is set back", async () => {
+  const app = createApp();
+
+  await app.settle();
+  app.wait(-60 * 60_000);
+  app.deploy("v2");
+  app.tick();
+  await app.settle();
+
+  expect(app.fetches()).toBe(2);
+  expect(app.newVersions()).toBe(1);
+});
+
 test("asks the server at most once a minute when the app flips back and forth", async () => {
   const app = createApp();
 
