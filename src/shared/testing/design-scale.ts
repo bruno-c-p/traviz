@@ -149,44 +149,72 @@ function isAllowedColor(value: string): boolean {
   );
 }
 
+type ScaleRule = (utility: string) => string | null;
+
+const TYPE_ALLOWLISTS: readonly [string, ReadonlySet<string>][] = [
+  ["leading", ALLOWED_LEADING],
+  ["tracking", ALLOWED_TRACKING],
+  ["font", ALLOWED_FONTS],
+];
+
+const gradientRule: ScaleRule = (utility) => (/gradient/.test(utility) ? "gradient" : null);
+
+const shadowRule: ScaleRule = (utility) =>
+  /^shadow(?:-|$)/.test(utility) && utility !== "shadow-none" ? "shadow" : null;
+
+const arbitraryRule: ScaleRule = (utility) => {
+  const arbitrary = splitUtility(utility, STRICT_ARBITRARY_UTILITIES);
+
+  return arbitrary !== null && /^[[(]/.test(arbitrary[1]) ? "arbitrary value" : null;
+};
+
+const spacingRule: ScaleRule = (utility) => {
+  const spacing = splitUtility(utility, SPACING_UTILITIES);
+
+  return spacing !== null && numericPattern.test(spacing[1]) && !SPACING_VALUES.has(spacing[1])
+    ? "off the spacing scale"
+    : null;
+};
+
+const typeRule: ScaleRule = (utility) =>
+  TYPE_ALLOWLISTS.some(([name, allowed]) => {
+    const match = splitUtility(utility, [name]);
+
+    return match !== null && !allowed.has(match[1]);
+  })
+    ? "off the type scale"
+    : null;
+
+const colorRule: ScaleRule = (utility) => {
+  const color = splitUtility(utility, COLOR_UTILITIES.keys());
+
+  if (color === null) return null;
+
+  const [name, value] = color;
+
+  if (COLOR_UTILITIES.get(name)?.has(value) === true || isAllowedColor(value)) return null;
+
+  return name === "text" && /^\d?x[sl]$|^base$|^\d?xl$/.test(value)
+    ? "off the type scale"
+    : "not one of the color tokens";
+};
+
+const SCALE_RULES: readonly ScaleRule[] = [
+  gradientRule,
+  shadowRule,
+  arbitraryRule,
+  spacingRule,
+  typeRule,
+  colorRule,
+];
+
 export function offScaleReason(token: string): string | null {
   const utility = utilityOf(token);
 
-  if (/gradient/.test(utility)) return "gradient";
+  for (const rule of SCALE_RULES) {
+    const reason = rule(utility);
 
-  if (/^shadow(?:-|$)/.test(utility) && utility !== "shadow-none") return "shadow";
-
-  const arbitrary = splitUtility(utility, STRICT_ARBITRARY_UTILITIES);
-
-  if (arbitrary !== null && /^[[(]/.test(arbitrary[1])) return "arbitrary value";
-
-  const spacing = splitUtility(utility, SPACING_UTILITIES);
-
-  if (spacing !== null && numericPattern.test(spacing[1]) && !SPACING_VALUES.has(spacing[1]))
-    return "off the spacing scale";
-
-  const leading = splitUtility(utility, ["leading"]);
-
-  if (leading !== null && !ALLOWED_LEADING.has(leading[1])) return "off the type scale";
-
-  const tracking = splitUtility(utility, ["tracking"]);
-
-  if (tracking !== null && !ALLOWED_TRACKING.has(tracking[1])) return "off the type scale";
-
-  const font = splitUtility(utility, ["font"]);
-
-  if (font !== null && !ALLOWED_FONTS.has(font[1])) return "off the type scale";
-
-  const color = splitUtility(utility, COLOR_UTILITIES.keys());
-
-  if (color !== null) {
-    const [name, value] = color;
-    const nonColorValues = COLOR_UTILITIES.get(name);
-
-    if (nonColorValues?.has(value) !== true && !isAllowedColor(value))
-      return name === "text" && /^\d?x[sl]$|^base$|^\d?xl$/.test(value)
-        ? "off the type scale"
-        : "not one of the color tokens";
+    if (reason !== null) return reason;
   }
 
   return null;
