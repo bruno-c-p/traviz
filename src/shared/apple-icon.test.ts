@@ -63,12 +63,13 @@ const unfilteredRows = (filtered: Buffer, stride: number, bytesPerPixel: number)
   return pixels;
 };
 
-const decodeEightBitPng = (png: Buffer): DecodedPng => {
+const decodeOpaqueEightBitPng = (png: Buffer): DecodedPng => {
   const width = png.readUInt32BE(16);
-  const colourType = png[25];
-  expect(png[24]).toBe(8);
-  expect([2, 6]).toContain(colourType);
-  const bytesPerPixel = colourType === 6 ? 4 : 3;
+  const bitDepth = png[24];
+  const opaqueRgbColourType = 2;
+  expect(bitDepth).toBe(8);
+  expect(png[25]).toBe(opaqueRgbColourType);
+  const bytesPerPixel = 3;
   const stride = width * bytesPerPixel;
   const pixels = unfilteredRows(inflateSync(concatenatedImageData(png)), stride, bytesPerPixel);
 
@@ -85,8 +86,8 @@ const decodeEightBitPng = (png: Buffer): DecodedPng => {
 const relativeLuminance = ([red, green, blue]: Rgb): number =>
   (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
 
-test("the home screen icon is a light glyph on a dark background, which survives iOS dark icons dropping the background", () => {
-  const icon = decodeEightBitPng(readFileSync(appleIconPath));
+test("the home screen icon is an opaque light glyph on a dark background, which survives iOS dark icons dropping the background", () => {
+  const icon = decodeOpaqueEightBitPng(readFileSync(appleIconPath));
   const corner = icon.pixelAt(2, 2);
   const crossbarCentre = icon.pixelAt(icon.width / 2, Math.round(icon.width * 0.3));
 
