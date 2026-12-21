@@ -11,7 +11,7 @@ codegraph_version=1.6.7
 export CODEGRAPH_TELEMETRY=0
 
 if [ "$(codegraph version 2>/dev/null || true)" != "$codegraph_version" ]; then
-  npm install --global "@colbymchenry/codegraph@$codegraph_version" >&2
+  bun install --global "@colbymchenry/codegraph@$codegraph_version" >&2
 fi
 
 if [ -f .codegraph/codegraph.db ]; then
