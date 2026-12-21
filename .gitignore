@@ -7,3 +7,4 @@ tsconfig.tsbuildinfo
 !.env.example
 .data/
 .astro/
+.codegraph/
