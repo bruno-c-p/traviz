@@ -85,11 +85,12 @@ type SubsetOptionsWithFeatures = NonNullable<Parameters<typeof subsetFont>[2]> &
 
 type WeightRange = { min: number; max: number };
 
+type FontDisplay = "swap" | "optional";
+
 type WebFont = {
   family: string;
   sourcePath: string;
   baseName: string;
-  cssFileName: string;
   coreCharacters: string;
   extendedCharacters: string;
   weights: WeightRange;
@@ -111,7 +112,6 @@ const webFonts: WebFont[] = [
         .resolve("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"),
     ),
     baseName: "geist-mono",
-    cssFileName: "geist-mono.generated.css",
     coreCharacters: GEIST_MONO_CORE,
     extendedCharacters: withoutCharacters(geistMonoCharacters, GEIST_MONO_CORE),
     weights: { min: 400, max: 700 },
@@ -124,7 +124,6 @@ const webFonts: WebFont[] = [
         .resolve("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"),
     ),
     baseName: "instrument-sans",
-    cssFileName: "instrument-sans.generated.css",
     coreCharacters: INSTRUMENT_SANS_CORE,
     extendedCharacters: withoutCharacters(instrumentSansCharacters, INSTRUMENT_SANS_CORE),
     weights: { min: 400, max: 700 },
@@ -142,7 +141,6 @@ async function webFontOutputs({
   family,
   sourcePath,
   baseName,
-  cssFileName,
   coreCharacters,
   extendedCharacters,
   weights,
@@ -167,19 +165,26 @@ async function webFontOutputs({
     })),
   );
 
-  const css = parts
-    .map(
-      ({ fileName, characters }) => `@font-face {
+  const facesWith = (fontDisplay: FontDisplay) =>
+    parts
+      .map(
+        ({ fileName, characters }) => `@font-face {
   font-family: "${family}";
   font-style: normal;
-  font-display: optional;
+  font-display: ${fontDisplay};
   font-weight: ${weights.min} ${weights.max};
   src: url("./${fileName}") format("woff2-variations");
   unicode-range: ${unicodeRangeOf(characters)};
 }
 `,
-    )
-    .join("");
+      )
+      .join("");
+
+  const cssOutput = (cssFileName: string, fontDisplay: FontDisplay) => ({
+    relativePath: `src/shared/styles/${cssFileName}`,
+    content: formatCss(`src/shared/styles/${cssFileName}`, facesWith(fontDisplay)),
+    summary: `core and extended faces, font-display ${fontDisplay}`,
+  });
 
   return [
     ...parts.map(({ fileName, characters, font }) => ({
@@ -187,11 +192,8 @@ async function webFontOutputs({
       content: font,
       summary: `${font.length} bytes, ${Array.from(characters).length} characters, weights ${weights.min} to ${weights.max}, features ${features.join(" ") || "none"}`,
     })),
-    {
-      relativePath: `src/shared/styles/${cssFileName}`,
-      content: formatCss(`src/shared/styles/${cssFileName}`, css),
-      summary: "core and extended faces",
-    },
+    cssOutput(`${baseName}.generated.css`, "swap"),
+    cssOutput(`${baseName}-optional.generated.css`, "optional"),
   ];
 }
 
