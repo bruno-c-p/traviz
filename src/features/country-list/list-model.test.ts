@@ -157,19 +157,39 @@ describe("counts", () => {
     });
   });
 
-  test("the continent options count visited places of all countries, then of each continent", () => {
+  test("the continent options count every state of all countries, then of each continent", () => {
     const options = continentOptions(rows, marks);
 
     expect(options.map((option) => option.label)).toEqual(["Todos os países", ...CONTINENT_ORDER]);
-    expect(options[0]).toEqual({
-      continent: null,
-      label: "Todos os países",
-      visited: 2,
-      total: 250,
-    });
-    expect(options.find((option) => option.continent === "Europa")).toMatchObject({
+    expect(options[0]?.counts).toEqual({ visited: 2, want: 1, not_interested: 1 });
+    expect(options.find((option) => option.continent === "África")?.counts).toEqual({
       visited: 1,
-      total: 53,
+      want: 1,
+      not_interested: 0,
+    });
+  });
+
+  test("a not interested country leaves the total and shrinks the track, as on the globe card", () => {
+    const asia = continentOptions(rows, { ...marks, THA: "visited", IND: "want" }).find(
+      (option) => option.continent === "Ásia",
+    );
+
+    expect(asia).toMatchObject({ total: 49, placeCount: 50, reachableWidth: 98 });
+    expect(asia?.barWidths.visited).toBeCloseTo(100 / 49);
+    expect(asia?.barWidths.want).toBeCloseTo(100 / 49);
+  });
+
+  test("a continent with every country not interested has an empty bar", () => {
+    const antarctica = rows.filter((row) => row.continent === "Antártida");
+
+    const noInterest = Object.fromEntries(
+      antarctica.map((row) => [row.code, "not_interested" as const]),
+    );
+
+    expect(continentOptions(antarctica, noInterest)[0]).toMatchObject({
+      total: 0,
+      reachableWidth: 0,
+      barWidths: { visited: 0, want: 0 },
     });
   });
 });

@@ -4,15 +4,16 @@ import {
   PROBLEM_STATUS_CLASS,
   PROBLEM_TEXT_CLASS,
   ROW_HEIGHT,
-  barTransform,
   chipClass,
   countClass,
   filterClass,
+  sidebarCountClass,
   sidebarItemClass,
   sidebarLabelClass,
 } from "@/features/country-list/list-classes";
 import { decodeCountryRows } from "@/features/countries";
 import {
+  REACHABLE_STATES,
   continentOptions,
   continentsOf,
   listLayout,
@@ -22,7 +23,7 @@ import {
   stateCounts,
   toggledFilters,
 } from "@/features/country-list/list-model";
-import type { ListRow, ListSelection } from "@/features/country-list/list-model";
+import type { ContinentOption, ListRow, ListSelection } from "@/features/country-list/list-model";
 import { COUNTRY_STATES, markProblem } from "@/features/marks";
 import type { CountryState, MarksStore, MarksStoreState, TappedChoices } from "@/features/marks";
 import { listLinkPath } from "@/paths";
@@ -62,6 +63,30 @@ function setPressed(element: Element, isPressed: boolean) {
 
 function setClass(element: Element | null, className: string) {
   if (element !== null && element.className !== className) element.className = className;
+}
+
+function renderSidebarItem(item: HTMLElement, option: ContinentOption) {
+  setText(item.querySelector("[data-total]"), String(option.total));
+
+  for (const state of COUNTRY_STATES) {
+    const count = item.querySelector(`[data-count="${state}"]`);
+
+    setText(count, String(option.counts[state]));
+    setClass(count, sidebarCountClass(option.counts[state]));
+  }
+
+  for (const state of REACHABLE_STATES) {
+    item
+      .querySelector<HTMLElement>(`[data-bar="${state}"]`)
+      ?.style.setProperty("width", `${option.barWidths[state]}%`);
+  }
+
+  item
+    .querySelector<HTMLElement>("[data-reachable]")
+    ?.style.setProperty("width", `${option.reachableWidth}%`);
+  item
+    .querySelector("[data-excluded-bar]")
+    ?.toggleAttribute("hidden", option.counts.not_interested === 0);
 }
 
 function parseCountryState(value: string | undefined): CountryState | undefined {
@@ -332,11 +357,12 @@ export function mountListView(host: HTMLElement, store: MarksStore, tapped: Tapp
       const chip = chipButtons[index];
       const item = sidebarButtons[index];
 
-      setText(chip?.querySelector("[data-count]") ?? null, `${option.visited}/${option.total}`);
-      setText(item?.querySelector("[data-count]") ?? null, `${option.visited} / ${option.total}`);
-      item
-        ?.querySelector<HTMLElement>("[data-bar]")
-        ?.style.setProperty("transform", barTransform(option.visited, option.total));
+      setText(
+        chip?.querySelector("[data-count]") ?? null,
+        `${option.counts.visited}/${option.total}`,
+      );
+
+      if (item !== undefined) renderSidebarItem(item, option);
     });
   };
 

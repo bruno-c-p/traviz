@@ -31,6 +31,10 @@ export function sidebarItemClass(isActive: boolean): string {
   return `${SIDEBAR_ITEM_CLASS} ${isActive ? "bg-canvas-soft" : "hover:bg-canvas-soft"}`;
 }
 
+export function sidebarCountClass(count: number): string {
+  return `min-w-[3ch] ${count > 0 ? "text-ink" : "text-mute"}`;
+}
+
 export function sidebarLabelClass(isActive: boolean): string {
   return `text-[15px] text-ink ${isActive ? "font-semibold" : "font-medium"}`;
 }
@@ -48,7 +52,3 @@ export const DISMISS_ICON_CLASS = iconClass("cross-2", "size-3");
 export const ROW_HEIGHT = 60;
 
 export const SERVER_ROW_COUNT = 12;
-
-export function barTransform(visited: number, total: number): string {
-  return `translateX(${(total > 0 ? (visited / total) * 100 : 0) - 100}%)`;
-}

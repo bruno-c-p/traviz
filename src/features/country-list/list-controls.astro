@@ -37,9 +37,9 @@ const counts = stateCounts(LIST_ROWS, marks, null);
         <span
           data-count
           class={countClass(option.continent === null)}
-          style={fullCountStyle(option.total)}
+          style={fullCountStyle(option.placeCount)}
         >
-          {`${option.visited}/${option.total}`}
+          {`${option.counts.visited}/${option.total}`}
         </span>
       </button>
     ))
