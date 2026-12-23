@@ -1,21 +1,3 @@
 @import "./geist-mono.generated.css";
 @import "./instrument-sans.generated.css";
-
-@font-face {
-  font-family: "Instrument Sans Fallback";
-  src: local("Arial");
-  ascent-override: 94.42%;
-  descent-override: 24.33%;
-  line-gap-override: 0%;
-  size-adjust: 102.74%;
-}
-
-:root {
-  --font-instrument-sans: "Instrument Sans Fallback";
-  --font-geist-mono: ui-monospace;
-}
-
-:root[data-web-fonts] {
-  --font-instrument-sans: "Instrument Sans Variable", "Instrument Sans Fallback";
-  --font-geist-mono: "Geist Mono Variable";
-}
+@import "./font-families.css";

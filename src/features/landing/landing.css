@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 @import "../../shared/styles/theme.css";
-@import "../../shared/styles/fonts.css";
+@import "../../shared/styles/fonts-without-swap.css";
 
 @source "./";
 @source "../../pages/welcome.astro";

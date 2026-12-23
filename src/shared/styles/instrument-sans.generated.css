@@ -1,7 +1,7 @@
 @font-face {
   font-family: "Instrument Sans Variable";
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
   font-weight: 400 700;
   src: url("./instrument-sans-core.woff2") format("woff2-variations");
   unicode-range:
@@ -12,7 +12,7 @@
 @font-face {
   font-family: "Instrument Sans Variable";
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
   font-weight: 400 700;
   src: url("./instrument-sans-extended.woff2") format("woff2-variations");
   unicode-range:
