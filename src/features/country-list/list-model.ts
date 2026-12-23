@@ -1,7 +1,8 @@
 import { countryRowOf, searchByName } from "@/features/countries";
 import type { CountryRow } from "@/features/countries";
 import { tallyMarks } from "@/features/marks/core";
-import type { Marks, StateColorKey } from "@/features/marks/core";
+import type { CountryState, Marks, StateColorKey } from "@/features/marks/core";
+import { progressModel } from "@/features/stats/core";
 import { LIST_CONTINENT_PARAM, LIST_STATE_PARAM } from "@/paths";
 import type { ListLink } from "@/paths";
 
@@ -13,11 +14,18 @@ export type ListSelection = {
   readonly query: string;
 };
 
+export const REACHABLE_STATES = ["visited", "want"] as const satisfies readonly CountryState[];
+
+export type ReachableState = (typeof REACHABLE_STATES)[number];
+
 export type ContinentOption = {
   readonly continent: string | null;
   readonly label: string;
-  readonly visited: number;
+  readonly counts: Readonly<Record<CountryState, number>>;
   readonly total: number;
+  readonly placeCount: number;
+  readonly reachableWidth: number;
+  readonly barWidths: Readonly<Record<ReachableState, number>>;
 };
 
 export type ListSectionRows = { readonly continent: string; readonly rows: readonly ListRow[] };
@@ -64,25 +72,32 @@ function continentPool(rows: readonly ListRow[], continent: string | null): read
   return continent === null ? rows : rows.filter((row) => row.continent === continent);
 }
 
-export function continentOptions(rows: readonly ListRow[], marks: Marks): ContinentOption[] {
-  return [
-    {
-      continent: null,
-      label: ALL_COUNTRIES_LABEL,
-      visited: tallyMarks(rows, marks).visited,
-      total: rows.length,
-    },
-    ...continentsOf(rows).map((continent) => {
-      const pool = continentPool(rows, continent);
+function percentOf(count: number, total: number): number {
+  return total > 0 ? (count / total) * 100 : 0;
+}
 
-      return {
-        continent,
-        label: continent,
-        visited: tallyMarks(pool, marks).visited,
-        total: pool.length,
-      };
-    }),
-  ];
+function continentOption(
+  continent: string | null,
+  pool: readonly ListRow[],
+  marks: Marks,
+): ContinentOption {
+  const { visited, want, excluded, total, reachableWidth } = progressModel(pool, marks);
+
+  return {
+    continent,
+    label: continent ?? ALL_COUNTRIES_LABEL,
+    counts: { visited, want, not_interested: excluded },
+    total,
+    placeCount: pool.length,
+    reachableWidth,
+    barWidths: { visited: percentOf(visited, total), want: percentOf(want, total) },
+  };
+}
+
+export function continentOptions(rows: readonly ListRow[], marks: Marks): ContinentOption[] {
+  return [null, ...continentsOf(rows)].map((continent) =>
+    continentOption(continent, continentPool(rows, continent), marks),
+  );
 }
 
 export function stateCounts(rows: readonly ListRow[], marks: Marks, continent: string | null) {

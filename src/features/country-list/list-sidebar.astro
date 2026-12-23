@@ -1,12 +1,13 @@
 ---
 import {
-  barTransform,
+  sidebarCountClass,
   sidebarItemClass,
   sidebarLabelClass,
 } from "@/features/country-list/list-classes";
-import { continentOptions } from "@/features/country-list/list-model";
+import { REACHABLE_STATES, continentOptions } from "@/features/country-list/list-model";
 import { LIST_ROWS } from "@/features/country-list/list-rows-source";
-import { STATE_COLORS } from "@/features/marks";
+import { COUNTRY_STATES, STATE_COLORS, STATE_LABELS } from "@/features/marks";
+import StateSwatch from "@/features/marks/state-swatch.astro";
 import type { MarksSnapshot } from "@/features/marks";
 
 type Props = { marks: Promise<MarksSnapshot | null> };
@@ -32,16 +33,40 @@ const options = continentOptions(LIST_ROWS, snapshot?.ok === true ? snapshot.mar
           <span data-label class={sidebarLabelClass(option.continent === null)}>
             {option.label}
           </span>
-          <span data-count class="font-mono text-xs tabular-nums text-mute">
-            {`${option.visited} / ${option.total}`}
+          <span data-total class="font-mono text-xs tabular-nums text-mute">
+            {option.total}
           </span>
         </span>
-        <span class="block h-1.5 overflow-hidden rounded-full bg-land">
+        <span aria-hidden="true" class="flex h-1.5 gap-0.5">
           <span
-            data-bar
-            class="block h-full rounded-full transition-transform duration-300 ease-out"
-            style={`transform:${barTransform(option.visited, option.total)};background-color:${STATE_COLORS.visited}`}
+            data-reachable
+            class="flex overflow-hidden rounded-full bg-land transition-[width] duration-300 ease-out"
+            style={`width:${option.reachableWidth}%`}
+          >
+            {REACHABLE_STATES.map((state) => (
+              <span
+                data-bar={state}
+                class="block h-full transition-[width] duration-300 ease-out"
+                style={`width:${option.barWidths[state]}%;background-color:${STATE_COLORS[state]}`}
+              />
+            ))}
+          </span>
+          <span
+            data-excluded-bar
+            hidden={option.counts.not_interested === 0}
+            class="block flex-1 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-land)_0_4px,transparent_4px_8px)]"
           />
+        </span>
+        <span class="flex gap-3 font-mono text-xs tabular-nums">
+          {COUNTRY_STATES.map((state) => (
+            <span class="flex items-center gap-1.5">
+              <StateSwatch state={state} />
+              <span class="sr-only">{STATE_LABELS[state]}</span>
+              <span data-count={state} class={sidebarCountClass(option.counts[state])}>
+                {option.counts[state]}
+              </span>
+            </span>
+          ))}
         </span>
       </button>
     ))
