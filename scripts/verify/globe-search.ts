@@ -38,6 +38,60 @@ async function isStill(page: Page): Promise<boolean> {
   return before !== null && before.signature === (await readGlobeSignature(page))?.signature;
 }
 
+const globeDiameterAtRest = 512;
+
+const globePlacements = [
+  { width: 768, centeredIn: "free space" },
+  { width: 1_024, centeredIn: "free space" },
+  { width: 1_280, centeredIn: "neither" },
+  { width: 1_440, centeredIn: "screen" },
+  { width: 2_560, centeredIn: "screen" },
+] as const;
+
+const narrowestWidthThatFitsGlobeBesidePanel = 1_024;
+
+async function checkPlacement(journal: Journal, page: Page): Promise<void> {
+  const original = page.viewportSize();
+
+  if (original === null) throw new Error("The page has no fixed viewport.");
+
+  for (const { width, centeredIn } of globePlacements) {
+    await page.setViewportSize({ width, height: original.height });
+    await settle(page);
+
+    const globe = await page.locator(globeCanvasSelector).boundingBox();
+    const panel = await page.locator("[data-globe-panel]").boundingBox();
+
+    if (globe === null || panel === null) {
+      journal.record(`the globe is placed at ${width} px`, false, "no globe canvas or side panel");
+      continue;
+    }
+
+    const center = globe.x + globe.width / 2;
+    const globeEnd = center + globeDiameterAtRest / 2;
+
+    if (width >= narrowestWidthThatFitsGlobeBesidePanel)
+      journal.record(
+        `the globe stays clear of the side panel at ${width} px`,
+        globeEnd <= panel.x,
+        `the globe ends at ${globeEnd} and the panel starts at ${panel.x}`,
+      );
+
+    if (centeredIn !== "neither") {
+      const expected = (centeredIn === "screen" ? width : panel.x) / 2;
+
+      journal.record(
+        `the globe is centered in the ${centeredIn} at ${width} px`,
+        Math.abs(center - expected) <= 1,
+        `the globe center is at ${center}, expected ${expected}`,
+      );
+    }
+  }
+
+  await page.setViewportSize(original);
+  await settle(page);
+}
+
 async function checkSpin(journal: Journal, page: Page): Promise<void> {
   await page.waitForTimeout(1_000);
 
@@ -150,6 +204,7 @@ await runJourney(
       return;
     }
 
+    await checkPlacement(journal, page);
     await checkSpin(journal, page);
     await checkSearch(journal, page, searchedCountry);
     await checkClick(journal, page, clickedCountry);
